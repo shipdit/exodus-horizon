@@ -145,13 +145,17 @@ function fitText(ctx, text, box, o) {
     if (_ftCache.size > 3000) _ftCache.clear();
     L = _layoutText(ctx, text, box.w, box.h, o); _ftCache.set(key, L);
   }
-  ctx.font = _font(o, L.size);
   const align = o.align || 'left';
-  ctx.textAlign = align; ctx.textBaseline = 'middle';
   const x = align === 'left' ? box.x : align === 'right' ? box.x + box.w : box.x + box.w / 2;
   const th = L.lines.length * L.lh;
   const va = o.valign || 'middle';
   let y = (va === 'top' ? box.y : va === 'bottom' ? box.y + box.h - th : box.y + (box.h - th) / 2) + L.lh / 2;
+  if (typeof PIX !== 'undefined' && ctx === PIX.c) { // pixel pipeline: art is low-res, text is queued and drawn crisp on top
+    PIX.q.push({ lines: L.lines, lh: L.lh, x: x, y: y, font: _font(o, L.size), align: align, color: o.color || COL.white, stroke: o.stroke || null, strokeW: o.strokeW || 3, alpha: (o.alpha == null ? 1 : o.alpha) * ctx.globalAlpha, m: ctx.getTransform() });
+    return L;
+  }
+  ctx.font = _font(o, L.size);
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
   if (o.alpha != null) ctx.globalAlpha = o.alpha;
   for (let i = 0; i < L.lines.length; i++) {
     if (o.stroke) { ctx.lineWidth = o.strokeW || 3; ctx.strokeStyle = o.stroke; ctx.lineJoin = 'round'; ctx.strokeText(L.lines[i], x, y); }

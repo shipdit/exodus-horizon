@@ -112,7 +112,7 @@ function settleRun(r) {
 function drawResources(c, x, y, cost) {
   const s = state.save; let xx = x;
   for (const k of RES) {
-    if (!s.seen[k] && !DEV) { rr(c, xx, y, 84, 28, 6); c.fillStyle = 'rgba(255,255,255,0.06)'; c.fill(); txt(c, '?', xx, y, 84, 28, { size: 14, align: 'center', color: '#6B6378' }); xx += 90; continue; }
+    if (!s.seen[k] && !DEV) { rr(c, xx, y, 84, 28, 6); c.fillStyle = 'rgba(255,255,255,0.06)'; c.fill(); txt(c, '?', xx, y, 84, 28, { size: 14, align: 'center', color: '#7A726A' }); xx += 90; continue; }
     rr(c, xx, y, 84, 28, 6); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fill();
     resIcon(c, k, xx + 14, y + 14, 6);
     txt(c, fmt(s.res[k]), xx + 26, y, 52, 28, { size: 14, font: 'mono', align: 'right', color: COL.white });
@@ -128,7 +128,7 @@ function drawCost(c, cost, x, y, o) {
     const seen = s.seen[k] || DEV, ok = (s.res[k] || 0) >= cost[k];
     rr(c, xx, y, 50, 18, 5); c.fillStyle = seen ? (ok ? 'rgba(123,227,107,0.16)' : 'rgba(240,80,60,0.2)') : 'rgba(255,255,255,0.07)'; c.fill();
     if (seen) { resIcon(c, k, xx + 9, y + 9, 4.5); txt(c, fmt(cost[k]), xx + 16, y, 31, 18, { size: 11, font: 'mono', align: 'right', color: ok ? COL.white : '#FF9A8A' }); }
-    else txt(c, '? ' + fmt(cost[k]), xx + 2, y, 46, 18, { size: 11, font: 'mono', align: 'center', color: '#8A8298' });
+    else txt(c, '? ' + fmt(cost[k]), xx + 2, y, 46, 18, { size: 11, font: 'mono', align: 'center', color: '#7A726A' });
     xx += 54;
   }
   return xx - x;
@@ -141,16 +141,16 @@ function drawUpgrades(c) {
   uiPanel(c, 20, 50, 920, 474);
   txt(c, 'UPGRADES', 36, 56, 300, 30, { size: 22, weight: 900, italic: true, color: COL.amber });
   drawResources(c, 330, 58);
-  if (uiButton(c, 'CLOSE  Esc', 826, 58, 100, 28, { size: 12, fill: '#6B5A70' })) { state.ui.overlay = null; hg.dirty = true; }
+  if (uiButton(c, 'CLOSE  Esc', 826, 58, 100, 28, { size: 12, fill: '#5E5852' })) { state.ui.overlay = null; hg.dirty = true; }
   for (let i = 0; i < UPG.length; i++) {
     const u = UPG[i], col = i % 2, rowI = i >> 1, x = 32 + col * 452, y = 94 + rowI * 71, L = upgLevel(u.id), cost = upgCost(u), ok = L < 10 && canAfford(cost);
-    celBox(c, x, y, 444, 66, 6, '#352E42', { shadowFrac: 0.1, hiFrac: 0.02, ink: 1.5 });
+    celBox(c, x, y, 444, 66, 6, '#3B302A', { shadowFrac: 0.1, hiFrac: 0.02, ink: 1.5 });
     txt(c, (i + 1) + '. ' + u.name, x + 10, y + 3, 250, 20, { size: 14, weight: 900 });
-    for (let k = 0; k < 10; k++) { c.fillStyle = k < L ? COL.cyan : '#1E1A24'; c.fillRect(x + 268 + k * 11, y + 9, 9, 9); c.strokeStyle = COL.ink; c.lineWidth = 1; c.strokeRect(x + 268 + k * 11, y + 9, 9, 9); }
-    txt(c, u.desc, x + 10, y + 22, 330, 24, { size: 10, color: '#C9BFD8', wrap: true, weight: 600 });
+    for (let k = 0; k < 10; k++) { c.fillStyle = k < L ? COL.cyan : '#14110F'; c.fillRect(x + 268 + k * 11, y + 9, 9, 9); c.strokeStyle = COL.ink; c.lineWidth = 1; c.strokeRect(x + 268 + k * 11, y + 9, 9, 9); }
+    txt(c, u.desc, x + 10, y + 22, 330, 24, { size: 10, color: '#BDB3A4', wrap: true, weight: 600 });
     txt(c, upgNextText(u), x + 10, y + 46, 210, 16, { size: 10, color: COL.cyan, weight: 700 });
     if (L < 10) drawCost(c, cost, x + 224, y + 45);
-    if (uiButton(c, L >= 10 ? 'MAX' : 'BUY', x + 384, y + 8, 52, 30, { size: 13, fill: '#C9552F', disabled: !ok })) { if (upgBuy(u.id)) { sfx('buy'); writeSave(); } }
+    if (uiButton(c, L >= 10 ? 'MAX' : 'BUY', x + 384, y + 8, 52, 30, { size: 13, fill: '#9C4E28', disabled: !ok })) { if (upgBuy(u.id)) { sfx('buy'); writeSave(); } }
   }
 }
 
@@ -173,10 +173,10 @@ function summaryDraw(c, r) {
   txt(c, r.over || 'RUN OVER', 76, 30, 260, 40, { size: 30, italic: true, weight: 900, color: r.over === 'WRECKED' ? COL.red : COL.amber });
   txt(c, Math.floor(r.stat.dist) + ' m', 330, 28, 250, 44, { size: 38, font: 'mono', weight: 800, align: 'center' });
   if (r.newBest) txt(c, 'NEW BEST!', 590, 34, 150, 30, { size: 18, weight: 900, italic: true, color: COL.cyan });
-  txt(c, 'RUN ' + s.runCount, 760, 34, 124, 30, { size: 13, font: 'mono', align: 'right', color: '#C9BFD8' });
+  txt(c, 'RUN ' + s.runCount, 760, 34, 124, 30, { size: 13, font: 'mono', align: 'right', color: '#BDB3A4' });
   // distance bar against the best-run ghost
   const best = Math.max(r.prevBest || 0, r.stat.maxX, 1), bx = 80, bw = 800, by = 80;
-  celBox(c, bx, by, bw, 12, 6, '#1E1A24', { hiFrac: 0, shadowFrac: 0 });
+  celBox(c, bx, by, bw, 12, 6, '#14110F', { hiFrac: 0, shadowFrac: 0 });
   celBox(c, bx, by, Math.max(12, bw * clamp(r.stat.maxX / best, 0, 1) * clamp(state.ui.sumT * 1.5, 0, 1)), 12, 6, COL.cyan);
   if (r.prevBest > 0) { const gx = bx + bw * clamp(r.prevBest / best, 0, 1); c.fillStyle = COL.amber; c.fillRect(gx - 1.5, by - 4, 3, 20); txt(c, 'BEST ' + Math.floor(r.prevBest) + ' m', clamp(gx - 60, bx, bx + bw - 120), by + 14, 120, 13, { size: 10, align: 'center', color: COL.amber }); }
   for (const o of r.outposts) { if (o.x > best) break; c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(bx + bw * o.x / best - 1, by + 2, 2, 8); }
@@ -188,31 +188,31 @@ function summaryDraw(c, r) {
     if (i >= sumUI.shown) break; const q = rows[i]; tot[q.res] += q.n;
     if (i < start) continue;
     const y = 132 + (i - start) * 22, pop = (i === sumUI.shown - 1 && !sumUI.done) ? 1 : 0;
-    txt(c, q.label, 84, y, 250, 20, { size: 12, color: pop ? COL.white : '#D9CFE6', weight: 600 });
+    txt(c, q.label, 84, y, 250, 20, { size: 12, color: pop ? COL.white : '#DED3BF', weight: 600 });
     resIcon(c, q.res, 350, y + 10, 5);
     txt(c, '+' + q.n, 360, y, 60, 20, { size: 13 + pop * 2, font: 'mono', align: 'right', color: RES_COL()[q.res] });
   }
-  if (!rows.length) txt(c, 'Nothing salvaged this time.', 84, 132, 330, 20, { size: 12, color: '#B9AFC8' });
+  if (!rows.length) txt(c, 'Nothing salvaged this time.', 84, 132, 330, 20, { size: 12, color: '#9A9186' });
   // totals
   let tx = 84; for (const k of RES) { if (!tot[k]) continue; rr(c, tx, 382, 64, 24, 6); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fill(); resIcon(c, k, tx + 12, 394, 5.5); txt(c, '+' + fmt(tot[k]), tx + 20, 382, 40, 24, { size: 13, font: 'mono', align: 'right', color: COL.white }); tx += 68; }
   // right column: stats, contracts, unlocks
   txt(c, 'RUN', 450, 110, 200, 20, { size: 13, weight: 900, color: COL.amber });
   const st = r.stat, lines = [['Airtime', st.airtime.toFixed(1) + ' s'], ['PERFECTs (best chain)', st.perfects + '  (×' + st.bestChain + ')'], ['Longest glide', st.bestGlide.toFixed(0) + ' m'], ['Machines wrecked', String(st.kills)], ['Meteor Slams', String(st.slams)]];
-  for (let i = 0; i < lines.length; i++) { txt(c, lines[i][0], 454, 132 + i * 19, 250, 18, { size: 12, color: '#D9CFE6', weight: 600 }); txt(c, lines[i][1], 700, 132 + i * 19, 180, 18, { size: 12, font: 'mono', align: 'right' }); }
+  for (let i = 0; i < lines.length; i++) { txt(c, lines[i][0], 454, 132 + i * 19, 250, 18, { size: 12, color: '#DED3BF', weight: 600 }); txt(c, lines[i][1], 700, 132 + i * 19, 180, 18, { size: 12, font: 'mono', align: 'right' }); }
   txt(c, 'CONTRACTS', 450, 232, 200, 20, { size: 13, weight: 900, color: COL.amber });
   for (let i = 0; i < S.con.length; i++) {
     const k = S.con[i], y = 254 + i * 30, f = clamp(k.v / k.goal, 0, 1);
     txt(c, (k.done ? '✔ ' : '') + k.name, 454, y, 190, 16, { size: 12, weight: 800, color: k.done ? COL.green : COL.white });
-    celBox(c, 650, y + 3, 150, 10, 5, '#1E1A24', { hiFrac: 0, shadowFrac: 0, ink: 1.5 }); if (f > 0.02) celBox(c, 650, y + 3, Math.max(8, 150 * f), 10, 5, k.done ? COL.green : COL.cyan, { ink: 1.5 });
-    txt(c, fmtGoal(k.v) + '/' + fmtGoal(k.goal), 804, y, 78, 16, { size: 10, font: 'mono', align: 'right', color: '#C9BFD8' });
-    txt(c, k.desc, 454, y + 14, 400, 13, { size: 9, color: '#B9AFC8', weight: 600 });
+    celBox(c, 650, y + 3, 150, 10, 5, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 }); if (f > 0.02) celBox(c, 650, y + 3, Math.max(8, 150 * f), 10, 5, k.done ? COL.green : COL.cyan, { ink: 1.5 });
+    txt(c, fmtGoal(k.v) + '/' + fmtGoal(k.goal), 804, y, 78, 16, { size: 10, font: 'mono', align: 'right', color: '#BDB3A4' });
+    txt(c, k.desc, 454, y + 14, 400, 13, { size: 9, color: '#9A9186', weight: 600 });
   }
   if (sumUI.done && S.unlocks.length) {
     const y = 350; celBox(c, 450, y, 434, 20 + S.unlocks.length * 0 + 26, 6, '#2F4A3A', { shadowFrac: 0.1, hiFrac: 0.03, ink: 1.5 });
     txt(c, S.unlocks.join('   ·   '), 458, y + 2, 418, 42, { size: 13, weight: 900, color: COL.green, wrap: true, align: 'center' });
   }
   txt(c, S.tip, 80, 414, 800, 30, { size: 12, align: 'center', color: COL.amber, wrap: true });
-  if (uiButton(c, 'SPACE  RELAUNCH', 220, 456, 200, 44, { size: 16, fill: '#C9552F' })) summaryGo('relaunch');
+  if (uiButton(c, 'SPACE  RELAUNCH', 220, 456, 200, 44, { size: 16, fill: '#9C4E28' })) summaryGo('relaunch');
   if (uiButton(c, 'R  LAST DROP POINT', 430, 456, 170, 44, { size: 13 })) summaryGo('restart');
   if (uiButton(c, 'H  HANGAR', 610, 456, 130, 44, { size: 14 })) summaryGo('hangar');
 }

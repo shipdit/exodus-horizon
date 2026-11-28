@@ -93,7 +93,7 @@ function drawVendor(c, x, y, t) {
   const bob = mo ? Math.sin(t * 2) * 2 : 0, lean = vend.peek * 8;
   c.save(); c.translate(x + lean, y + hop + bob);
   // treads
-  celBox(c, -46, 64, 92, 22, 10, '#3A3444'); for (let i = 0; i < 4; i++) celCircle(c, -32 + i * 21, 75, 6, COL.steel, { ink: 1.2 });
+  celBox(c, -46, 64, 92, 22, 10, '#241D1A'); for (let i = 0; i < 4; i++) celCircle(c, -32 + i * 21, 75, 6, COL.steel, { ink: 1.2 });
   // body + apron
   celBox(c, -42, -20, 84, 88, 8, '#C9A24B');
   c.fillStyle = '#6B4A3A'; polyPath(c, [-30, 6, 30, 6, 34, 66, -34, 66]); c.fill(); ink(c, 2);
@@ -101,10 +101,10 @@ function drawVendor(c, x, y, t) {
   c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(-30, 6); c.lineTo(-20, -18); c.moveTo(30, 6); c.lineTo(20, -18); c.stroke();
   // arms
   const wave = vend.mood === 'happy' ? Math.sin(vend.t * 14) * 0.5 : vend.mood === 'sad' ? 0.9 : 0.2 + (mo ? Math.sin(t * 1.5) * 0.08 : 0);
-  for (let s2 = -1; s2 <= 1; s2 += 2) { c.save(); c.translate(s2 * 44, 0); c.rotate(s2 * (vend.mood === 'happy' ? -1.6 - wave : wave)); celBox(c, -7, 0, 14, 44, 6, COL.steel); celCircle(c, 0, 48, 8, '#5C6678'); c.restore(); }
+  for (let s2 = -1; s2 <= 1; s2 += 2) { c.save(); c.translate(s2 * 44, 0); c.rotate(s2 * (vend.mood === 'happy' ? -1.6 - wave : wave)); celBox(c, -7, 0, 14, 44, 6, COL.steel); celCircle(c, 0, 48, 8, '#5E5852'); c.restore(); }
   // head: face plate + two eyes that follow the cursor
   celBox(c, -36, -78, 72, 54, 8, '#D9B45A');
-  celBox(c, -28, -70, 56, 34, 5, '#1E2A3A', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
+  celBox(c, -28, -70, 56, 34, 5, '#1F3B3A', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
   const ex = clamp((input.mouse.x - x) / 60, -1, 1) * 4, ey = clamp((input.mouse.y - (y - 50)) / 60, -1, 1) * 3;
   c.fillStyle = COL.cyan;
   for (let s2 = -1; s2 <= 1; s2 += 2) {
@@ -125,50 +125,50 @@ MODES.market = {
   draw: function (c) {
     const s = state.save, M = s.market, t = state.t;
     // stall backdrop
-    c.fillStyle = '#3A3346'; c.fillRect(0, 0, CFG.W, CFG.H);
-    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#C9552F' : '#F2E6CC'; c.fillRect(i * 80, 46, 80, 34); }
+    c.fillStyle = '#2E2622'; c.fillRect(0, 0, CFG.W, CFG.H);
+    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#9C4E28' : '#DED3BF'; c.fillRect(i * 80, 46, 80, 34); }
     c.fillStyle = COL.ink; c.fillRect(0, 80, CFG.W, 3);
-    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#A8401F' : '#D9CFB8'; c.beginPath(); c.arc(i * 80 + 40, 82, 40, 0, Math.PI); c.fill(); }
-    c.fillStyle = '#4A4358'; c.fillRect(0, 440, CFG.W, 100); c.fillStyle = '#5C5468'; c.fillRect(0, 440, CFG.W, 6);
+    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#7A3B22' : '#BDB3A4'; c.beginPath(); c.arc(i * 80 + 40, 82, 40, 0, Math.PI); c.fill(); }
+    c.fillStyle = '#4A4440'; c.fillRect(0, 440, CFG.W, 100); c.fillStyle = '#5E5852'; c.fillRect(0, 440, CFG.W, 6);
     c.fillStyle = 'rgba(30,26,36,0.88)'; c.fillRect(0, 0, CFG.W, 44); c.fillStyle = COL.amber; c.fillRect(0, 44, CFG.W, 2);
     txt(c, 'SALVAGE MARKET', 14, 6, 240, 32, { size: 20, weight: 900, italic: true });
     drawResources(c, 250, 8);
     // vendor + speech
     drawVendor(c, 110, 330, t);
-    uiPanel(c, 18, 132, 190, 62, { fill: '#F2E6CC', hi: '#FFFFFF', shadow: '#D9CFB8' });
-    c.fillStyle = '#F2E6CC'; polyPath(c, [90, 192, 112, 192, 100, 212]); c.fill(); ink(c, 2); c.fillRect(92, 188, 18, 5);
+    uiPanel(c, 18, 132, 190, 62, { fill: '#DED3BF', hi: '#FFFFFF', shadow: '#BDB3A4' });
+    c.fillStyle = '#DED3BF'; polyPath(c, [90, 192, 112, 192, 100, 212]); c.fill(); ink(c, 2); c.fillRect(92, 188, 18, 5);
     txt(c, vend.say, 26, 136, 174, 54, { size: 12, color: COL.ink, wrap: true, align: 'center', weight: 700 });
     // stock cards
     const n = M.stock.length, cols = n > 4 ? 3 : 2, cw = n > 4 ? 226 : 340, chh = 158, x0 = 232, y0 = 96; let hovering = -1;
     for (let i = 0; i < n; i++) {
       const it = M.stock[i], x = x0 + (i % cols) * (cw + 10), y = y0 + Math.floor(i / cols) * (chh + 10), cost = itemCost(it), ok = !it.sold && canAfford(cost);
       const hov = inBox(x, y, cw, chh); if (hov) hovering = i;
-      celBox(c, x, y, cw, chh, 8, it.sold ? '#2A2433' : hov ? '#4A4160' : '#352E42', { shadowFrac: 0.08, hiFrac: 0.02 });
+      celBox(c, x, y, cw, chh, 8, it.sold ? '#2E2622' : hov ? '#4A4440' : '#3B302A', { shadowFrac: 0.08, hiFrac: 0.02 });
       txt(c, itemTag(it), x + 62, y + 8, cw - 130, 14, { size: 9, weight: 900, color: it.type === 'bp' ? COL.cyan : it.type === 'mk' ? COL.green : it.type === 'boost' ? COL.amber : COL.magenta });
       txt(c, itemName(it), x + 62, y + 22, cw - 72, 22, { size: 15, weight: 900 });
       // icon
-      celBox(c, x + 10, y + 10, 46, 46, 6, '#1E1A24', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
+      celBox(c, x + 10, y + 10, 46, 46, 6, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
       if (it.type === 'bp' || it.type === 'mk') c.drawImage(partIcon(it.id, 40), x + 13, y + 13, 40, 40);
       else if (it.type === 'paint') { const P = PAINTS[it.id]; celBox(c, x + 16, y + 16, 34, 34, 5, P.main, { shadow: P.sh, hi: P.hi }); c.fillStyle = P.accent; c.fillRect(x + 18, y + 36, 30, 5); }
       else { celCircle(c, x + 33, y + 33, 15, it.id === 'fuelcan' ? COL.amber : it.id === 'overdrive' ? COL.red : it.id === 'magnet' ? COL.steelHi : COL.green); txt(c, it.id === 'fuelcan' ? '+20' : it.id === 'overdrive' ? 'OD' : it.id === 'magnet' ? 'MAG' : 'ARM', x + 14, y + 22, 38, 22, { size: 11, weight: 900, align: 'center', color: COL.ink }); }
-      txt(c, itemDesc(it), x + 12, y + 62, cw - 24, 44, { size: 11, color: '#D9CFE6', wrap: true, weight: 600, valign: 'top' });
+      txt(c, itemDesc(it), x + 12, y + 62, cw - 24, 44, { size: 11, color: '#DED3BF', wrap: true, weight: 600, valign: 'top' });
       if (it.sold) txt(c, 'SOLD', x + 12, y + chh - 40, cw - 24, 30, { size: 20, weight: 900, italic: true, align: 'center', color: COL.green });
       else {
         drawCost(c, cost, x + 12, y + chh - 32);
-        if (uiButton(c, 'BUY', x + cw - 70, y + chh - 40, 60, 30, { size: 13, fill: '#C9552F', disabled: !ok })) { if (marketBuy(i)) { sfx('buy'); vendSay('happy', it.type === 'bp' ? 'Good eye! Build as many as the grid holds.' : it.type === 'boost' ? 'Loaded for your next launch.' : 'Pleasure doing business.'); } }
+        if (uiButton(c, 'BUY', x + cw - 70, y + chh - 40, 60, 30, { size: 13, fill: '#9C4E28', disabled: !ok })) { if (marketBuy(i)) { sfx('buy'); vendSay('happy', it.type === 'bp' ? 'Good eye! Build as many as the grid holds.' : it.type === 'boost' ? 'Loaded for your next launch.' : 'Pleasure doing business.'); } }
         else if (!ok && clicked(x + cw - 70, y + chh - 40, 60, 30)) vendSay('sad', 'Not enough salvage for that one yet.');
         const locked = M.lock === i;
-        if (uiButton(c, locked ? 'KEPT' : 'KEEP', x + cw - 62, y + 8, 52, 20, { size: 10, r: 4, fill: locked ? COL.amber : '#4A4458', color: locked ? COL.ink : COL.white })) { M.lock = locked ? -1 : i; vendSay('idle', locked ? 'Back on the open shelf.' : 'I will hold that through the next restock.'); }
+        if (uiButton(c, locked ? 'KEPT' : 'KEEP', x + cw - 62, y + 8, 52, 20, { size: 10, r: 4, fill: locked ? COL.amber : '#4A4440', color: locked ? COL.ink : COL.white })) { M.lock = locked ? -1 : i; vendSay('idle', locked ? 'Back on the open shelf.' : 'I will hold that through the next restock.'); }
       }
     }
     vend.peek = damp(vend.peek, hovering >= 0 ? 1 : 0, 6, 1 / 60);
-    if (!n) txt(c, 'Shelves are bare. Come back after your next run.', 240, 200, 680, 40, { size: 16, align: 'center', color: '#C9BFD8' });
+    if (!n) txt(c, 'Shelves are bare. Come back after your next run.', 240, 200, 680, 40, { size: 16, align: 'center', color: '#BDB3A4' });
     // bottom bar
     const rc = rerollCost();
     if (uiButton(c, 'REROLL STOCK', 232, 484, 150, 40, { size: 13, disabled: !canAfford(rc) })) { if (marketReroll()) { sfx('clunk'); vendSay('idle', 'New crate, coming up.'); } }
     drawCost(c, rc, 390, 495);
-    txt(c, 'Stock refreshes after every run. KEEP holds one slot.', 456, 484, 330, 40, { size: 11, color: '#C9BFD8', wrap: true });
-    if (uiButton(c, 'H  HANGAR', 800, 484, 150, 40, { size: 14, fill: '#6B5A70' })) setMode('hangar');
+    txt(c, 'Stock refreshes after every run. KEEP holds one slot.', 456, 484, 330, 40, { size: 11, color: '#BDB3A4', wrap: true });
+    if (uiButton(c, 'H  HANGAR', 800, 484, 150, 40, { size: 14, fill: '#5E5852' })) setMode('hangar');
     drawVersionStamp(c);
   },
 };

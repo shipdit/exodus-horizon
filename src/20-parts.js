@@ -61,7 +61,7 @@ const PARTS = {
 };
 const PART_IDS = Object.keys(PARTS).filter(function (k) { return k !== 'core'; });
 const START_KIT = ['rust_engine', 'jerry_can', 'jerry_can', 'spark_coil', 'radiator_fin', 'pea_shooter', 'siphon_harpoon', 'booster_thruster', 'armor_plate', 'armor_plate'];
-const CAT_COL = { core: '#E9EEF2', engine: '#C9552F', tank: '#D9A441', reactor: '#F2D24B', cooler: '#6FC3E8', cap: '#39E6F0', repair: '#7BE36B', turret: '#8FA3B8', siphon: '#B38AE8', plow: '#7A8698', thruster: '#FF7A3B', fin: '#E9EEF2', armor: '#6E7C91', shield: '#5FA8FF', magnet: '#E0527A' };
+const CAT_COL = { core: '#E9EEF2', engine: '#9C4E28', tank: '#D9A441', reactor: '#F2D24B', cooler: '#6FC3E8', cap: '#39E6F0', repair: '#7BE36B', turret: '#8FA3B8', siphon: '#B38AE8', plow: '#7A726A', thruster: '#FF7A3B', fin: '#E9EEF2', armor: '#6E7C91', shield: '#5FA8FF', magnet: '#E0527A' };
 const CAT_NAME = { core: 'CORE', engine: 'ENGINE', tank: 'FUEL', reactor: 'REACTOR', cooler: 'COOLING', cap: 'CAPACITOR', repair: 'REPAIR', turret: 'TURRET', siphon: 'SIPHON', plow: 'PLOW', thruster: 'THRUSTER', fin: 'AERO', armor: 'ARMOR', shield: 'SHIELD', magnet: 'UTILITY' };
 const SLOT_NAME = { int: 'Interior', ext: 'Exterior', front: 'Front column', rear: 'Rear column', top: 'Top row' };
 

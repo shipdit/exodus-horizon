@@ -12,7 +12,7 @@ function hudBar(c, x, y, w, h, frac, col, label, val, o) {
   if (val != null) txt(c, val, bx + bw + 4, y, 42, h, { size: 11, font: 'mono', color: COL.white, stroke: COL.ink, strokeW: 3 });
 }
 function hudMini(c, x, y, w, label, f, col, sh) {
-  txt(c, label, x, y, 34, 12, { size: 9, weight: 800, color: '#D9CFE6' });
+  txt(c, label, x, y, 34, 12, { size: 9, weight: 800, color: '#DED3BF' });
   c.fillStyle = COL.ink; c.fillRect(x + 34, y + 2, w - 34, 8);
   f = clamp(f, 0, 1); c.fillStyle = f < 0.3 ? COL.red : col; c.fillRect(x + 35, y + 3, (w - 36) * f, 6);
   if (sh > 0) { c.fillStyle = COL.cyan; c.fillRect(x + 35, y + 3, (w - 36) * clamp(sh, 0, 1), 2); }
@@ -30,7 +30,7 @@ function drawGridMap(c, r, x, y, cs) {
   const W = r.TW * cs, H = r.TH * cs;
   rr(c, x - 4, y - 4, W + 8, H + 8, 4); c.fillStyle = 'rgba(30,26,36,0.78)'; c.fill();
   for (const p of r.parts) {
-    const f = p.hp / p.max, col = p.hp <= 0 ? '#3A3444' : f < 0.5 ? COL.red : f < 0.999 ? COL.amber : (p.cat === 'core' ? COL.cyan : '#7BE36B');
+    const f = p.hp / p.max, col = p.hp <= 0 ? '#241D1A' : f < 0.5 ? COL.red : f < 0.999 ? COL.amber : (p.cat === 'core' ? COL.cyan : '#7BE36B');
     for (const k of p.cells) { c.fillStyle = col; c.fillRect(x + k[0] * cs + 0.5, y + k[1] * cs + 0.5, cs - 1, cs - 1); }
     if (p.leak) { c.fillStyle = COL.amber; c.fillRect(x + p.cells[0][0] * cs + cs * 0.3, y + p.cells[0][1] * cs + cs * 0.3, cs * 0.4, cs * 0.4); }
   }
@@ -57,14 +57,14 @@ function drawHudClassic(c, r) {
   const m = r.mech, st = r.stats, s = state.save, sc = s.settings.hudScale || 1;
   // top-left: distance + speed
   c.save(); c.translate(12, 10); c.scale(sc, sc);
-  uiPanel(c, 0, 0, 178, 92, { fill: '#2A2433' });
+  uiPanel(c, 0, 0, 178, 92, { fill: '#2E2622' });
   txt(c, String(Math.floor(r.stat.dist)).padStart(4, '0') + ' m', 10, 4, 120, 34, { size: 28, font: 'mono', weight: 800, color: COL.white });
   txt(c, 'BEST ' + Math.floor(Math.max(0, s.records.best - 0)) + ' m', 10, 38, 110, 18, { size: 11, font: 'mono', color: COL.amber, weight: 600 });
   txt(c, Math.hypot(m.vx, m.vy).toFixed(0), 122, 6, 48, 30, { size: 24, font: 'mono', weight: 800, color: COL.cyan, align: 'right' });
   txt(c, 'm/s', 122, 38, 48, 18, { size: 11, font: 'mono', color: COL.cyan, align: 'right', weight: 600 });
   hudMini(c, 10, 58, 76, 'CORE', m.hpCore / st.coreHp, COL.green, r.shield > 0 ? r.shield / st.shieldMax : 0);
   hudMini(c, 94, 58, 76, 'DRIVE', m.hpDrive / st.driveHp, m.hpDrive < st.driveHp * 0.5 ? COL.amber : COL.green, 0);
-  const wp = hudWaypoint(r); if (wp) txt(c, wp, 10, 74, 160, 14, { size: 10, font: 'mono', color: '#D9CFE6', weight: 600 });
+  const wp = hudWaypoint(r); if (wp) txt(c, wp, 10, 74, 160, 14, { size: 10, font: 'mono', color: '#DED3BF', weight: 600 });
   c.restore();
   // bottom-left: gauges
   c.save(); c.translate(12, CFG.H - 12); c.scale(sc, sc); c.translate(0, -92);
@@ -76,11 +76,11 @@ function drawHudClassic(c, r) {
   // mix chips
   for (let i = 0; i < 3; i++) {
     const on = m.mix === i, x = 260 + i * 56;
-    celBox(c, x, 0, 52, 22, 5, on ? (i === 0 ? COL.green : i === 1 ? COL.steelHi : COL.amber) : '#3B3348', { shadowFrac: 0.3 });
-    txt(c, (i + 1) + ' ' + CFG.MIX[i].name, x + 3, 0, 46, 22, { size: 11, weight: 800, align: 'center', color: on ? COL.ink : '#A79DB8' });
+    celBox(c, x, 0, 52, 22, 5, on ? (i === 0 ? COL.green : i === 1 ? COL.steelHi : COL.amber) : '#3B302A', { shadowFrac: 0.3 });
+    txt(c, (i + 1) + ' ' + CFG.MIX[i].name, x + 3, 0, 46, 22, { size: 11, weight: 800, align: 'center', color: on ? COL.ink : '#9A9186' });
   }
-  celBox(c, 260, 26, 80, 20, 5, input.cruise ? COL.cyan : '#3B3348', { shadowFrac: 0.3 });
-  txt(c, 'C CRUISE', 263, 26, 74, 20, { size: 11, weight: 800, align: 'center', color: input.cruise ? COL.ink : '#A79DB8' });
+  celBox(c, 260, 26, 80, 20, 5, input.cruise ? COL.cyan : '#3B302A', { shadowFrac: 0.3 });
+  txt(c, 'C CRUISE', 263, 26, 74, 20, { size: 11, weight: 800, align: 'center', color: input.cruise ? COL.ink : '#9A9186' });
   if (m.overdrive > 0) { celBox(c, 344, 26, 84, 20, 5, COL.red, { shadowFrac: 0.3 }); txt(c, 'OVERDRIVE', 347, 26, 78, 20, { size: 11, weight: 800, align: 'center' }); }
   c.restore();
   drawLoot(c, r, CFG.W - 8, 10);

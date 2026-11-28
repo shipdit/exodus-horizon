@@ -26,7 +26,7 @@ function killEnemy(r, e, cause) {
   if (e.latched) e.latched = false;
   addTrauma(0.15); if (e.elite) hitStop(2);
   sfx('ping', r.combo); sfx('boomS');
-  fxShards(e.x, e.y, e.t === 'tanker' || e.t === 'zeppelin' ? 14 : 7, 8, e.elite ? '#FFD76A' : '#C9552F'); fxRing(e.x, e.y, 0.4, 10, 0.3, COL.amber); fxSmoke(e.x, e.y, 4, 0, 1);
+  fxShards(e.x, e.y, e.t === 'tanker' || e.t === 'zeppelin' ? 14 : 7, 8, e.elite ? '#FFD76A' : '#9C4E28'); fxRing(e.x, e.y, 0.4, 10, 0.3, COL.amber); fxSmoke(e.x, e.y, 4, 0, 1);
   if (typeof onKill === 'function') onKill(r, e, cause);
 }
 function mechAlt(r) { const m = r.mech; return m.y - r.stats.rideH - terrainH(m.x); }
@@ -89,7 +89,7 @@ function entsStep(r, dt) {
         } else if (e.st === 1 && e.tm <= 0) {
           const T = E.flight, q = projSpawn(4, e.x, e.y + 1, (e.tx - e.x) / T, (e.ty - e.y - 1) / T + 0.5 * 14 * T, E.dmg * e.dm * (r.tierDmg || 1), T + 0.4, true); q.g = 14; q.aoe = E.aoe;
           if (e.elite) { const q2 = projSpawn(4, e.x, e.y + 1, (e.tx - 4 - e.x) / T, (e.ty - e.y - 1) / T + 0.5 * 14 * T, E.dmg, T + 0.4, true); q2.g = 14; q2.aoe = E.aoe; }
-          e.st = 2; e.tm = E.cd; e.shellT = T; sfx('boomS'); fxSmoke(e.x, e.y + 1, 3, 0, 2, '#6B6070');
+          e.st = 2; e.tm = E.cd; e.shellT = T; sfx('boomS'); fxSmoke(e.x, e.y + 1, 3, 0, 2, '#5E5852');
         } else if (e.st === 2) { e.shellT -= dt; if (e.tm <= 0) e.st = 0; }
         break;
       }
@@ -123,14 +123,14 @@ function entDraw(c, r, e, z) {
   let x = SX(e.x - (e.vx || 0) * lag), y = SY(e.y);
   if (x < -120 || x > CFG.W + 120) return;
   if (e.hitT > 0 && motionOK()) { x += vr(-2, 2); y += vr(-2, 2); } // a struck enemy shakes; it is never frozen
-  const u = z / 24, trim = e.elite ? '#FFD76A' : null, body = '#C9552F', t = state.t;
+  const u = z / 24, trim = e.elite ? '#FFD76A' : null, body = '#9C4E28', t = state.t;
   c.save(); c.translate(x, y); c.scale(u, u); c.lineJoin = 'round';
   switch (e.t) {
     case 'raider': {
       const sl = Math.atan(terrainSlope(e.x)); c.rotate(-sl);
       c.fillStyle = body; polyPath(c, [-20, 2, -16, -12, 4, -14, 22, -2, 20, 6, -18, 6]); c.fill();
-      c.fillStyle = '#9A3E22'; polyPath(c, [-19, 3, 21, 1, 20, 6, -18, 6]); c.fill();
-      c.fillStyle = trim || '#F2A07A'; c.fillRect(-14, -12, 16, 2.5);
+      c.fillStyle = '#7A3B22'; polyPath(c, [-19, 3, 21, 1, 20, 6, -18, 6]); c.fill();
+      c.fillStyle = trim || '#D08040'; c.fillRect(-14, -12, 16, 2.5);
       polyPath(c, [-20, 2, -16, -12, 4, -14, 22, -2, 20, 6, -18, 6]); ink(c, 2);
       drawEye(c, 10, -5, 3);
       c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(-12, -12); c.lineTo(-16, -24); c.stroke(); celCircle(c, -16, -25, 2.5, COL.amber, { ink: 1 });
@@ -141,7 +141,7 @@ function entDraw(c, r, e, z) {
       const sl = Math.atan(terrainSlope(e.x)); c.rotate(-sl);
       celBox(c, -38, -22, 52, 30, 14, '#D9A441', { shadowFrac: 0.35 });
       const fr = clamp(e.crude / CFG.ENEMY.tanker.crude, 0, 1);
-      c.fillStyle = '#1E1A24'; c.fillRect(-30, -6, 36, 6); c.fillStyle = COL.amber; c.fillRect(-29, -5, 34 * fr, 4);
+      c.fillStyle = '#14110F'; c.fillRect(-30, -6, 36, 6); c.fillStyle = COL.amber; c.fillRect(-29, -5, 34 * fr, 4);
       c.fillStyle = COL.ink; for (let i = 0; i < 4; i++) polyPath(c, [-34 + i * 12, -22, -28 + i * 12, -22, -32 + i * 12, -16, -38 + i * 12, -16]), c.fill();
       celBox(c, 14, -18, 24, 26, 4, trim || '#8A5A3A');
       drawEye(c, 30, -8, 3.4);
@@ -162,7 +162,7 @@ function entDraw(c, r, e, z) {
       c.save(); c.beginPath(); c.ellipse(0, -8, 54, 22, 0, 0, TAU); c.clip(); c.fillStyle = '#C9B48A'; c.fillRect(-60, -2, 120, 30); c.fillStyle = trim || body; c.fillRect(-12, -32, 10, 50); c.fillRect(20, -32, 10, 50); c.fillStyle = '#FFF6E4'; c.fillRect(-50, -26, 100, 3); c.restore();
       c.beginPath(); c.ellipse(0, -8, 54, 22, 0, 0, TAU); ink(c, 2);
       c.fillStyle = body; polyPath(c, [-52, -8, -68, -22, -66, -8, -68, 6]); c.fill(); ink(c, 2);
-      celBox(c, -16, 14, 32, 12, 4, '#6B5A70'); drawEye(c, 8, 20, 3, COL.amber);
+      celBox(c, -16, 14, 32, 12, 4, '#5E5852'); drawEye(c, 8, 20, 3, COL.amber);
       c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-12, 12); c.lineTo(-14, 6); c.moveTo(12, 12); c.lineTo(14, 6); c.stroke();
       break;
     }
@@ -171,13 +171,13 @@ function entDraw(c, r, e, z) {
       celBox(c, -22, -20, 44, 26, 3, '#8A6248', { shadowFrac: 0.3 });
       c.fillStyle = COL.amber; for (let i = 0; i < 4; i++) polyPath(c, [-20 + i * 11, -18, -14 + i * 11, -18, -18 + i * 11, -10, -24 + i * 11, -10]), c.fill();
       c.strokeStyle = COL.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(-18, 6); c.lineTo(-26, 12); c.moveTo(18, 6); c.lineTo(26, 12); c.moveTo(-12, -20); c.lineTo(-16, -30); c.moveTo(10, -20); c.lineTo(15, -32); c.stroke();
-      c.fillStyle = trim || '#5C6678'; c.fillRect(-20, -4, 40, 4);
+      c.fillStyle = trim || '#5E5852'; c.fillRect(-20, -4, 40, 4);
       break;
     }
     case 'mine': {
       const blink = e.st === 1 || Math.sin(t * 6 + e.seed * 9) > 0.3;
-      c.fillStyle = '#5A5266'; c.beginPath(); c.arc(0, 2, 11, Math.PI, 0); c.closePath(); c.fill(); ink(c, 2);
-      c.fillStyle = trim || '#3A3444'; c.fillRect(-11, -1, 22, 3);
+      c.fillStyle = '#4A4440'; c.beginPath(); c.arc(0, 2, 11, Math.PI, 0); c.closePath(); c.fill(); ink(c, 2);
+      c.fillStyle = trim || '#241D1A'; c.fillRect(-11, -1, 22, 3);
       c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, -7); c.lineTo(-9, -13); c.moveTo(6, -7); c.lineTo(9, -13); c.stroke();
       celCircle(c, 0, -9, 3.5, blink ? COL.red : '#5A2A2A', { ink: 1.2 });
       break;
@@ -185,7 +185,7 @@ function entDraw(c, r, e, z) {
     case 'mortar': {
       for (let i = -1; i <= 1; i++) celBox(c, -20 + (i + 1) * 13, -6, 14, 9, 4, '#B9A27A', { ink: 1.5 });
       c.save(); c.translate(0, -8); c.rotate(-0.9);
-      celBox(c, -16, -6, 30, 12, 3, trim || '#5C6678'); c.fillStyle = COL.ink; c.fillRect(-18, -4, 4, 8); c.restore();
+      celBox(c, -16, -6, 30, 12, 3, trim || '#5E5852'); c.fillStyle = COL.ink; c.fillRect(-18, -4, 4, 8); c.restore();
       drawEye(c, 8, -4, 3);
       break;
     }

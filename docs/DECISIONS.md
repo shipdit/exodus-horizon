@@ -45,3 +45,17 @@ One line each, with why. Newest at the bottom.
 - **Sky lanes scale with the act**: Supply Drones fly 7–16 m up in Act I (reachable with Jump-Jets), rising toward the brief's 50–160 m by the late acts.
 - **Loot is real pickups** with a magnet radius (so Magnet Coil has a measurable effect); when the pickup list is full the oldest is auto-credited.
 - **Mini grid map is in every HUD preset** (bottom-right) because repair priority by click is a control, not decoration.
+
+## Phase 4 and owner direction changes (mid-build)
+- **Art direction changed by the owner, overriding the brief's "crisp cel-shaded vector" row.** The game now renders as rugged retro pixel art: all art is drawn into a 480×270 buffer, snapped to a curated 57-colour soot/rust/brass palette with 4×4 Bayer dithering, and upscaled with hard pixels (`06-pixel.js`). Text is queued and drawn crisp on top so `fitText` and readability are unaffected. Palette tokens, act palettes and the default paint ("Ironclad") were re-themed gritty/steampunk.
+- **Chassis are bare girder frames with their own grid shapes** (owner direction), replacing rectangular grids: each chassis has a cell map (bays, front/rear/top/any hardpoints) and a per-step unlock map. Grid Expansion opens cross-braced bays instead of resizing a rectangle.
+- **Six chassis instead of four** (owner asked for tracks, wheels, large legs, hover, glide, helicopter): Dune Buggy, Treaded Crawler, Hover-Skiff, Strider, Aero-Frame (glider) and Gyro-Lifter (rotor), each with a real handling difference (hover skims chasms and mines, Strider steps over ground machines and charges a leap, Gyro climbs on capacitor, Crawler rams and climbs).
+- **Filled cells grow bricky plating** (owner: "bricky and layered", no round fairings): square overlapping plates, slope-brick noses, cap slabs, running-bond seams, rivets, rust, patch plates. Empty bays stay bare frame.
+- **Nothing floats** (owner): hardpoints are full girder cells, a heavy perimeter rail traces the frame, and wheels/tracks/legs/pads/skids/wing/rotor mount to the actual frame contour.
+- **Starting kit is a fixed stock** (2 Jerry Cans, 2 Armor Plates, one each of the rest). Buying a part's blueprint in the Market gives unlimited copies. Without this the "unlimited copies" rule let run 1 start with a hull full of fuel cans and broke all pacing.
+- **Over-speed drag**: ground speed above the drivetrain's top speed bleeds off (0.45/s). Without it, hop → dive → PERFECT chains were a fuel-free perpetual motion loop.
+- **Outposts give flat fuel per act** (14/30/44/58/72) instead of a tank percentage, so reaching the first outpost is not the same as reaching the boss.
+- **Roadside salvage** (scrap debris, crude barrels) and **Scrap Barricades** give every run a baseline income and something to smash.
+- **Upgrade base costs** were set by the balance bot: first run 580 m, run 3 at 804 m, Act I boss distance first reached on run 11 (targets: 350–600 m, not on run 3, run 8–15).
+- **First Space on the summary skips the reward tally; the second relaunches.**
+- **Contracts are taken in order** (the three lowest-tier unfinished ones are active).

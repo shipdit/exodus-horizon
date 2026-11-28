@@ -30,3 +30,12 @@
 - Loot pickups with magnet radius; kill combos; ram and Meteor Slam damage.
 - Per-part damage in the run, degradation, nanite repair with click priority on the mini grid map.
 - Distress effects: steam, sputter, klaxons, bleeding crude, electric arcs, smoking wrecks.
+
+## Phase 4 — Progression (plus owner-directed overhauls)
+- Five resources with distinct icon shapes and colourblind palettes; 12 upgrade lines × 10 levels on the brief's cost/effect curves.
+- Salvage Market with a reacting vendor bot: blueprints, Mk upgrades, one-run boosts, paint chips, KEEP one slot, Telemetry rerolls, always one affordable item.
+- 24 contracts (three active), distance milestones with unlocks, run summary with a ticking reward breakdown, best-run ghost bar and a tip.
+- `tools/balance.cjs` balance bot with greedy buying and an automatic loadout builder; `qa/balance.md`.
+- Chassis overhaul: six bare-frame chassis with distinct grid shapes, locomotion and handling; bricky plating grows on filled cells.
+- Art overhaul: rugged retro pixel pipeline with a gritty steampunk palette.
+- Roadside scrap and crude barrels, Scrap Barricades, over-speed drag.

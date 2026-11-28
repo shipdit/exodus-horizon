@@ -67,24 +67,25 @@ function chassisLayout(ch, step) {
   return (_layouts[key] = { ch: ch, step: step, W: W, H: H, t: t, locked: locked, core: core, nInt: nInt, nExt: nExt, nLock: nLock });
 }
 
-// Paint tokens. Index 0 is the default "Tidewater" teal; SUNSET '85 is the secret one.
+// Paint tokens. Index 0 is the default bare "Ironclad"; SUNSET '85 is the secret one.
 const PAINTS = [
+  { name: 'Ironclad', main: '#7A726A', hi: '#BDB3A4', sh: '#4A4440', accent: '#D9B24A', trim: '#BDB3A4', glow: '#39E6F0' },
   { name: 'Tidewater', main: '#3F8FA6', hi: '#7FD0DC', sh: '#2A5F78', accent: '#FFB13B', trim: '#E9EEF2', glow: '#39E6F0' },
-  { name: 'Ember', main: '#C9552F', hi: '#F2A07A', sh: '#8A3520', accent: '#FFD76A', trim: '#F2E6CC', glow: '#39E6F0' },
-  { name: 'Dune Ghost', main: '#D9C9A0', hi: '#FFF6E4', sh: '#A8946A', accent: '#C9552F', trim: '#6B5A70', glow: '#39E6F0' },
+  { name: 'Ember', main: '#9C4E28', hi: '#D08040', sh: '#8A3520', accent: '#FFD76A', trim: '#DED3BF', glow: '#39E6F0' },
+  { name: 'Dune Ghost', main: '#D9C9A0', hi: '#FFF6E4', sh: '#A8946A', accent: '#9C4E28', trim: '#5E5852', glow: '#39E6F0' },
   { name: 'Night Shift', main: '#34426E', hi: '#6C7FC0', sh: '#222C4E', accent: '#B4F25A', trim: '#C9D8E4', glow: '#B4F25A' },
-  { name: 'Canary', main: '#E9C12F', hi: '#FFF0A0', sh: '#B08A18', accent: '#1E1A24', trim: '#FFF6E4', glow: '#39E6F0' },
-  { name: 'Verdigris', main: '#4FA07A', hi: '#9ADFB8', sh: '#2F6E54', accent: '#D98E57', trim: '#F2E6CC', glow: '#FFB13B' },
-  { name: 'Royal', main: '#7A52B8', hi: '#B79AE8', sh: '#4E3484', accent: '#FFD76A', trim: '#F2E6CC', glow: '#FF4FA3' },
-  { name: 'Arctic', main: '#DCE8F2', hi: '#FFFFFF', sh: '#9AB0C8', accent: '#3F8FA6', trim: '#5C6E84', glow: '#39E6F0' },
-  { name: 'Rustbelt', main: '#9A5A3A', hi: '#D98E57', sh: '#6A3A24', accent: '#39E6F0', trim: '#D9CFB8', glow: '#39E6F0' },
+  { name: 'Canary', main: '#E9C12F', hi: '#FFF0A0', sh: '#B08A18', accent: '#14110F', trim: '#FFF6E4', glow: '#39E6F0' },
+  { name: 'Verdigris', main: '#4FA07A', hi: '#9ADFB8', sh: '#2F6E54', accent: '#D98E57', trim: '#DED3BF', glow: '#FFB13B' },
+  { name: 'Royal', main: '#7A52B8', hi: '#B79AE8', sh: '#4E3484', accent: '#FFD76A', trim: '#DED3BF', glow: '#FF4FA3' },
+  { name: 'Arctic', main: '#DCE8F2', hi: '#FFFFFF', sh: '#9AB0C8', accent: '#3F8FA6', trim: '#4A4440', glow: '#39E6F0' },
+  { name: 'Rustbelt', main: '#9A5A3A', hi: '#D98E57', sh: '#6A3A24', accent: '#39E6F0', trim: '#BDB3A4', glow: '#39E6F0' },
   { name: "SUNSET '85", main: '#FF4FA3', hi: '#FFC1E0', sh: '#8A3AA8', accent: '#39E6F0', trim: '#FFF6E4', glow: '#39E6F0', secret: true },
 ];
 function curPaint() { return PAINTS[(state.save && state.save.paint) || 0] || PAINTS[0]; }
 
 function drawWheel(c, x, y, rad, rot) {
-  c.fillStyle = '#3A3444'; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); ink(c, 2);
-  c.strokeStyle = '#5A5266'; c.lineWidth = Math.max(1.5, rad * 0.18); c.setLineDash([rad * 0.3, rad * 0.26]); c.lineDashOffset = -rot * rad;
+  c.fillStyle = '#241D1A'; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); ink(c, 2);
+  c.strokeStyle = '#4A4440'; c.lineWidth = Math.max(1.5, rad * 0.18); c.setLineDash([rad * 0.3, rad * 0.26]); c.lineDashOffset = -rot * rad;
   c.beginPath(); c.arc(x, y, rad * 0.86, 0, TAU); c.stroke(); c.setLineDash([]);
   c.fillStyle = COL.steel; c.beginPath(); c.arc(x, y, rad * 0.52, 0, TAU); c.fill(); ink(c, 1.5);
   c.fillStyle = COL.steelSh; c.beginPath(); c.arc(x, y, rad * 0.52, 0.2, Math.PI - 0.2); c.fill();
@@ -112,7 +113,7 @@ function drawFrame(c, L, S, hangar) {
   function has(x, y) { return y >= 0 && y < L.H && x >= 0 && x < L.W && (L.t[y][x] || L.locked[y][x]); }
   for (let pass = 0; pass < 2; pass++) {
     c.lineJoin = 'round'; c.lineCap = 'round';
-    c.strokeStyle = pass ? COL.steel : COL.ink; c.lineWidth = pass ? w2 : w1;
+    c.strokeStyle = pass ? '#5E5852' : COL.ink; c.lineWidth = pass ? w2 : w1;
     c.beginPath();
     for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
       if (!has(x, y)) continue;
@@ -133,7 +134,7 @@ function drawFrame(c, L, S, hangar) {
   // heavy perimeter rail around the whole frame outline: one connected structure
   for (let pass = 0; pass < 2; pass++) {
     c.lineCap = 'square'; c.lineJoin = 'miter';
-    c.strokeStyle = pass ? COL.steelHi : COL.ink; c.lineWidth = pass ? Math.max(1.5, S * 0.13) : Math.max(3.5, S * 0.26);
+    c.strokeStyle = pass ? '#7A726A' : COL.ink; c.lineWidth = pass ? Math.max(1.5, S * 0.13) : Math.max(3.5, S * 0.26);
     c.beginPath();
     for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
       if (!has(x, y)) continue;
@@ -144,6 +145,14 @@ function drawFrame(c, L, S, hangar) {
       if (!has(x + 1, y)) { c.moveTo(px + S, py); c.lineTo(px + S, py + S); }
     }
     c.stroke();
+  }
+  // rust on the girders and brass bolts at the rail joints
+  const u = Math.max(1, S / 13);
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+    if (!has(x, y)) continue;
+    const px = x * S, py = y * S, h = hash2(x * 11 + 7, y * 5 + L.H);
+    if (h < 0.45) { c.fillStyle = h < 0.2 ? COL.rust : COL.rustDk; c.fillRect(px + h * S, py - u, u * 3, u * 2); c.fillRect(px - u, py + h * S * 1.6, u * 2, u * 3); }
+    if (!has(x - 1, y) || !has(x, y - 1) || !has(x - 1, y - 1)) { c.fillStyle = COL.ink; c.fillRect(px - u * 1.5, py - u * 1.5, u * 3, u * 3); c.fillStyle = COL.brass; c.fillRect(px - u * 0.75, py - u * 0.75, u * 1.5, u * 1.5); }
   }
 }
 // Frame contour lookups for mounting locomotion: y of the lowest / highest girder at a local x (origin = hull bottom centre, y up is negative).
@@ -196,6 +205,27 @@ function drawSkin(c, L, parts, S) {
     c.globalAlpha = 1;
   }
   c.fillStyle = P.accent; const cy = L.core[1]; c.fillRect(-S * 2, cy * S + S * 0.5 - S * 0.05, (L.W + 4) * S, Math.max(1.5, S * 0.1)); // stripe along the core row
+  // scrapped-up and war-torn: every plate is riveted, rusted, patched or scored (seeded per cell so it is stable)
+  const u = Math.max(1, S / 13);
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+    if (!F[y][x]) continue;
+    const X = x * S, Y = y * S, h1 = hash2(x * 7 + 3, y * 13 + L.W), h2 = hash2(x * 31 + 1, y * 17 + 5), h3 = hash2(x + 91, y * 5 + 2);
+    if (h1 < 0.3) { // mismatched patch plate
+      const col = h2 < 0.33 ? COL.rust : h2 < 0.66 ? '#5E6B3A' : COL.brassDk, pw = S * (0.45 + h3 * 0.3), ph = S * (0.35 + h2 * 0.3), px = X + S * 0.12 + h3 * S * 0.2, py = Y + S * 0.15 + h2 * S * 0.2;
+      c.fillStyle = col; c.fillRect(px, py, pw, ph); c.fillStyle = shade(col, -0.35); c.fillRect(px, py + ph - u, pw, u);
+      c.strokeStyle = COL.ink; c.lineWidth = Math.max(1, u * 0.7); c.strokeRect(px, py, pw, ph);
+      c.fillStyle = COL.ink; c.fillRect(px + u, py + u, u, u); c.fillRect(px + pw - u * 2, py + u, u, u);
+    }
+    if (h2 < 0.55) { // rust blotch with a streak running down
+      const bx = X + h3 * S * 0.6, by = Y + h1 * S * 0.4;
+      c.fillStyle = COL.rust; c.fillRect(bx, by, u * 3, u * 2); c.fillRect(bx + u, by - u, u * 2, u);
+      c.fillStyle = COL.rustDk; c.fillRect(bx + u, by + u * 2, u, S * (0.25 + h1 * 0.4)); c.fillRect(bx + u * 2, by + u, u, u);
+    }
+    if (h3 < 0.4) { c.fillStyle = 'rgba(20,17,15,0.45)'; c.fillRect(X + h1 * S * 0.5, Y + S * 0.2, S * 0.5, u * 0.8); c.fillStyle = P.hi; c.fillRect(X + h1 * S * 0.5, Y + S * 0.2 + u, S * 0.3, u * 0.6); } // scratch
+    c.fillStyle = COL.ink; // rivets in the plate corners
+    c.fillRect(X + u * 1.5, Y + u * 1.5, u, u); c.fillRect(X + S - u * 2.5, Y + u * 1.5, u, u); c.fillRect(X + u * 1.5, Y + S - u * 2.5, u, u); c.fillRect(X + S - u * 2.5, Y + S - u * 2.5, u, u);
+    c.fillStyle = P.hi; c.fillRect(X + u * 1.5, Y + u * 0.8, u, u * 0.7); c.fillRect(X + S - u * 2.5, Y + u * 0.8, u, u * 0.7);
+  }
   c.restore();
 }
 function rowAny(F, y) { for (let x = 0; x < F[y].length; x++) if (F[y][x]) return true; return false; }
@@ -235,8 +265,8 @@ function drawLocoFront(c, ch, z, hw, hh, G, rot, t, air, L) {
     const th = 1.25 * z, x0 = -hw * 1.04, w = hw * 2.08, y0 = G - th;
     for (let i = 0; i < 4; i++) { const x = x0 + th * 0.8 + i * (w - th * 1.6) / 3; tube(c, x, -S * 0.4, x, y0 + th * 0.4, 0.14 * z, COL.steelSh); }
     c.beginPath(); c.moveTo(x0 + th * 0.5, y0); c.lineTo(x0 + w - th * 0.75, y0); c.lineTo(x0 + w, y0 + th * 0.45); c.lineTo(x0 + w - th * 0.5, y0 + th); c.lineTo(x0 + th * 0.5, y0 + th); c.arc(x0 + th * 0.5, y0 + th * 0.5, th * 0.5, Math.PI / 2, -Math.PI / 2); c.closePath();
-    c.fillStyle = '#3A3444'; c.fill(); ink(c, 2.5);
-    c.strokeStyle = '#6B6378'; c.lineWidth = Math.max(2, 0.13 * z); c.setLineDash([0.16 * z, 0.14 * z]); c.lineDashOffset = -rot * 0.5 * z; c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#241D1A'; c.fill(); ink(c, 2.5);
+    c.strokeStyle = '#7A726A'; c.lineWidth = Math.max(2, 0.13 * z); c.setLineDash([0.16 * z, 0.14 * z]); c.lineDashOffset = -rot * 0.5 * z; c.stroke(); c.setLineDash([]);
     drawWheel(c, x0 + th * 0.5, y0 + th * 0.5, th * 0.36, rot * 1.6); drawWheel(c, x0 + w - th * 0.5, y0 + th * 0.42, th * 0.3, rot * 1.9);
     for (let i = 0; i < 5; i++) drawWheel(c, x0 + th * 1.05 + i * (w - th * 2.1) / 4, y0 + th * 0.7, th * 0.24, rot * 2.4);
     celBox(c, x0 + th * 0.3, y0 - 0.12 * z, w - th * 0.9, 0.2 * z, 0.04 * z, P.main, { ink: 2 });
@@ -260,8 +290,8 @@ function drawStriderLegs(c, z, hw, G, rot, ang, t, air, far, footY, L) {
     const col = far ? COL.steelSh : COL.steel, w = (far ? 0.26 : 0.34) * z;
     tube(c, hipX, hipY, kx, ky, w, col); tube(c, kx, ky, fx, fy - 0.12 * z, w * 0.8, col);
     tube(c, hipX + (kx - hipX) * 0.25, hipY + (ky - hipY) * 0.25 - 0.2 * z, kx - 0.1 * z, ky - 0.25 * z, w * 0.3, far ? '#8A6A2A' : P.accent); // hydraulic ram
-    celCircle(c, kx, ky, w * 0.62, far ? P.sh : P.main, { ink: 2 }); celCircle(c, hipX, hipY, w * 0.8, far ? '#5C6678' : COL.steelHi, { ink: 2 });
-    c.fillStyle = far ? '#2E2838' : '#3A3444'; polyPath(c, [fx - 0.55 * z, fy, fx - 0.3 * z, fy - 0.26 * z, fx + 0.4 * z, fy - 0.26 * z, fx + 0.7 * z, fy]); c.fill(); ink(c, 2);
+    celCircle(c, kx, ky, w * 0.62, far ? P.sh : P.main, { ink: 2 }); celCircle(c, hipX, hipY, w * 0.8, far ? '#5E5852' : COL.steelHi, { ink: 2 });
+    c.fillStyle = far ? '#241D1A' : '#241D1A'; polyPath(c, [fx - 0.55 * z, fy, fx - 0.3 * z, fy - 0.26 * z, fx + 0.4 * z, fy - 0.26 * z, fx + 0.7 * z, fy]); c.fill(); ink(c, 2);
   }
 }
 // Things that sit above the hull: glider wing on pylons, rotor mast and blades.

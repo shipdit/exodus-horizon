@@ -54,14 +54,14 @@ function contractsBadge() { return false; }
 function openContracts() { contractsFill(); state.ui.overlay = { kind: 'contracts' }; sfx('tick'); }
 function fmtGoal(v) { return v >= 100 ? Math.floor(v) : (Math.round(v * 10) / 10); }
 function drawContractCard(c, x, y, w, k, v, done) {
-  celBox(c, x, y, w, 84, 6, done ? '#2F4A3A' : '#352E42', { shadowFrac: 0.1, hiFrac: 0.02, ink: 1.5 });
+  celBox(c, x, y, w, 84, 6, done ? '#2F4A3A' : '#3B302A', { shadowFrac: 0.1, hiFrac: 0.02, ink: 1.5 });
   txt(c, k.name, x + 12, y + 4, w - 150, 22, { size: 15, weight: 900, color: done ? COL.green : COL.amber });
   txt(c, k.desc, x + 12, y + 26, w - 24, 20, { size: 12, color: '#E9DFF6', weight: 600 });
   const f = clamp(v / k.goal, 0, 1);
-  celBox(c, x + 12, y + 52, w - 190, 12, 6, '#1E1A24', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
+  celBox(c, x + 12, y + 52, w - 190, 12, 6, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
   if (f > 0.01) celBox(c, x + 12, y + 52, Math.max(10, (w - 190) * f), 12, 6, done ? COL.green : COL.cyan, { ink: 1.5 });
-  txt(c, done ? 'DONE' : fmtGoal(v) + ' / ' + fmtGoal(k.goal), x + 12, y + 65, w - 190, 16, { size: 10, font: 'mono', color: '#C9BFD8' });
-  txt(c, 'REWARD', x + w - 170, y + 6, 60, 14, { size: 9, weight: 800, color: '#B9AFC8' });
+  txt(c, done ? 'DONE' : fmtGoal(v) + ' / ' + fmtGoal(k.goal), x + 12, y + 65, w - 190, 16, { size: 10, font: 'mono', color: '#BDB3A4' });
+  txt(c, 'REWARD', x + w - 170, y + 6, 60, 14, { size: 9, weight: 800, color: '#9A9186' });
   drawCostPlain(c, k.rw, x + w - 170, y + 22);
   if (k.bp) txt(c, '+ ' + PARTS[k.bp].name + ' blueprint', x + w - 170, y + 46, 160, 16, { size: 10, color: COL.cyan, weight: 700 });
 }
@@ -69,9 +69,9 @@ function drawCostPlain(c, rw, x, y) { let xx = x; for (const res of RES) { if (!
 function drawContracts(c) {
   uiPanel(c, 200, 80, 560, 400);
   txt(c, 'CONTRACT BOARD', 216, 86, 300, 30, { size: 22, weight: 900, italic: true, color: COL.amber });
-  if (uiButton(c, 'CLOSE  Esc', 646, 88, 100, 28, { size: 12, fill: '#6B5A70' })) state.ui.overlay = null;
+  if (uiButton(c, 'CLOSE  Esc', 646, 88, 100, 28, { size: 12, fill: '#5E5852' })) state.ui.overlay = null;
   const act = contractsFill(), cs = state.save.contracts;
   for (let i = 0; i < act.length; i++) { const k = CON_BY[act[i]]; drawContractCard(c, 216, 126 + i * 92, 528, k, cs.prog[k.id] || 0, false); }
   let n = 0; for (const k in cs.done) n++;
-  txt(c, n + ' of ' + CONTRACTS.length + ' contracts complete. Finished contracts pay out on the run summary.', 216, 410, 528, 40, { size: 12, color: '#C9BFD8', wrap: true, align: 'center' });
+  txt(c, n + ' of ' + CONTRACTS.length + ' contracts complete. Finished contracts pay out on the run summary.', 216, 410, 528, 40, { size: 12, color: '#BDB3A4', wrap: true, align: 'center' });
 }

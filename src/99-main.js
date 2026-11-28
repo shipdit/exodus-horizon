@@ -33,14 +33,16 @@ function frame(now) {
   }
   if (mode && mode.update && !(state.mode === 'run' && state.paused)) mode.update(dt);
 
-  ctx.setTransform(view.px, 0, 0, view.px, 0, 0);
+  // Everything is drawn into the low-res pixel buffer; each pixFlush() blits a layer and its crisp text.
+  const pc = PIX.c; pixBegin();
   const m2 = MODES[state.mode];
-  if (m2 && m2.draw) m2.draw(ctx, dt);
-  if (state.paused && typeof drawPause === 'function') drawPause(ctx, dt);
+  if (m2 && m2.draw) m2.draw(pc, dt);
+  if (state.paused && typeof drawPause === 'function') { pixFlush(); drawPause(pc, dt); }
   input.block = false;
-  if (modal && state.ui.overlay && typeof drawOverlay === 'function') drawOverlay(ctx, dt);
-  drawToasts(ctx, dt);
-  if (state.debug.overlay) drawDebugOverlay(ctx);
+  if (modal && state.ui.overlay && typeof drawOverlay === 'function') { pixFlush(); drawOverlay(pc, dt); }
+  drawToasts(pc, dt);
+  if (state.debug.overlay) drawDebugOverlay(pc);
+  pixFlush();
   inputEndFrame();
 
   // perf accounting (update + render)
@@ -63,6 +65,7 @@ function perfCheck() {
 function boot() {
   loadSave();
   initInput();
+  pixInit();
   document.addEventListener('visibilitychange', function () { if (document.hidden) setPaused(true); });
   window.addEventListener('error', function () { state.debug.errors++; });
   if (typeof devInit === 'function') devInit();

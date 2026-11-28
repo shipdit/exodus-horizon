@@ -1,10 +1,10 @@
 // 70-render: baked sky + 4 parallax layers per act, terrain, launch deck, world, mech, fx, screen effects.
-const ACT_PAL = [
-  { name: 'SUN-SCORCHED DUNES', sky: ['#5B4B8A', '#E9785A', '#F7C77E'], sun: '#FFE9A8', far: '#B36A86', farSh: '#955474', ruin: '#9A5A6E', ruinSh: '#7C4560', mid: '#D98E57', midSh: '#B9683F', sand: '#E8B96A', hi: '#F6D58E', sh: '#C98A4B', deep: '#A8683A', mark: '#B97C42' },
-  { name: 'GLASS & ASH FLATS', sky: ['#2E2A4A', '#8A4B5E', '#F0A070'], sun: '#FFD0A0', far: '#6E5A78', farSh: '#58476A', ruin: '#5E4A66', ruinSh: '#48385A', mid: '#A89A8E', midSh: '#857468', sand: '#D9CDB0', hi: '#FFF6D8', sh: '#A8987E', deep: '#7D6C5C', mark: '#8FB0B0' },
-  { name: 'SALT CRUST & RIFT CANYONS', sky: ['#3A6FA0', '#8CC0D8', '#F4E7C8'], sun: '#FFFFFF', far: '#9AA8C0', farSh: '#7E8CAA', ruin: '#8A8CA8', ruinSh: '#6E7092', mid: '#D8C8B0', midSh: '#B4A088', sand: '#F0E4D0', hi: '#FFFFFF', sh: '#C9B49A', deep: '#9C8068', mark: '#B8A48C' },
-  { name: 'SCRAP-STORM BADLANDS', sky: ['#2A1E2E', '#7A3A2E', '#D97A3A'], sun: '#FFB070', far: '#6A3A3A', farSh: '#522C30', ruin: '#5A3030', ruinSh: '#44242A', mid: '#A85A3A', midSh: '#824028', sand: '#C97A4A', hi: '#E9A56A', sh: '#9A5232', deep: '#6E3524', mark: '#7E4228' },
-  { name: 'THE ENDLESS RIFT', sky: ['#120F2A', '#3A1E5A', '#C8408C'], sun: '#FF8AC0', far: '#3A2A66', farSh: '#2C2052', ruin: '#33245A', ruinSh: '#261A48', mid: '#54448A', midSh: '#3E3070', sand: '#7A68B0', hi: '#A898E0', sh: '#55448A', deep: '#382A62', mark: '#463878' },
+const ACT_PAL = [ // smog-choked, war-torn desert; every tone sits in the pixel palette
+  { name: 'SUN-SCORCHED DUNES', sky: ['#453352', '#C06A5A', '#F0B470'], sun: '#F7D8A0', far: '#94566A', farSh: '#6B4560', ruin: '#6B4560', ruinSh: '#453352', mid: '#A8834E', midSh: '#8A6A42', sand: '#C49B5C', hi: '#EBD39A', sh: '#8A6A42', deep: '#6B5236', mark: '#6B5236' },
+  { name: 'GLASS & ASH FLATS', sky: ['#241D1A', '#5E5852', '#DE8C5A'], sun: '#F0B470', far: '#4A4440', farSh: '#3B302A', ruin: '#3B302A', ruinSh: '#241D1A', mid: '#7A726A', midSh: '#5E5852', sand: '#9A9186', hi: '#DED3BF', sh: '#5E5852', deep: '#3B302A', mark: '#458079' },
+  { name: 'SALT CRUST & RIFT CANYONS', sky: ['#3A5070', '#8FB0C8', '#DED3BF'], sun: '#FFF6E4', far: '#5A7A9C', farSh: '#3A5070', ruin: '#5E5852', ruinSh: '#4A4440', mid: '#BDB3A4', midSh: '#9A9186', sand: '#DED3BF', hi: '#FFF6E4', sh: '#9A9186', deep: '#7A726A', mark: '#7A726A' },
+  { name: 'SCRAP-STORM BADLANDS', sky: ['#241D1A', '#7A3B22', '#D08040'], sun: '#DE8C5A', far: '#5A2E1E', farSh: '#3B302A', ruin: '#3B302A', ruinSh: '#241D1A', mid: '#7A3B22', midSh: '#5A2E1E', sand: '#B8652E', hi: '#D08040', sh: '#7A3B22', deep: '#5A2E1E', mark: '#3B302A' },
+  { name: 'THE ENDLESS RIFT', sky: ['#14110F', '#2B2238', '#6B4560'], sun: '#C06A5A', far: '#2B2238', farSh: '#241D1A', ruin: '#241D1A', ruinSh: '#14110F', mid: '#453352', midSh: '#2B2238', sand: '#6B4560', hi: '#94566A', sh: '#453352', deep: '#2B2238', mark: '#241D1A' },
 ];
 const BG = { scale: 0, acts: [], TILE: 1200, HORIZON: 300 };
 
@@ -25,6 +25,13 @@ function bakeAct(act, s) {
   if (act === 4) { for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + R() * 0.6) + ')'; c.fillRect(R() * CFG.W, R() * 260, 1.5, 1.5); } }
   c.fillStyle = p.sun; c.beginPath(); c.arc(700, act === 2 ? 110 : 215, act === 2 ? 34 : 62, 0, TAU); c.fill();
   c.fillStyle = rgba(p.sun, 0.25); c.beginPath(); c.arc(700, act === 2 ? 110 : 215, act === 2 ? 50 : 84, 0, TAU); c.fill();
+  // war smoke: thin soot plumes drifting off the horizon, stepped like pixel smoke, under a smog band
+  for (let i = 0; i < 3; i++) {
+    let x = 120 + R() * 720, y = 318, w = 5 + R() * 4;
+    c.fillStyle = rgba('#241D1A', 0.3);
+    for (let k = 0; k < 9; k++) { c.fillRect(x, y - 22, w, 24); x += 5 + R() * 9; y -= 22; w += 2 + R() * 3; }
+  }
+  c.fillStyle = rgba('#241D1A', 0.14); c.fillRect(0, 262, CFG.W, 30);
   // flat cel clouds
   c.fillStyle = rgba(p.sky[2], 0.5);
   for (let i = 0; i < 5; i++) { const x = R() * CFG.W, y = 60 + R() * 150, w = 90 + R() * 160; rr(c, x, y, w, 9, 4.5); c.fill(); rr(c, x + w * 0.2, y - 7, w * 0.5, 9, 4.5); c.fill(); }
@@ -194,7 +201,7 @@ function drawLaunchDeck(c) {
   for (let i = 1; i < 5; i++) { const u = i / 5, gx = lerp(xD, xR, u); c.moveTo(gx, SY(L.rampH * u * u)); c.lineTo(gx, yBot); }
   c.stroke();
   // deck slab
-  c.fillStyle = '#5C6E84'; c.fillRect(xL, y0, xD - xL, yBot - y0);
+  c.fillStyle = '#4A4440'; c.fillRect(xL, y0, xD - xL, yBot - y0);
   c.fillStyle = COL.steel; c.fillRect(xL, y0, xD - xL, 9 * cam.zoom);
   c.fillStyle = COL.steelHi; c.fillRect(xL, y0, xD - xL, 2.5 * cam.zoom);
   // hazard stripes along the ramp surface
@@ -205,7 +212,7 @@ function drawLaunchDeck(c) {
   c.lineTo(xR, yBot); c.stroke();
   // hangar mouth behind the start
   const hx = SX(-14), hw = 15 * z, hh = 8.5 * z;
-  celBox(c, hx - hw * 0.2, y0 - hh, hw * 1.2, hh, 4, '#6B5A70', { shadowFrac: 0.2, hiFrac: 0.03 });
+  celBox(c, hx - hw * 0.2, y0 - hh, hw * 1.2, hh, 4, '#5E5852', { shadowFrac: 0.2, hiFrac: 0.03 });
   c.fillStyle = COL.ink; c.fillRect(hx + hw * 0.1, y0 - hh * 0.72, hw * 0.8, hh * 0.72);
   c.fillStyle = COL.amber; for (let i = 0; i < 6; i++) c.fillRect(hx + hw * 0.1 + i * hw * 0.8 / 6, y0 - hh * 0.72 - 5 * cam.zoom, hw * 0.8 / 12, 5 * cam.zoom);
   txt(c, 'BAY 85', hx - hw * 0.1, y0 - hh + 4 * cam.zoom, hw, 16 * cam.zoom, { size: Math.max(9, Math.round(13 * cam.zoom)), align: 'center', color: COL.sandHi, weight: 900 });
@@ -238,6 +245,7 @@ function renderRun(c, r, alpha) {
   drawSpeedLines(c);
   c.restore();
   drawScreenFx(c);
+  if (c === PIX.c) pixFlush(); // the world is its own pixel layer; HUD goes on top
   drawStamps(c, SX, SY);
   if (typeof drawHud === 'function') drawHud(c, r);
 }

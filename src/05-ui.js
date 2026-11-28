@@ -16,11 +16,11 @@ function uiButton(c, label, x, y, w, h, o) {
   o = o || {};
   const dis = !!o.disabled, hov = !dis && inBox(x, y, w, h);
   const base = o.fill || COL.hull;
-  const fill = dis ? '#4A4458' : hov ? shade(base, 0.18) : base;
+  const fill = dis ? '#4A4440' : hov ? shade(base, 0.18) : base;
   const press = hov && input.mouse.down ? 1 : 0;
   celBox(c, x, y + press, w, h, o.r == null ? 6 : o.r, fill, { shadowFrac: 0.3 });
   const pad = Math.min(6, w * 0.12);
-  txt(c, label, x + pad, y + press, w - pad * 2, h, { size: o.size || 15, align: 'center', color: dis ? '#9A93A8' : (o.color || COL.white), weight: 800, italic: o.italic });
+  txt(c, label, x + pad, y + press, w - pad * 2, h, { size: o.size || 15, align: 'center', color: dis ? '#9A9186' : (o.color || COL.white), weight: 800, italic: o.italic });
   if (hov && !state.ui.hov) state.ui.hov = label;
   let go = false;
   if (!dis && clicked(x, y, w, h)) go = true;
@@ -31,9 +31,9 @@ function uiButton(c, label, x, y, w, h, o) {
 }
 function uiToggle(c, label, x, y, w, h, on, o) {
   const hov = inBox(x, y, w, h);
-  txt(c, label, x, y, w - 56, h, { size: 14, color: hov ? COL.white : '#D9CFE6' });
+  txt(c, label, x, y, w - 56, h, { size: 14, color: hov ? COL.white : '#DED3BF' });
   const bx = x + w - 48, by = y + h / 2 - 10;
-  celBox(c, bx, by, 44, 20, 10, on ? COL.cyan : '#4A4458', { shadowFrac: 0.3 });
+  celBox(c, bx, by, 44, 20, 10, on ? COL.cyan : '#4A4440', { shadowFrac: 0.3 });
   celCircle(c, bx + (on ? 33 : 11), by + 10, 7, COL.white);
   if (clicked(x, y, w, h)) { sfx('sw', on ? 0 : 1); return true; }
   return false;
@@ -42,8 +42,8 @@ function uiToggle(c, label, x, y, w, h, on, o) {
 function uiSlider(c, id, label, x, y, w, h, v, min, max, o) {
   o = o || {};
   const lw = o.labelW || 130, tx = x + lw, tw = w - lw - 52;
-  txt(c, label, x, y, lw - 6, h, { size: 14, color: '#D9CFE6' });
-  celBox(c, tx, y + h / 2 - 4, tw, 8, 4, '#4A4458', { shadowFrac: 0.4, hiFrac: 0 });
+  txt(c, label, x, y, lw - 6, h, { size: 14, color: '#DED3BF' });
+  celBox(c, tx, y + h / 2 - 4, tw, 8, 4, '#4A4440', { shadowFrac: 0.4, hiFrac: 0 });
   const f = clamp((v - min) / (max - min), 0, 1);
   celBox(c, tx, y + h / 2 - 4, Math.max(8, tw * f), 8, 4, o.col || COL.amber, { shadowFrac: 0.4 });
   celCircle(c, tx + tw * f, y + h / 2, 8, COL.white);
@@ -66,7 +66,7 @@ function drawToasts(c, dt) {
   }
   for (const t of state.toasts) {
     const a = clamp(Math.min(t.t, t.t0 - t.t) * 4, 0, 1);
-    c.globalAlpha = a; uiPanel(c, CFG.W / 2 - 190, y, 380, 28, { fill: '#2A2433' });
+    c.globalAlpha = a; uiPanel(c, CFG.W / 2 - 190, y, 380, 28, { fill: '#2E2622' });
     txt(c, t.msg, CFG.W / 2 - 180, y, 360, 28, { size: 13, align: 'center', color: COL.amber });
     c.globalAlpha = 1; y += 34;
   }

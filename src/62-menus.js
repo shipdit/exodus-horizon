@@ -45,7 +45,7 @@ MODES.title = {
     txt(c, 'A MECH-CRAWLER BURST-GLIDE ODYSSEY', 100, 256 + bob, 420, 20, { size: 14, weight: 800, color: COL.ink });
     if (!state.ui.overlay) {
       const blink = (Math.sin(t * 4) > -0.3) || state.save.settings.reduceMotion;
-      if (uiButton(c, blink ? '▶  PRESS SPACE TO DEPLOY' : '▶', 100, 300, 300, 46, { size: 18, fill: '#C9552F' })) titleStart();
+      if (uiButton(c, blink ? '▶  PRESS SPACE TO DEPLOY' : '▶', 100, 300, 300, 46, { size: 18, fill: '#9C4E28' })) titleStart();
       if (typeof titleExtraButtons === 'function') titleExtraButtons(c);
     }
     drawVersionStamp(c);
@@ -57,7 +57,7 @@ function titleStart() {
 
 // ---- run summary (Phase 1 basics; the reward breakdown joins in Phase 4) ----
 function sumRow(c, y, label, val, col) {
-  txt(c, label, 300, y, 200, 22, { size: 14, color: '#D9CFE6' });
+  txt(c, label, 300, y, 200, 22, { size: 14, color: '#DED3BF' });
   txt(c, val, 500, y, 160, 22, { size: 15, font: 'mono', align: 'right', color: col || COL.white });
 }
 function summaryGo(kind) {
@@ -84,7 +84,7 @@ MODES.summary = {
     txt(c, Math.floor(r.stat.dist) + ' m', 280, 112, 400, 50, { size: 44, font: 'mono', weight: 800, align: 'center' });
     // distance bar against the best-run ghost
     const best = Math.max(r.prevBest || 0, r.stat.maxX, 1), bx = 300, bw = 360, by = 170;
-    celBox(c, bx, by, bw, 12, 6, '#1E1A24', { hiFrac: 0, shadowFrac: 0 });
+    celBox(c, bx, by, bw, 12, 6, '#14110F', { hiFrac: 0, shadowFrac: 0 });
     celBox(c, bx, by, Math.max(10, bw * clamp(r.stat.maxX / best, 0, 1) * clamp(state.ui.sumT * 1.5, 0, 1)), 12, 6, COL.cyan);
     if (r.prevBest > 0) { const gx = bx + bw * clamp(r.prevBest / best, 0, 1); c.fillStyle = COL.amber; c.fillRect(gx - 1.5, by - 5, 3, 22); txt(c, 'BEST', gx - 30, by + 16, 60, 14, { size: 10, align: 'center', color: COL.amber }); }
     if (r.newBest) txt(c, 'NEW BEST!', 280, 196, 400, 22, { size: 16, weight: 900, italic: true, align: 'center', color: COL.cyan });
@@ -94,7 +94,7 @@ MODES.summary = {
     sumRow(c, 298, 'Meteor Slams', String(r.stat.slams));
     sumRow(c, 322, 'Rough landings', String(r.stat.roughs), r.stat.roughs ? COL.red : COL.white);
     txt(c, summaryTip(r), 290, 350, 380, 38, { size: 12, align: 'center', color: COL.amber, wrap: true });
-    if (uiButton(c, 'SPACE  RELAUNCH', 290, 400, 150, 40, { size: 14, fill: '#C9552F' })) summaryGo('relaunch');
+    if (uiButton(c, 'SPACE  RELAUNCH', 290, 400, 150, 40, { size: 14, fill: '#9C4E28' })) summaryGo('relaunch');
     if (uiButton(c, 'R  DROP POINT', 448, 400, 116, 40, { size: 13 })) summaryGo('restart');
     if (uiButton(c, 'H  HANGAR', 572, 400, 98, 40, { size: 13 })) summaryGo('hangar');
   },
@@ -115,7 +115,7 @@ function drawPause(c) {
   if (state.ui.overlay) return;
   uiPanel(c, 340, 130, 280, 280);
   txt(c, 'PAUSED', 350, 140, 260, 44, { size: 30, italic: true, weight: 900, align: 'center', color: COL.amber });
-  if (uiButton(c, 'RESUME  (Esc)', 370, 196, 220, 38, { fill: '#C9552F' })) setPaused(false);
+  if (uiButton(c, 'RESUME  (Esc)', 370, 196, 220, 38, { fill: '#9C4E28' })) setPaused(false);
   if (uiButton(c, 'SETTINGS', 370, 242, 220, 38, { disabled: typeof openSettings !== 'function' })) openSettings();
   if (uiButton(c, 'END RUN', 370, 288, 220, 38)) { state.paused = false; endRun(state.run, 'STALLED'); setMode('summary'); }
   if (uiButton(c, 'QUIT TO TITLE', 370, 334, 220, 38)) { state.paused = false; endRun(state.run, 'STALLED'); setMode('title'); }

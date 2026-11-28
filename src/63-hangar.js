@@ -44,7 +44,7 @@ function drawPilot(c, x, y, s, t) {
 function drawCrewBot(c, x, y, s, t, k) {
   const bob = motionOK() ? Math.sin(t * 2.2 + k) * 2 : 0, blink = ((t * 0.7 + k) % 3) < 0.12;
   celBox(c, x - s * 0.34, y - s * 0.5 + bob, s * 0.68, s * 0.56, 4, k % 2 ? '#C9A24B' : '#7FA8B8');
-  celBox(c, x - s * 0.26, y - s * 0.42 + bob, s * 0.52, s * 0.26, 3, '#1E1A24', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
+  celBox(c, x - s * 0.26, y - s * 0.42 + bob, s * 0.52, s * 0.26, 3, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
   c.fillStyle = COL.cyan; if (blink) { c.fillRect(x - s * 0.17, y - s * 0.3 + bob, s * 0.12, 2); c.fillRect(x + s * 0.05, y - s * 0.3 + bob, s * 0.12, 2); }
   else { c.beginPath(); c.arc(x - s * 0.11, y - s * 0.29 + bob, s * 0.055, 0, TAU); c.arc(x + s * 0.11, y - s * 0.29 + bob, s * 0.055, 0, TAU); c.fill(); }
   c.strokeStyle = COL.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(x - s * 0.2, y + s * 0.06 + bob); c.lineTo(x - s * 0.2, y + s * 0.26); c.moveTo(x + s * 0.2, y + s * 0.06 + bob); c.lineTo(x + s * 0.2, y + s * 0.26); c.stroke();
@@ -53,11 +53,11 @@ function drawCrewBot(c, x, y, s, t, k) {
 }
 function hgBakeBg() {
   const s = Math.min(2, view.px), cv = makeCanvas(CFG.W * s, CFG.H * s), c = cv.getContext('2d'); c.scale(s, s);
-  c.fillStyle = '#3A3346'; c.fillRect(0, 0, CFG.W, CFG.H);
+  c.fillStyle = '#2E2622'; c.fillRect(0, 0, CFG.W, CFG.H);
   // back wall panels + girders
-  for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#40384E' : '#3D3549'; c.fillRect(i * 80, 0, 80, 430); }
-  c.fillStyle = '#2E2838'; for (let i = 0; i <= 12; i++) c.fillRect(i * 80 - 4, 0, 8, 430);
-  c.fillStyle = '#4C4460'; c.fillRect(0, 44, CFG.W, 10); c.fillStyle = '#2E2838'; c.fillRect(0, 54, CFG.W, 3);
+  for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#3B302A' : '#342B26'; c.fillRect(i * 80, 0, 80, 430); }
+  c.fillStyle = '#241D1A'; for (let i = 0; i <= 12; i++) c.fillRect(i * 80 - 4, 0, 8, 430);
+  c.fillStyle = '#4A4440'; c.fillRect(0, 44, CFG.W, 10); c.fillStyle = '#241D1A'; c.fillRect(0, 54, CFG.W, 3);
   // bay door to the dunes
   const g = c.createLinearGradient(0, 70, 0, 400); g.addColorStop(0, COL.sky2); g.addColorStop(0.6, COL.sky1); g.addColorStop(1, COL.sky0);
   rr(c, 300, 74, 350, 330, 10); c.fillStyle = g; c.fill();
@@ -68,14 +68,14 @@ function hgBakeBg() {
   c.restore(); rr(c, 300, 74, 350, 330, 10); ink(c, 3);
   c.fillStyle = COL.amber; for (let i = 0; i < 18; i++) if (i % 2) c.fillRect(300 + i * 19.4, 64, 19.4, 8);
   // floor
-  c.fillStyle = '#5C5468'; c.fillRect(0, 404, CFG.W, 136); c.fillStyle = '#6B6378'; c.fillRect(0, 404, CFG.W, 6); c.fillStyle = '#4A4358'; c.fillRect(0, 470, CFG.W, 70);
-  c.strokeStyle = '#4A4358'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 14; i++) { c.moveTo(i * 80 - 60, 404); c.lineTo(i * 80 - 140, 540); } c.stroke();
+  c.fillStyle = '#5E5852'; c.fillRect(0, 404, CFG.W, 136); c.fillStyle = '#7A726A'; c.fillRect(0, 404, CFG.W, 6); c.fillStyle = '#4A4440'; c.fillRect(0, 470, CFG.W, 70);
+  c.strokeStyle = '#4A4440'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 14; i++) { c.moveTo(i * 80 - 60, 404); c.lineTo(i * 80 - 140, 540); } c.stroke();
   // hydraulic lift pad
-  celBox(c, 250, 392, 450, 20, 5, '#7A8698', { shadowFrac: 0.4 });
+  celBox(c, 250, 392, 450, 20, 5, '#7A726A', { shadowFrac: 0.4 });
   c.fillStyle = COL.amber; for (let i = 0; i < 22; i++) if (i % 2) c.fillRect(254 + i * 20.2, 404, 20.2, 5);
-  for (let i = 0; i < 2; i++) { const x = 300 + i * 330; celBox(c, x, 410, 22, 34, 3, '#9AA6B8'); celBox(c, x - 8, 438, 38, 12, 3, '#5C6678'); }
+  for (let i = 0; i < 2; i++) { const x = 300 + i * 330; celBox(c, x, 410, 22, 34, 3, '#9A9186'); celBox(c, x - 8, 438, 38, 12, 3, '#5E5852'); }
   // tool racks
-  for (let i = 0; i < 2; i++) { const x = i ? 660 : 236; celBox(c, x, 130, 54, 120, 4, '#4C4460', { shadowFrac: 0.2 }); c.fillStyle = COL.steel; for (let k = 0; k < 4; k++) c.fillRect(x + 8, 144 + k * 26, 38, 6); }
+  for (let i = 0; i < 2; i++) { const x = i ? 660 : 236; celBox(c, x, 130, 54, 120, 4, '#4A4440', { shadowFrac: 0.2 }); c.fillStyle = COL.steel; for (let k = 0; k < 4; k++) c.fillRect(x + 8, 144 + k * 26, 38, 6); }
   return cv;
 }
 
@@ -182,7 +182,7 @@ function drawHangarGrid(c, t) {
   if (hg.msgT > 0 && hg.msg) { info = hg.msg; col = COL.red; }
   else if (hg.held) { info = PARTS[hg.held.id].name + ' — ' + SLOT_NAME[PARTS[hg.held.id].slot] + '. R rotates · click to place · right-click to stow'; col = COL.cyan; }
   else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = lockedHover ? 'Cross-braced bay: Grid Expansion (UPGRADES) opens it.' : 'Click a part to pick it up. Space launches. Hold T to transform.'; }
-  uiPanel(c, HG.gx, 424, HG.gw, 44, { fill: '#2A2433' });
+  uiPanel(c, HG.gx, 424, HG.gw, 44, { fill: '#2E2622' });
   txt(c, info, HG.gx + 10, 426, HG.gw - 20, 40, { size: 13, align: 'center', color: col, wrap: true });
 }
 
@@ -190,38 +190,38 @@ function drawHangarInventory(c) {
   uiPanel(c, 10, 52, 216, 424);
   txt(c, 'PARTS BAY', 20, 56, 110, 24, { size: 15, weight: 900, italic: true, color: COL.amber });
   const tabs = ['ALL', 'INT', 'EXT'];
-  for (let i = 0; i < 3; i++) if (uiButton(c, tabs[i], 118 + i * 35, 58, 33, 20, { size: 10, fill: hg.tab === i ? '#C9552F' : '#4A4458', r: 4 })) { hg.tab = i; hg.scroll = 0; }
+  for (let i = 0; i < 3; i++) if (uiButton(c, tabs[i], 118 + i * 35, 58, 33, 20, { size: 10, fill: hg.tab === i ? '#9C4E28' : '#4A4440', r: 4 })) { hg.tab = i; hg.scroll = 0; }
   const lst = hgInvList(), G = hgGrid(); hg.hoverInv = null;
   const counts = {}; for (const p of G.parts) counts[p.id] = (counts[p.id] || 0) + 1;
   for (let k = 0; k < 7; k++) {
     const id = lst[hg.scroll + k]; if (!id) break;
     const d = PARTS[id], y = 86 + k * 50, hov = inBox(16, y, 204, 44) && !state.ui.overlay;
-    celBox(c, 16, y, 204, 44, 5, hov ? '#4A4160' : '#352E42', { shadowFrac: 0.12, hiFrac: 0.03, ink: 1.5 });
+    celBox(c, 16, y, 204, 44, 5, hov ? '#4A4440' : '#3B302A', { shadowFrac: 0.12, hiFrac: 0.03, ink: 1.5 });
     c.fillStyle = CAT_COL[d.cat]; c.fillRect(18, y + 4, 4, 36);
     c.drawImage(partIcon(id, 36), 26, y + 4, 36, 36);
     txt(c, d.name, 68, y + 3, 120, 20, { size: 12, weight: 800 });
-    txt(c, CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot], 68, y + 22, 120, 16, { size: 9, color: '#B9AFC8', weight: 600 });
+    txt(c, CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot], 68, y + 22, 120, 16, { size: 9, color: '#9A9186', weight: 600 });
     const mk = partMk(id); if (mk > 1) txt(c, 'Mk ' + (mk === 2 ? 'II' : 'III'), 186, y + 3, 30, 16, { size: 9, align: 'right', color: COL.cyan });
     const lim = partLimit(id), used = (counts[id] || 0) + (hg.held && hg.held.id === id ? 1 : 0), spare = lim > 900 || used < lim;
-    txt(c, lim > 900 ? '×' + (counts[id] || 0) + ' ∞' : (counts[id] || 0) + '/' + lim, 180, y + 22, 36, 16, { size: 11, font: 'mono', align: 'right', color: spare ? COL.amber : '#8A8298' });
+    txt(c, lim > 900 ? '×' + (counts[id] || 0) + ' ∞' : (counts[id] || 0) + '/' + lim, 180, y + 22, 36, 16, { size: 11, font: 'mono', align: 'right', color: spare ? COL.amber : '#7A726A' });
     if (hov) { hg.hoverInv = id; if (clicked(16, y, 204, 44)) { if (spare) { hg.held = { id: id, rot: 0, from: null }; hg.pressCell = null; sfx('tick'); } else { hg.msg = 'No spare ' + d.name + '. Its blueprint in the Market gives unlimited copies.'; hg.msgT = 2.5; sfx('deny'); } } }
   }
   if (lst.length > 7) {
     if (uiButton(c, '▲', 170, 442, 24, 26, { size: 11, r: 4, disabled: hg.scroll <= 0 })) hg.scroll--;
     if (uiButton(c, '▼', 196, 442, 24, 26, { size: 11, r: 4, disabled: hg.scroll >= lst.length - 7 })) hg.scroll++;
-    txt(c, (hg.scroll + 1) + '–' + Math.min(lst.length, hg.scroll + 7) + ' of ' + lst.length + '  (scroll)', 20, 442, 146, 26, { size: 10, color: '#B9AFC8' });
+    txt(c, (hg.scroll + 1) + '–' + Math.min(lst.length, hg.scroll + 7) + ' of ' + lst.length + '  (scroll)', 20, 442, 146, 26, { size: 10, color: '#9A9186' });
   }
 }
 
 function hgStatRow(c, y, label, val, col) {
-  txt(c, label, 744, y, 100, 17, { size: 11, color: '#C9BFD8', weight: 600 });
+  txt(c, label, 744, y, 100, 17, { size: 11, color: '#BDB3A4', weight: 600 });
   txt(c, val, 842, y, 98, 17, { size: 12, font: 'mono', align: 'right', color: col || COL.white });
 }
 function drawHangarStats(c, t) {
   const s = state.save, st = hg.st, C = CHASSIS[s.chassis];
   uiPanel(c, 734, 52, 216, 424);
   // cockpit cam with the pilot
-  celBox(c, 742, 60, 58, 58, 6, '#1E2A3A', { hiFrac: 0, shadowFrac: 0 });
+  celBox(c, 742, 60, 58, 58, 6, '#1F3B3A', { hiFrac: 0, shadowFrac: 0 });
   c.save(); rr(c, 744, 62, 54, 54, 5); c.clip(); drawPilot(c, 771, 92, 54, t); c.restore();
   txt(c, 'PILOT', 742, 118, 58, 12, { size: 9, align: 'center', color: COL.cyan, weight: 700 });
   // chassis selector
@@ -229,11 +229,11 @@ function drawHangarStats(c, t) {
   txt(c, C.name, 806, 58, 138, 22, { size: 14, weight: 900, italic: true, color: COL.amber });
   const LY = chassisLayout(s.chassis, gridStep());
   txt(c, C.sub, 806, 79, 138, 13, { size: 10, color: COL.cyan, weight: 800 });
-  txt(c, LY.nInt + ' bays · ' + LY.nExt + ' mounts', 870, 98, 74, 22, { size: 9, color: '#C9BFD8', weight: 600, align: 'right' });
+  txt(c, LY.nInt + ' bays · ' + LY.nExt + ' mounts', 870, 98, 74, 22, { size: 9, color: '#BDB3A4', weight: 600, align: 'right' });
   if (uiButton(c, '◀', 806, 98, 26, 22, { size: 11, r: 4 })) hgSwapChassis(-1);
   if (uiButton(c, '▶', 836, 98, 26, 22, { size: 11, r: 4 })) hgSwapChassis(1);
 
-  txt(c, C.blurb, 744, 132, 198, 50, { size: 10, color: '#D9CFE6', wrap: true, weight: 600, valign: 'top' });
+  txt(c, C.blurb, 744, 132, 198, 50, { size: 10, color: '#DED3BF', wrap: true, weight: 600, valign: 'top' });
   let y = 184;
   hgStatRow(c, y, 'TOP SPEED', st.topSpeed.toFixed(1) + ' m/s'); y += 16;
   hgStatRow(c, y, 'TORQUE', st.torque.toFixed(1)); y += 16;
@@ -249,7 +249,7 @@ function drawHangarStats(c, t) {
   txt(c, 'SYNERGIES ' + an.syn.length, 744, y, 198, 15, { size: 10, weight: 900, color: COL.cyan }); y += 15;
   for (let i = 0; i < Math.min(3, an.syn.length); i++) { txt(c, '+ ' + an.syn[i], 744, y, 198, 22, { size: 9, color: '#BFF9FF', wrap: true, weight: 600 }); y += 22; }
   if (an.syn.length > 3) { txt(c, '… and ' + (an.syn.length - 3) + ' more', 744, y, 198, 12, { size: 9, color: '#BFF9FF', weight: 600 }); y += 13; }
-  if (!an.syn.length) { txt(c, 'Put coolers by reactors, tanks by engines, capacitors by thrusters.', 744, y, 198, 24, { size: 9, color: '#B9AFC8', wrap: true, weight: 600 }); y += 26; }
+  if (!an.syn.length) { txt(c, 'Put coolers by reactors, tanks by engines, capacitors by thrusters.', 744, y, 198, 24, { size: 9, color: '#9A9186', wrap: true, weight: 600 }); y += 26; }
   for (let i = 0; i < Math.min(2, an.warn.length); i++) { if (y > 440) break; txt(c, '! ' + an.warn[i], 744, y, 198, 24, { size: 9, color: COL.amber, wrap: true, weight: 700 }); y += 24; }
 }
 function hgSwapChassis(dir) {
@@ -284,5 +284,5 @@ function drawHangarBars(c) {
     if (badge) celCircle(c, x + bw - 6, y + 6, 6, COL.amber, { ink: 1.5 });
     x += bw + 6;
   }
-  if (uiButton(c, 'LAUNCH ▶  SPACE', 760, y - 2, 190, 42, { size: 17, fill: '#C9552F', disabled: !!hg.held })) hangarLaunch();
+  if (uiButton(c, 'LAUNCH ▶  SPACE', 760, y - 2, 190, 42, { size: 17, fill: '#9C4E28', disabled: !!hg.held })) hangarLaunch();
 }

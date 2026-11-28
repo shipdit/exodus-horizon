@@ -76,7 +76,7 @@ const CFG = {
   BLOWOFF: { max: 100, perMeters: 10, minSpeed: 15, perHeat: 5, perPerfect: 10, thrust: 1.3, time: 3.5, vent: 45, radius: 9 },
 
   CAM: {
-    lookAhead: 0.55, lookMax: 11, zoomSlow: 1.12, zoomFast: 0.72, speedForFast: 34,
+    lookAhead: 0.55, lookMax: 11, zoomSlow: 1.32, zoomFast: 0.86, speedForFast: 34,
     zoomMin: 0.46, altZoom: 0.016, followX: 6, followY: 4, zoomRate: 1.6,
     anchorX: 0.33, anchorY: 0.66,
   },
@@ -95,15 +95,16 @@ const CFG = {
 };
 
 // Art-direction palette tokens.
-const COL = {
-  ink: '#1E1A24',
-  sand: '#E8B96A', sandHi: '#F6D58E', duneShadow: '#C98A4B', duneDeep: '#A8683A',
-  sky0: '#F7C77E', sky1: '#E9785A', sky2: '#5B4B8A',
+const COL = { // gritty steampunk tokens: soot, iron, rust, brass, dust
+  ink: '#14110F',
+  sand: '#C49B5C', sandHi: '#EBD39A', duneShadow: '#8A6A42', duneDeep: '#6B5236',
+  sky0: '#F0B470', sky1: '#C06A5A', sky2: '#453352',
   cyan: '#39E6F0', amber: '#FFB13B', magenta: '#FF4FA3',
-  white: '#FFF6E4', red: '#F0503C', green: '#7BE36B',
-  steel: '#8FA3B8', steelHi: '#C9D8E4', steelSh: '#5C6E84',
-  hull: '#3F8FA6', hullHi: '#7FD0DC', hullSh: '#2A5F78',
-  panel: '#2A2433', panelHi: '#3B3348', panelLine: '#544A66',
+  white: '#FFF6E4', red: '#D8402C', green: '#B4C060',
+  steel: '#7A726A', steelHi: '#BDB3A4', steelSh: '#4A4440',
+  hull: '#2E5A56', hullHi: '#6FB0A0', hullSh: '#1F3B3A',
+  rust: '#9C4E28', rustDk: '#5A2E1E', brass: '#D9B24A', brassDk: '#8F6E28',
+  panel: '#2E2622', panelHi: '#5E5852', panelLine: '#4A4440',
 };
 
 const FONT_UI = '"Trebuchet MS","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif';

@@ -29,7 +29,7 @@ MODES.launch = {
     if (hit('KeyH') || hit('Escape')) { if (MODES.hangar) setMode('hangar'); else setMode('title'); return; }
     if (lch.fired) {
       lch.firedT += dt;
-      if (r && vrand() < dt * 40) { const m = r.mech; if (lch.fired === 'sputter') fxSmoke(m.x - 2.2, m.y, 1, -3, 1, '#2B2530'); else fxFlame(m.x - 2.4, m.y - 0.2, -8, vr(-1, 1), lch.fired === 'perfect' ? 0.6 : 0.35, lch.fired === 'perfect' ? COL.red : COL.amber); }
+      if (r && vrand() < dt * 40) { const m = r.mech; if (lch.fired === 'sputter') fxSmoke(m.x - 2.2, m.y, 1, -3, 1, '#241D1A'); else fxFlame(m.x - 2.4, m.y - 0.2, -8, vr(-1, 1), lch.fired === 'perfect' ? 0.6 : 0.35, lch.fired === 'perfect' ? COL.red : COL.amber); }
       if (lch.firedT > 0.42) setMode('run', Object.assign({}, lch.opts, { launch: lch.fired }));
       return;
     }
@@ -52,26 +52,26 @@ MODES.launch = {
     renderRun(c, r, 1);
     // panel
     const px = 190, py = 356, pw = 580, ph = 172;
-    uiPanel(c, px, py, pw, ph, { fill: '#3B3348' });
+    uiPanel(c, px, py, pw, ph, { fill: '#3B302A' });
     c.fillStyle = COL.amber; for (let i = 0; i < 29; i++) { if (i % 2) continue; c.fillRect(px + 4 + i * 20, py + 4, 20, 5); }
     const primed = lch.sw[0] && lch.sw[1] && lch.sw[2];
     // switches
     for (let i = 0; i < 3; i++) {
       const x = px + 22 + i * 74, y = py + 34, on = lch.sw[i];
-      celBox(c, x, y, 58, 84, 6, '#2A2433', { shadowFrac: 0.15, hiFrac: 0.03 });
+      celBox(c, x, y, 58, 84, 6, '#2E2622', { shadowFrac: 0.15, hiFrac: 0.03 });
       celCircle(c, x + 29, y + 16, 7, on ? COL.green : '#5A2A2A');
-      celBox(c, x + 21, y + 30, 16, 40, 5, '#1E1A24', { hiFrac: 0, shadowFrac: 0 });
+      celBox(c, x + 21, y + 30, 16, 40, 5, '#14110F', { hiFrac: 0, shadowFrac: 0 });
       celBox(c, x + 17, y + (on ? 30 : 52), 24, 18, 5, on ? COL.amber : COL.steel);
-      txt(c, LAUNCH_SW[i], x - 6, y + 86, 70, 30, { size: 10, align: 'center', weight: 800, color: on ? COL.white : '#B9AFC8', wrap: true });
+      txt(c, LAUNCH_SW[i], x - 6, y + 86, 70, 30, { size: 10, align: 'center', weight: 800, color: on ? COL.white : '#9A9186', wrap: true });
       if (!lch.fired && !on && clicked(x, y, 58, 110)) { lch.sw[i] = true; sfx('sw', i); }
     }
     // manifold gauge
     const gx = px + 344, gy = py + 116, gr = 78;
-    c.fillStyle = '#1E1A24'; c.beginPath(); c.arc(gx, gy, gr + 8, Math.PI, 0); c.lineTo(gx + gr + 8, gy + 14); c.lineTo(gx - gr - 8, gy + 14); c.closePath(); c.fill();
-    c.fillStyle = '#F2E6CC'; c.beginPath(); c.arc(gx, gy, gr, Math.PI, 0); c.closePath(); c.fill();
+    c.fillStyle = '#14110F'; c.beginPath(); c.arc(gx, gy, gr + 8, Math.PI, 0); c.lineTo(gx + gr + 8, gy + 14); c.lineTo(gx - gr - 8, gy + 14); c.closePath(); c.fill();
+    c.fillStyle = '#DED3BF'; c.beginPath(); c.arc(gx, gy, gr, Math.PI, 0); c.closePath(); c.fill();
     const b = launchBand(), sb = CFG.LAUNCH.stdBand;
     function arc(a0, a1, col, w) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.arc(gx, gy, gr - 12, Math.PI + clamp(a0, 0, 1) * Math.PI, Math.PI + clamp(a1, 0, 1) * Math.PI); c.stroke(); }
-    arc(0, 1, '#C9552F', 14); arc(lch.sweet - b / 2 - sb / 2, lch.sweet + b / 2 + sb / 2, COL.amber, 14); arc(lch.sweet - b / 2, lch.sweet + b / 2, '#3FBF5A', 18);
+    arc(0, 1, '#9C4E28', 14); arc(lch.sweet - b / 2 - sb / 2, lch.sweet + b / 2 + sb / 2, COL.amber, 14); arc(lch.sweet - b / 2, lch.sweet + b / 2, '#3FBF5A', 18);
     c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath();
     for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; c.moveTo(gx + Math.cos(a) * (gr - 2), gy + Math.sin(a) * (gr - 2)); c.lineTo(gx + Math.cos(a) * (gr - (i % 5 ? 8 : 14)), gy + Math.sin(a) * (gr - (i % 5 ? 8 : 14))); }
     c.stroke();
@@ -80,16 +80,16 @@ MODES.launch = {
     c.strokeStyle = COL.red; c.lineWidth = 2.5; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + Math.cos(na) * (gr - 16), gy + Math.sin(na) * (gr - 16)); c.stroke();
     celCircle(c, gx, gy, 8, COL.steel);
     c.beginPath(); c.arc(gx, gy, gr, Math.PI, 0); c.closePath(); ink(c, 2);
-    txt(c, 'MANIFOLD PSI', gx - 60, gy + 14, 120, 16, { size: 11, weight: 800, align: 'center', color: '#D9CFE6' });
+    txt(c, 'MANIFOLD PSI', gx - 60, gy + 14, 120, 16, { size: 11, weight: 800, align: 'center', color: '#DED3BF' });
     txt(c, 'PULL IN THE GREEN', gx - 80, py + 12, 160, 16, { size: 11, weight: 800, align: 'center', color: COL.green });
     // lever
     const lx = px + 478, ly = py + 26, lh = 104;
-    celBox(c, lx + 22, ly, 20, lh + 22, 8, '#1E1A24', { hiFrac: 0, shadowFrac: 0 });
+    celBox(c, lx + 22, ly, 20, lh + 22, 8, '#14110F', { hiFrac: 0, shadowFrac: 0 });
     const hy = ly + lch.pull * lh;
     celBox(c, lx + 27, ly + 4, 10, hy - ly + 8, 4, COL.steel);
-    celBox(c, lx, hy, 64, 26, 9, primed ? '#D9432F' : '#6B5A70', { shadowFrac: 0.35 });
+    celBox(c, lx, hy, 64, 26, 9, primed ? '#D9432F' : '#5E5852', { shadowFrac: 0.35 });
     txt(c, primed ? 'PULL' : 'LOCKED', lx + 4, hy, 56, 26, { size: 12, weight: 900, align: 'center' });
-    txt(c, 'LAUNCH LEVER', lx - 14, py + ph - 24, 92, 16, { size: 10, weight: 800, align: 'center', color: '#D9CFE6' });
+    txt(c, 'LAUNCH LEVER', lx - 14, py + ph - 24, 92, 16, { size: 10, weight: 800, align: 'center', color: '#DED3BF' });
     if (!lch.fired) {
       if (input.mouse.pressed && !input.mouse.used && inBox(lx - 6, hy - 6, 76, 38)) { input.mouse.used = true; if (primed) { lch.drag = true; lch.dragOff = input.mouse.y - hy; } else sfx('deny'); }
       if (lch.drag) {

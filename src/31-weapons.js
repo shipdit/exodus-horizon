@@ -128,7 +128,7 @@ function weaponsStep(r, dt) {
     if (w.type === 'mortar') { // ballistic lob onto the target's predicted ground position
       const T = clamp(Math.hypot(dx, dy) / spd, 0.6, 2.2), tx = e.x + evx * T, ty = e.y;
       const q = projSpawn(3, ox, oy, (tx - ox) / T, (ty - oy) / T + 0.5 * 14 * T, w.dmg * dmgMul, T + 0.5, false); q.g = 14; q.aoe = w.aoe; q.col = COL.amber;
-      p.aim = Math.atan2(q.vy, q.vx); sfx('boomS'); fxSmoke(ox, oy, 2, 0, 2, '#6B6070'); continue;
+      p.aim = Math.atan2(q.vy, q.vx); sfx('boomS'); fxSmoke(ox, oy, 2, 0, 2, '#5E5852'); continue;
     }
     let t = leadTime(dx, dy, evx, evy, spd); if (t < 0) t = Math.hypot(dx, dy) / spd;
     dx += evx * t; dy += evy * t;

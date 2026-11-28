@@ -129,14 +129,14 @@ function outpostDraw(c, r, z) {
     const g = terrainH(o.x), y = SY(g), u = z / 24, W = CFG.OUTPOST.width * z;
     c.save(); c.translate(x, y); c.scale(u, u);
     // gantry arch + pump + flag
-    celBox(c, -150, -120, 14, 124, 3, '#5C6678'); celBox(c, 136, -120, 14, 124, 3, '#5C6678');
-    celBox(c, -160, -134, 320, 20, 5, o.used ? '#6B6378' : '#3F8FA6', { shadowFrac: 0.35 });
+    celBox(c, -150, -120, 14, 124, 3, '#5E5852'); celBox(c, 136, -120, 14, 124, 3, '#5E5852');
+    celBox(c, -160, -134, 320, 20, 5, o.used ? '#7A726A' : '#3F8FA6', { shadowFrac: 0.35 });
     c.fillStyle = COL.amber; for (let i = 0; i < 16; i++) if (i % 2) c.fillRect(-156 + i * 19.5, -118, 19.5, 4);
-    celBox(c, -124, -60, 36, 62, 5, '#C9552F'); celBox(c, -118, -52, 24, 16, 3, '#1E1A24', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
+    celBox(c, -124, -60, 36, 62, 5, '#9C4E28'); celBox(c, -118, -52, 24, 16, 3, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
     c.fillStyle = o.used ? '#5A2A2A' : COL.green; c.fillRect(-114, -48, 16, 8);
     c.strokeStyle = COL.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(-88, -30); c.quadraticCurveTo(-60, -10, -70, 0); c.stroke();
     c.strokeStyle = COL.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(143, -134); c.lineTo(143, -182); c.stroke();
-    c.fillStyle = o.used ? '#8A8298' : COL.cyan; polyPath(c, [143, -182, 176, -174 + Math.sin(state.t * 4) * 3, 143, -164]); c.fill(); ink(c, 1.5);
+    c.fillStyle = o.used ? '#7A726A' : COL.cyan; polyPath(c, [143, -182, 176, -174 + Math.sin(state.t * 4) * 3, 143, -164]); c.fill(); ink(c, 1.5);
     c.restore();
     txt(c, 'OUTPOST ' + o.n, x - 150 * u, y - 132 * u, 300 * u, 16 * u, { size: Math.max(9, Math.round(12 * u)), align: 'center', weight: 900, color: COL.white });
     // docking pad stripes + prompt
