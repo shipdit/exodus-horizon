@@ -3,6 +3,8 @@
 Original sidescrolling mech-crawler / burst-glide distance game. One self-contained HTML file.
 The full brief is `docs/SPEC.md`. Current status is `HANDOFF.md`. Read `src/INDEX.md` before opening source files.
 
+For current owner art feedback and coordination with Codex/other agents, read [docs/AI_COLLABORATION.md](docs/AI_COLLABORATION.md) and [AGENTS.md](AGENTS.md) before editing. The newer owner direction in `HANDOFF.md` supersedes the original art brief where they conflict; record work claims and replies in the shared handoff.
+
 ## Loop (every change)
 1. `python3 tools/build.py` (concatenates `src/build.json` modules into `dist/index.html`, syntax-checks, regenerates `src/INDEX.md`).
 2. `node tools/smoke.cjs` — must pass (zero console errors, all gates so far, text overflow 0, no NaN, pool caps, hit-stop budget). `node tools/smoke.cjs p3` runs only gates whose name contains `p3`.
