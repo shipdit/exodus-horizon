@@ -9,10 +9,13 @@
 - Phase 2: hangar and grid. 4 chassis, grid editor, 37 parts with art, synergies, per-part HP, save round-trip. Smoke gates p2 pass.
 - Phase 3: combat. Turrets, 6 Act I machines, siphon, outposts, loot, part damage + repair. Smoke gate p3 passes (bot: 24 kills, 1 tanker drained in 90 s).
 - Phase 4: progression. Resources, 12 upgrade lines, market, contracts, milestones, reward summary, balance bot. Smoke gates p4 pass.
+- Phase 5: the world. Chasms + winch rescue, thermals, geysers, EM storms, Latchers, Storm Spires, Act V tiers and six mutators, four bosses (persistent HP, three telegraphed attacks each, weak points, WARNING intro, breach card, drop beacons, chassis/part unlocks), hangar drop-point selector. Smoke gates p5 pass (maxed rig breaches the bosses in 8 / 31 / 100 / 94 s).
 - Owner-directed overhauls (see DECISIONS): retro pixel art pipeline + gritty palette; six bare-frame chassis with shaped grids; bricky plating; nothing floats.
 
 ## Next
-- Phase 5: the world (Acts I–V hazards, chasms + winch, thermals/geysers, EM storms, Latchers, Storm Spires, 4 bosses with persistent damage, drop beacons, Act V tiers/mutators). Boss unlocks: skiff (boss 1), strider (boss 2), gyro (boss 3).
+- Phase 6: cockpit and feel (HUD presets, gauge tiers, pull handle, accessibility drawer, Hall of Fame, settings with Reset / Export / Import).
+- Phase 7: content (paints and finishes UI, 20 feats, elite variants, easter eggs, regulator console).
+- Phase 8: polish, `docs/FINAL_REPORT.md`, tag `v0.9.0` through the release workflow's manual dispatch (tag pushes are refused here), one Pages deploy.
 
 ## Known issues
 - **Tag pushes are refused (HTTP 403) by this session's git proxy.** `main` pushes work. Phase tags (`phase-N`) exist only in the local clone; each phase is still one commit titled `Phase N: …`. For the final release the workflow accepts a manual dispatch with `tag` + `ref`, and `gh release create --target` creates the tag server-side.
@@ -25,12 +28,18 @@
 - The owner is sensitive about usage spent on rejected passes: for any new visual direction, show one small sample and get a yes first.
 
 ## State of the pixel conversion
-- Done: rigs, hangar editor, run scene (sky, parallax, terrain, launch deck, particles, shots, pickups, outposts, nine machines), UI primitives (`celBox`/`celCircle`/`rr`/`ink` are pixel bevels now), title backdrop, launch gauge.
-- Still old vector drawing (soft): hangar wall bake + crew bots + pilot portrait (`63-hangar.js`), market awning + vendor (`51-market.js`), resource icons (`resIcon`), `41-hazards.js` (written for the old renderer, NOT in build.json).
+- Everything on screen is native pixel art now: rigs, hangar, run scene, machines, bosses, hazards, UI primitives, resource icons (`RES_BMP` bitmaps via `bmp`/`drawBmp`), market awning and vendor.
+- Bosses (`33-bosses.js`) are authored on a 1× grid and painted through the `q*` wrappers at `BSC = 1.5`, so outlines, bevels, diagonals and rust stay native-resolution pixels. Full-screen dithers (storm, sandstorm, night) are baked once by `ditherSpr`.
 
-## In flight
-- Phase 5 (world/bosses) not started in the new style: write hazards and bosses as pixel art (`41-hazards.js` needs converting; bosses not written). Terrain already has boss-arena flattening and chasm generation.
-- Balance drifted with the new rigs (bot no longer reaches 2,500 m in 20 runs; target run 8–15): retune with `tools/balance.cjs`. The smoke check `bot reaches the Act I boss on run 8-15` currently FAILS for that reason; the other 61 pass.
+## How bosses work (33-bosses.js)
+- `r.boss` is the next unbreached boss ahead of the start; `r.bosses` lists every boss touched this run (settled in `bossSettle`). Save: `save.boss[id] = { hp, dead, plow?, can? }`, `save.beacons`, `save.dropPoint`.
+- Hull and weak points are entities in `r.ents` with `e.boss` set; `hurtEnemy` routes them to `bossHurt`, so every weapon works. Ram = `bossRam` (wall contact in `bossStep`), slam = `bossSlam`.
+- Weak points: Bulwark plow (Nitro ram ×9 until it breaks) and radar (slam ×7); Colossus vents (×3, open 4.5 s after each heat wave); Dreadnought shield (airtime in geyser steam strips it, gliding strips it slowly, hull takes ×1.5 while it is down); Citadel cannons (slam ×7 or shoot), then the gate (Nitro ram ×9).
+- Tunables: `CFG.BOSS`. Dev: `__EH.dev.toBoss(i)`, `bossRig()`, `boss()`, `gotoAct(n)`, `maxAll()`.
+
+## Balance (qa/balance.md, 24 bot runs, seed 7)
+- First run 608 m; first meets the Bulwark on run 8, breaches it on run 12; Colossus run 18, Dreadnought run 19, Citadel run 22. Later acts still fall faster than the brief's "about 3 h" target: retune in Phase 8.
+- Levers used: outpost fuel per act `[9, 18, 22, 26, 30]` fading ×0.72 per stop in a run; stacked identical tanks hold 12% less each (`CFG.TANK_STACK`); tank/engine blueprint prices.
 
 ## Notes for the owner
 - Commits go to `main` and are mirrored to `claude/practical-pasteur-3tpsxy`.

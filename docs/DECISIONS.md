@@ -59,3 +59,14 @@ One line each, with why. Newest at the bottom.
 - **Upgrade base costs** were set by the balance bot: first run 580 m, run 3 at 804 m, Act I boss distance first reached on run 11 (targets: 350–600 m, not on run 3, run 8–15).
 - **First Space on the summary skips the reward tally; the second relaunches.**
 - **Contracts are taken in order** (the three lowest-tier unfinished ones are active).
+
+## Phase 5
+- **Bosses are entities, not a separate hit system.** Hull and weak points live in `r.ents` with `e.boss`; one shared HP pool. Every existing weapon, beam, blast and slam works without special cases, and turrets prefer open weak points.
+- **Boss intro is non-blocking.** The 1.5 s WARNING letterbox plays over live play instead of pausing; nothing to skip, and headless runs behave the same.
+- **Bosses painted at 1.5× through scaled painter wrappers** rather than upscaling a sprite: outlines, diagonals and rust stay one art pixel, so they match the rest of the art.
+- **Dreadnought shield:** the brief ties it to geyser updrafts. Gliding anywhere in the arena also strips it at 30% speed so rigs without lift are not stuck, and the hull takes ×1.5 while the shield is down so stripping it is worth doing.
+- **Arena geysers are gentler** (lift 15, capped at 8 m) than open-world ones so the fight stays on screen.
+- **Stacked identical tanks hold 12% less each.** A tank blueprint (unlimited copies) was a one-purchase doubling of range; this smooths it without capping copies.
+- **Outpost fuel is small and fades per stop** (`[9,18,22,26,30]`, ×0.72 each stop in a run) to stop the fuel loop the balance bot found.
+- **Balance gate "reached"** now means entering the boss arena (the boss stands ~9 m short of the boundary).
+

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Phase 5: The world
+- Four bosses block the road at 2,500 / 5,000 / 7,500 / 10,000 m: The Iron Bulwark, Cinder Colossus, Rift Dreadnought, The Citadel Wall. Each has three telegraphed attacks, a weak point tied to a mechanic, a scarred HP bar and damage that persists between runs.
+- WARNING hazard-stripe arrival, breach hit-stop + slow motion + act title card, drop beacons (pick the drop point in the hangar), boss unlocks (Hover-Skiff + Railgun, Strider + Cryo Core, Gyro + Isotope Heart).
+- World hazards: chasms with winch rescue, thermal vents, geysers, EM storms, Latcher Trucks, Storm Spires, Act V tiers with six mutators.
+- Pixel art everywhere: resource icons, market awning and vendor redrawn; landing wording no longer uses grades.
+- Balance: outpost fuel fades per stop, stacked identical tanks hold 12% less each, later bosses have more HP.
+
 ## Phase 0 — Scaffold
 - Build pipeline (`tools/build.py`), generated source index, smoke test, release workflow.
 - Core modules: config, util (RNG, fitText, cel helpers), input, procedural audio, save with migrations, UI widgets.

@@ -279,4 +279,13 @@ function drawHangarBars(c) {
     x += bw + 6;
   }
   if (uiButton(c, 'LAUNCH ▶  SPACE', 760, y - 2, 190, 42, { size: 17, fill: '#9C4E28', disabled: !!hg.held })) hangarLaunch();
+  // drop point: every breached boss leaves a beacon to launch from
+  const bs = state.save.beacons;
+  if (bs && bs.length > 1) {
+    bs.sort(function (a, b) { return a - b; });
+    const cur = state.save.dropPoint || 0, i = Math.max(0, bs.indexOf(cur)), step = function (d) { state.save.dropPoint = bs[(i + d + bs.length) % bs.length]; sfx('tick'); };
+    if (uiButton(c, '◀', 760, 523, 20, 15, { size: 9, disabled: !!hg.held })) step(-1);
+    if (uiButton(c, '▶', 930, 523, 20, 15, { size: 9, disabled: !!hg.held })) step(1);
+    txt(c, cur ? 'DROP: ACT ' + ['I', 'II', 'III', 'IV', 'V'][actAt(cur)] + ' BEACON · ' + cur + ' m' : 'DROP: HANGAR DECK · 0 m', 782, 523, 146, 15, { size: 10, align: 'center', weight: 800, color: COL.cyan });
+  }
 }

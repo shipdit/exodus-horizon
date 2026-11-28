@@ -14,13 +14,14 @@ function camUpdate(r, dt, alpha) {
   camTargets(r, alpha);
   const sp = Math.hypot(m.vx, m.vy), g = terrainH(cam.mx);
   const alt = Math.max(0, cam.my - r.stats.rideH - g);
-  cam.look = damp(cam.look, clamp(sp * C.lookAhead, 2, C.lookMax), 2.5, dt);
+  const bz = (r.boss && !r.boss.dead && r.boss.seen && r.boss.front - cam.mx < 70) ? r.boss : null; // boss fight: pull back and frame both
+  cam.look = damp(cam.look, bz ? clamp((bz.x - cam.mx) * 0.5, 3, 15) : clamp(sp * C.lookAhead, 2, C.lookMax), 2.5, dt);
   cam.x = cam.mx + cam.look;
   if (motionOK()) {
-    cam.y = damp(cam.y, g + alt * 0.55 + 1, C.followY, dt);
+    cam.y = damp(cam.y, g + alt * 0.55 + 1 + (bz ? 4.5 : 0), C.followY, dt);
     const zs = lerp(C.zoomSlow, C.zoomFast, smooth(sp / C.speedForFast));
     const za = (CFG.H * 0.5) / ((alt + 10.5) * CFG.PPM);
-    cam.zoom = damp(cam.zoom, clamp(Math.min(zs, za), C.zoomMin, 1.2), C.zoomRate, dt);
+    cam.zoom = damp(cam.zoom, clamp(Math.min(zs, za, bz ? 0.62 : 9), C.zoomMin, 1.2), C.zoomRate, dt);
   } else { // REDUCE MOTION: fixed zoom, the camera simply tracks
     cam.zoom = 0.8; cam.y = damp(cam.y, cam.my - 2.5, 6, dt);
   }

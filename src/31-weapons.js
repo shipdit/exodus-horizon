@@ -59,14 +59,14 @@ function enemyBlast(r, x, gy, aoe, dmg) { // enemy AOE on the ground
 }
 
 // ---- targeting ----
-const TGT_PRI = { latcher: 0, raider: 1, mortar: 2, spire: 2, node: 2, barricade: 3, drone: 3, zeppelin: 3, mine: 4, tanker: 6 };
+const TGT_PRI = { latcher: 0, raider: 1, mortar: 2, spire: 2, node: 2, barricade: 3, drone: 3, zeppelin: 3, mine: 4, tanker: 6, bossweak: 1, bosshull: 5 };
 function pickTarget(r, w, ox, oy, range) {
   let best = null, bs = 1e9; const hasS = r.stats.siphon > 0;
   for (const e of r.ents) {
     if (e.dead || e.noHit) continue;
     if (e.t === 'tanker' && hasS && e.crude > 0.5) continue;      // hold fire: let the harpoon drain it first
     if (e.t === 'drone' && r.siph && r.siph.tgt === e) continue;
-    if (w.air && !e.air) continue; if (w.ground && e.air) continue;
+    if (!e.boss) { if (w.air && !e.air) continue; if (w.ground && e.air) continue; }
     const dx = e.x - ox, dy = e.y - oy, d = Math.hypot(dx, dy);
     if (d > range) continue; if (e.t === 'mine' && d > 15) continue;
     const sc = (e.latched ? 0 : (TGT_PRI[e.t] == null ? 3 : TGT_PRI[e.t])) * 100 + d;

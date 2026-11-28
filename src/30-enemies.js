@@ -8,6 +8,7 @@ function entSpawn(r, type, x, y, o) {
 }
 function hurtEnemy(r, e, dmg, cause) {
   if (e.dead) return;
+  if (e.boss) { bossHurt(r, e, dmg, cause); return; }
   e.hp -= dmg; e.hitT = 0.14; r.stat.dmgDealt += dmg;
   if (e.hp <= 0) killEnemy(r, e, cause);
 }

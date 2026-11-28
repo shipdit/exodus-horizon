@@ -47,6 +47,20 @@ function botAir(r, o) {
   const m = r.mech; if (mechAlt(r) < 5) return;
   for (const e of r.ents) { if (e.dead || e.air || e.t === 'mine' || e.t === 'tanker') continue; const dx = e.x - m.x; if (dx > 1 && dx < 3 + m.vx * 0.5) { o.down = true; o.pitch = 0; break; } }
 }
+// Boss fights: keep ramming on Nitro, hop the shockwaves and ground attacks, slam when a weak point wants it.
+function botBoss(r, o) {
+  const b = r.boss, m = r.mech, alt = mechAlt(r), jet = m.cap >= CFG.CAP.jetCost;
+  o.throttle = true; o.down = false; o.pitch = 0; o.jet = false; o.mix = m.heat < 72 && m.fuel > 4 ? 2 : (m.heat > 88 ? 0 : 1);
+  if (m.grounded && jet) {
+    for (const w of b.waves) { const dx = w.x - m.x; if (!w.hit && dx > 0 && dx < 3 + (m.s + CFG.BOSS.shockV) * 0.1) o.jet = true; }
+    if (b.atk && b.atk.t < 0.22 && (b.atk.k === 'pulse' || (b.atk.k === 'heat' && b.band === 0))) o.jet = true;
+    const slamIt = (b.d.id === 'bulwark' && b.plow <= 0) || (b.d.id === 'citadel' && (b.can[0] > 0 || b.can[1] > 0));
+    if (slamIt && !b.atk && m.cap >= CFG.CAP.jetCost + 2 && b.front - m.x < 9) o.jet = true;
+  } else if (!m.grounded) {
+    const heatHigh = b.atk && b.atk.k === 'heat' && b.band === 1;
+    if (alt > 2.2 && m.vy < 2 && (heatHigh || b.d.id === 'bulwark' || b.d.id === 'citadel')) o.down = true;
+  }
+}
 // ---- scripted policies (used by smoke, balance, and attract/auto modes) ----
 const _po = { throttle: true, down: false, pitch: 0, jet: false, mix: 1, blowoff: false };
 const POLICIES = {
@@ -75,6 +89,7 @@ const POLICIES = {
       if (A > 0.3 && B > 0.3 && m.cap > 15 && m.y - st.rideH - terrainH(m.x) > 1.2) o.jet = true; // carry past an uphill face
       if (typeof botAir === 'function') botAir(r, o);
     }
+    if (r.boss && !r.boss.dead && r.boss.seen && m.x > r.boss.front - 45) botBoss(r, o);
     return o;
   },
 };
@@ -114,6 +129,17 @@ EH.hangar = {
   layout: function () { return JSON.parse(JSON.stringify(gridGet())); },
   chassis: function (ch) { if (CHASSIS[ch]) { state.save.chassis = ch; hg.dirty = true; } return state.save.chassis; },
 };
+EH.dev.gotoAct = function (n, opts) { const i = clamp((n | 0) - 1, 0, 4); setMode('run', Object.assign({ launch: 'standard', startX: i ? ACT_BOUNDS[i] + 40 : 0 }, opts || {})); };
+EH.dev.maxAll = function () { for (const u of UPG) state.save.upgrades[u.id] = 10; EH.dev.unlockAll(); if (typeof hg !== 'undefined') hg.dirty = true; };
+EH.dev.boss = function () { const b = state.run && state.run.boss; return b ? { id: b.d.id, hp: Math.round(b.hp), max: b.max, dead: b.dead, seen: b.seen, plow: b.plow, can: b.can, shield: b.shield, x: b.x } : null; };
+EH.dev.toBoss = function (i, opts) { // start short of boss i (0..3) with the earlier ones already breached and this one fresh
+  for (let k = 0; k < BOSSES.length; k++) state.save.boss[BOSSES[k].id] = k < i ? { hp: 0, dead: true } : {};
+  setMode('run', Object.assign({ launch: 'standard', startX: ACT_BOUNDS[i + 1] - 170 }, opts || {}));
+};
+EH.dev.toBossKeep = function (i) { setMode('run', { launch: 'standard', startX: ACT_BOUNDS[i + 1] - 170 }); }; // same start, save untouched
+EH.dev.gap = function (x) { for (const g of terrain.gaps) if (g[1] > x) return g; return null; };
+EH.dev.groundAt = function (x) { return terrainH(x); };
+EH.dev.bossRig = function () { EH.dev.maxAll(); botBuild(['twin_autocannon', 'railgun', 'twin_autocannon', 'lance_laser']); return gridGet().parts.map(function (q) { return q.id; }); };
 EH.dev.unlockAll = function () {
   const s = state.save; for (const id of PART_IDS) if (!s.blueprints[id]) s.blueprints[id] = 1;
   for (const ch of CHASSIS_ORDER) s.chassisUnlocked[ch] = true;
@@ -132,7 +158,7 @@ const BOT_BP = { engine: 2.5, tank: 3, thruster: 1.2, fin: 1.0, turret: 1.0, arm
 const BOT_EQ = { scrap: 1, crude: 1.2, telemetry: 0.8, volt: 6, slag: 8 };
 function botCostEq(cost) { let v = 0; for (const k in cost) v += cost[k] * BOT_EQ[k]; return Math.max(1, v); }
 function botBest(cat, score) { let best = null, bs = -1; for (const id of PART_IDS) { const d = PARTS[id]; if (d.cat !== cat || !partOwned(id)) continue; const v = score(d, id) * mkMul(partMk(id)); if (v > bs) { bs = v; best = id; } } return best; }
-function botBuild() { // rebuild the current chassis loadout from owned blueprints
+function botBuild(turs) { // rebuild the current chassis loadout from owned blueprints (turs: explicit turret list)
   const G = gridGet(); G.parts.length = 1;
   const put = function (id, n) { let k = 0; if (!id) return 0; for (let i = 0; i < (n || 1); i++) if (autoPlace(G, id)) k++; else break; return k; };
   const eng = botBest('engine', function (d) { return d.fx.needCool ? 0.1 : d.fx.tq * d.fx.sp; });
@@ -140,7 +166,7 @@ function botBuild() { // rebuild the current chassis loadout from owned blueprin
   put(botBest('thruster', function (d) { return d.fx.thrust; }), 2);
   put('siphon_harpoon', 1);
   const tur = botBest('turret', function (d) { return d.wpn.dmg * (d.wpn.rate || 3) / (d.w + 4); });
-  put(tur, 2);
+  if (turs) for (const id of turs) put(id, 1); else put(tur, 2);
   put('radiator_fin', 1); if (partOwned('nanite_hive')) put('nanite_hive', 1);
   if (partOwned('cap_bank')) put('cap_bank', 1);
   put(botBest('fin', function (d) { return d.fx.lift; }), 2);
@@ -151,7 +177,7 @@ function botBuild() { // rebuild the current chassis loadout from owned blueprin
   // then pack the rest of the bays with fuel, densest tank first
   const tanks = PART_IDS.filter(function (id) { return PARTS[id].cat === 'tank' && partOwned(id); }).sort(function (a, b) { return PARTS[b].fx.fuel / SHAPES[PARTS[b].shape].length - PARTS[a].fx.fuel / SHAPES[PARTS[a].shape].length; });
   for (const id of tanks) put(id, 12);
-  put(tur, 1); put('armor_plate', 2);
+  if (!turs) put(tur, 1); put('armor_plate', 2);
   hg.dirty = true;
 }
 function botShop() {

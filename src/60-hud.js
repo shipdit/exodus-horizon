@@ -93,7 +93,7 @@ function drawHudClassic(c, r) {
   if (!m.grounded && alt > 14) txt(c, 'ALT ' + alt.toFixed(0) + ' m', SX(cam.mx) - 50, clamp(SY(cam.my) + 34, 40, CFG.H - 60), 100, 16, { size: 12, font: 'mono', align: 'center', color: COL.white, stroke: COL.ink, strokeW: 3 });
 }
 function drawRunHints(c, r) {
-  if (state.save.runCount > 2 || r.time > 14) return;
+  if (state.save.runCount > 2 || r.time > 14 || r.startX > 0) return;
   const a = clamp(Math.min(r.time * 2, 14 - r.time), 0, 1);
   const lines = ['W throttle (tap = cruise)  ·  SPACE jump-jets  ·  S dive in the air', 'Land ALONG a downslope to keep your speed  ·  1/2/3 fuel mix'];
   for (let i = 0; i < 2; i++) txt(c, lines[i], CFG.W / 2 - 300, 64 + i * 20, 600, 18, { size: 13, align: 'center', weight: 700, color: COL.white, stroke: COL.ink, strokeW: 4, alpha: a });

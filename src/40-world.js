@@ -135,4 +135,4 @@ function worldDraw(c, r) {
   for (const e of r.ents) if (!e.dead) entDraw(c, r, e, z);
   picksDraw(c, r, z);
 }
-function worldDrawFront(c, r) { siphonDraw(c, r); projDraw(c); drawBeams(c, r); if (typeof hazardsDrawFront === 'function') hazardsDrawFront(c, r); }
+function worldDrawFront(c, r) { siphonDraw(c, r); projDraw(c); drawBeams(c, r); if (typeof hazardsDrawFront === 'function') hazardsDrawFront(c, r); if (typeof bossDrawFront === 'function') bossDrawFront(c, r); }

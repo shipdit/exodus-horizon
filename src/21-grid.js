@@ -137,11 +137,12 @@ function computeStats(chOverride) {
   let thrust = M.rotor ? 1.1 : 0, drain = 0, lift = 0, gnd = 0, repair = 1, weld = 0, magnet = 1, ram = 12 + (M.ram || 0), bounce = 1, shield = 0, shieldRegen = 0, tankEng = 0, siphon = 0;
   st.weapons = [];
   const synK = 1 + U('synergy'), alch = (typeof upgLevel === 'function') ? upgLevel('alchemy') : 0;
+  const nTank = {};
   for (const P of A.parts) {
     const d = P.def, f = d.fx || {}, k = mkMul(P.mk);
     switch (P.cat) {
       case 'engine': { const half = P.starved ? 0.5 : 1; engs.push({ tq: (1 + (f.tq * k - 1)) * half, sp: (1 + (f.sp * (1 + 0.1 * (P.mk - 1)) - 1)) * half }); nitro += f.nitro || 0; nheat += f.nheat || 0; eheat += f.heat || 0; if (P.tankAdj) tankEng++; break; }
-      case 'tank': fuel += f.fuel * k; break;
+      case 'tank': fuel += f.fuel * k * Math.pow(CFG.TANK_STACK, nTank[d.name] | 0); nTank[d.name] = (nTank[d.name] | 0) + 1; break; // plumbing loss: each extra copy of the same tank holds a little less
       case 'reactor': heatAmb += f.heatAmb || 0; break;
       case 'cooler': vent += f.vent * k * (1 + 0.25 * synK * (P.coolSyn || 0)); if (f.nitroHeat) nitroHeatF *= f.nitroHeat; break;
       case 'cap': cap += f.cap * k; regen += f.regen || 0; break;

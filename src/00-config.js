@@ -123,11 +123,12 @@ CFG.ENEMY = {
   spire: { name: 'Storm Spire', hp: 90, r: 1.3, cost: 5, dmg: 16, cd: 5, tele: 0.9, band: 3.2, scrap: 6, volt: 2, slag: 1 },
 };
 CFG.SPAWN = { startX: 170, chunk: 100, budget: [3.2, 5, 6.5, 8, 9], growth: 0.12, actHp: [1, 1.6, 2.4, 3.4, 4.5], actDmg: [1, 1.4, 1.9, 2.5, 3.2], maxAlive: [12, 14, 16, 20, 20], ahead: 110 };
-CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [13, 30, 44, 58, 72], fade: 0.8, crude: 4, preBoss: 150 }; // flat fuel units per act
+CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [9, 18, 22, 26, 30], fade: 0.72, crude: 4, preBoss: 150 }; // flat fuel units per act
 CFG.SIPHON = { range: 16, rate: 6, fuelShare: 0.15, capPerSec: 14 };
 CFG.PICKUP = { radius: 5, life: 16, max: 80, debris: 2, barrel: 3, voltFrom: 1500 };
 CFG.COMBAT = { comboTime: 2.5, ramSelf: 0.3, contactR: 1.5, eliteHp: 1.8 };
 
+CFG.TANK_STACK = 0.88;   // each extra copy of the same tank holds 12% less than the one before (plumbing loss)
 // ---- world hazards, bosses, Act V (Phase 5) ----
 CFG.HAZ = {
   gapFrom: 5150, gapEvery: [260, 420], gapW: [9, 17], winchDrive: 0.2, winchSpeed: 0.6,
@@ -136,7 +137,9 @@ CFG.HAZ = {
 };
 CFG.BOSS = {
   armor: 0.4, arena: 95, introDist: 105, introTime: 1.5, wallShove: 6,
-  hp: { bulwark: 5200, colossus: 11000, dreadnought: 17000, citadel: 26000 },
-  ramMult: 9, slamMult: 7, ventMult: 3, shieldPool: 2600, shieldRegenDelay: 6,
+  hp: { bulwark: 4400, colossus: 16000, dreadnought: 22000, citadel: 34000 },
+  ramMult: 9, slamMult: 7, ventMult: 3, shieldPool: 2600, shieldRegenDelay: 7,
+  cd: 2.6, shockDmg: 16, shockV: 17, shellDmg: 13, shellAoe: 2.2, chargeDmg: 24, chargeLen: 12, heatDmg: 14, heatAdd: 38, ventOpen: 4.5,
+  pulseDmg: 10, scram: 3, plowHp: 0.18, cannonHp: 0.12, shotWeak: 1.3, shieldBlock: 0.75, strip: 1400, stripGlide: 0.3, exposed: 1.5, reward: { scrap: 260, volt: 5, slag: 8 },
 };
 CFG.ACT5 = { hp: 1.18, dmg: 1.10, density: 0.08, densityCap: 2, reward: 1.15, tierLen: 2500 };

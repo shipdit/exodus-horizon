@@ -21,7 +21,7 @@ function partInMarket(id) {
 }
 function itemCost(it) { return it.type === 'bp' ? partPrice(it.id) : it.type === 'mk' ? mkPrice(it.id, it.mk) : it.type === 'boost' ? BOOSTS[it.id].cost : { telemetry: 25, scrap: 20 }; }
 function itemName(it) { return it.type === 'bp' ? PARTS[it.id].name : it.type === 'mk' ? PARTS[it.id].name + ' Mk ' + (it.mk === 2 ? 'II' : 'III') : it.type === 'boost' ? BOOSTS[it.id].name : PAINTS[it.id].name + ' Paint'; }
-function itemDesc(it) { return it.type === 'bp' ? PARTS[it.id].desc + ' Permanent blueprint: unlimited copies.' : it.type === 'mk' ? '+20% to its main stat on every copy.' : it.type === 'boost' ? BOOSTS[it.id].desc : 'A new paint scheme for the whole rig.'; }
+function itemDesc(it) { return it.type === 'bp' ? PARTS[it.id].desc + ' Permanent blueprint: unlimited copies.' + (PARTS[it.id].cat === 'tank' ? ' Each extra copy holds 12% less.' : '') : it.type === 'mk' ? '+20% to its main stat on every copy.' : it.type === 'boost' ? BOOSTS[it.id].desc : 'A new paint scheme for the whole rig.'; }
 function itemTag(it) { return it.type === 'bp' ? 'BLUEPRINT' : it.type === 'mk' ? 'MK UPGRADE' : it.type === 'boost' ? 'ONE-RUN BOOST' : 'PAINT CHIP'; }
 
 // Stock is seeded by the run count (and the reroll count), leans toward the current chassis, and always has something affordable.

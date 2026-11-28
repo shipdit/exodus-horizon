@@ -26,8 +26,8 @@ const RUNS = +(process.argv[2] || 45), SEED = +(process.argv[3] || 7), QUIET = p
     }, i);
     if (r.error) { console.log('run', i, 'ERROR', r.error); break; }
     rows.push(r); simSec += r.time;
-    for (const b of bounds) if (!reached[b] && r.dist >= b) reached[b] = i;
-    for (const k in (r.boss || {})) if (r.boss[k].beaten && !breached[k]) breached[k] = i;
+    for (const b of bounds) if (!reached[b] && r.dist >= b - 110) reached[b] = i;
+    for (const k in (r.boss || {})) if (r.boss[k].dead && !breached[k]) breached[k] = i;
     for (const b of r.buys) bought[b] = (bought[b] || 0) + 1;
     if (!QUIET) console.log(String(i).padStart(2), String(r.dist).padStart(6) + ' m', String(r.time).padStart(4) + ' s', r.over.padEnd(8), 'k' + r.kills, 'P' + r.perfects, 'dock' + r.docks, JSON.stringify(r.gain), r.buys.join(' '));
   }
@@ -39,9 +39,11 @@ const RUNS = +(process.argv[2] || 45), SEED = +(process.argv[3] || 7), QUIET = p
   md += '| First run | 350–600 m, ~1 min | ' + rows[0].dist + ' m, ' + rows[0].time + ' s |\n';
   md += '| Run 3 | must not reach the Act I boss (2,500 m) | ' + (rows[2] ? rows[2].dist + ' m' : '-') + ' |\n';
   md += '| Act I boss reached (2,500 m) | run 8–15 | ' + (reached[2500] ? 'run ' + reached[2500] : 'not in ' + RUNS + ' runs') + ' |\n';
+  md += '| Act I boss breached | run 8–12 | ' + (breached.bulwark ? 'run ' + breached.bulwark : 'not in ' + RUNS + ' runs') + ' |\n';
   md += '| Act II boss reached (5,000 m) | ~run 20+ | ' + (reached[5000] ? 'run ' + reached[5000] : 'not in ' + RUNS + ' runs') + ' |\n';
   md += '| Act III boss reached (7,500 m) | | ' + (reached[7500] ? 'run ' + reached[7500] : 'not in ' + RUNS + ' runs') + ' |\n';
   md += '| Act IV boss reached (10,000 m) | ~3 h | ' + (reached[10000] ? 'run ' + reached[10000] : 'not in ' + RUNS + ' runs') + ' |\n';
+  md += '| Bosses breached (II / III / IV) | | ' + ['colossus', 'dreadnought', 'citadel'].map(function (k) { return breached[k] ? 'run ' + breached[k] : '-'; }).join(' / ') + ' |\n';
   const bk = Object.keys(breached); if (bk.length) md += '\nBosses breached: ' + bk.map(k => k + ' on run ' + breached[k]).join(', ') + '.\n';
   md += '\nSimulated play time: ' + Math.round(simSec / 60) + ' min over ' + rows.length + ' runs.\n';
   md += '\n## Resources per run (average)\n\n| Runs | Scrap | Crude | Telemetry | Volt | Slag |\n| --- | --- | --- | --- | --- | --- |\n';

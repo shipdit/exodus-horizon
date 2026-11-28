@@ -42,7 +42,7 @@ function hazardsStep(r, dt) {
     if (z.t === 'thermal') { if (!m.grounded && alt < 60) up = Math.max(up, H.thermalLift * (st.thermal || 1)); }
     else if (z.t === 'geyser') {
       const ph = (r.time + z.seed * 5) % (H.geyserOn + H.geyserOff), on = ph < H.geyserOn; z.on = on;
-      if (on) { if (m.grounded && alt < 0.5) { m.vx = m.s * Math.cos(m.slope); m.vy = H.geyserPop; setAir(m); sfx('steam'); } else if (alt < 70) up = Math.max(up, H.geyserLift); r.inGeyser = r.time; }
+      if (on) { if (m.grounded && alt < 0.5) { m.vx = m.s * Math.cos(m.slope); m.vy = z.pop || H.geyserPop; setAir(m); sfx('steam'); } else if (alt < (z.top || 70)) up = Math.max(up, z.lift || H.geyserLift); r.inGeyser = r.time; }
     } else if (z.t === 'storm') storm = 1;
   }
   r.updraft = up; r.storm = storm;
@@ -112,74 +112,59 @@ function entStepExtra(r, e, E, dt, touch, dx, dy) {
     } else if (e.st === 2) { if (e.zap > 0) e.zap -= dt; if (e.tm <= 0) e.st = 0; }
   }
 }
-function entDrawExtra(c, r, e, t, trim, body) { // local 24 px/m space, origin at the entity
-  if (e.t === 'latcher') {
-    if (!e.latched) { const sl = Math.atan(terrainSlope(e.x)); c.rotate(-sl); }
-    celBox(c, -22, -16, 34, 22, 3, '#5E6B3A'); celBox(c, 10, -10, 14, 16, 2, trim || '#3E4A2E');
-    drawEye(c, 18, -3, 3);
-    c.strokeStyle = COL.ink; c.lineWidth = 3.5; const bite = Math.sin(t * 18) * (e.latched ? 5 : 2);
-    c.beginPath(); c.moveTo(22, -8); c.lineTo(34, -12 - bite); c.moveTo(22, 2); c.lineTo(34, 6 + bite); c.stroke();
-    c.strokeStyle = COL.steelHi; c.lineWidth = 1.5; c.beginPath(); c.moveTo(22, -8); c.lineTo(34, -12 - bite); c.moveTo(22, 2); c.lineTo(34, 6 + bite); c.stroke();
-    if (!e.latched) { drawWheel(c, -14, 9, 8, e.x * 1.6); drawWheel(c, 8, 9, 7, e.x * 1.8); }
-  } else if (e.t === 'spire') {
-    celBox(c, -14, -8, 28, 12, 2, '#4A4440');
-    c.fillStyle = '#5E5852'; polyPath(c, [-9, -8, -4, -92, 4, -92, 9, -8]); c.fill(); ink(c, 2);
-    c.fillStyle = COL.brassDk; for (let i = 0; i < 4; i++) c.fillRect(-9 + i * 0.9, -26 - i * 18, 18 - i * 1.8, 5);
-    celCircle(c, 0, -100, 9, e.st === 1 ? COL.white : (trim || COL.cyan), { ink: 2 });
-    if (e.st === 1 && Math.sin(t * 40) > 0) { c.strokeStyle = COL.cyan; c.lineWidth = 2; c.beginPath(); c.arc(0, -100, 14, 0, TAU); c.stroke(); }
-  }
+// ---- drawing (pixel layer) ----
+// Full-screen ordered-dither overlays are baked once; drawing 100k single pixels a frame is not an option.
+function ditherSpr(key, col, hole) {
+  return spr('dither|' + key, hole ? 960 : PIX.W, hole ? 540 : PIX.H, function (c) {
+    const w = c.canvas.width, h = c.canvas.height, img = c.createImageData(w, h), d = img.data, rgb = hexRgb(col), cx = w / 2, cy = h / 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let lvl = 1; // 0 none, 1 = 25%, 2 = 50%, 3 = 75%
+      if (hole) { const q = Math.hypot((x - cx) * 0.8, y - cy); lvl = q < 70 ? 0 : q < 110 ? 1 : q < 160 ? 2 : 3; }
+      const on = lvl === 1 ? !(x & 1) && !(y & 1) : lvl === 2 ? !((x + y) & 1) : lvl === 3 ? ((x & 1) || (y & 1)) : false;
+      if (on) { const i = (y * w + x) * 4; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = 255; }
+    }
+    c.putImageData(img, 0, 0);
+  });
 }
-function drawSpireBands(c, r, z) { // telegraph + discharge bands in screen space
-  for (const e of r.ents) {
-    if (e.dead || e.t !== 'spire' || (e.st !== 1 && !(e.zap > 0))) continue;
-    const E = CFG.ENEMY.spire, x0 = SX(e.x - 30), x1 = SX(e.x + 30), g = terrainH(e.x);
-    const y0 = e.band === 0 ? SY(g + E.band) : SY(g + 4 + E.band * 2), y1 = e.band === 0 ? SY(g - 0.5) : SY(g + 4);
-    if (e.zap > 0) { c.fillStyle = rgba(COL.cyan, 0.55); c.fillRect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = '#FFFFFF'; c.fillRect(x0, (y0 + y1) / 2 - 2, x1 - x0, 4); }
-    else { const a = 0.18 + 0.14 * Math.sin(state.t * 30); c.fillStyle = rgba(COL.red, a); c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = rgba(COL.red, 0.8); c.lineWidth = 2; c.setLineDash([8, 6]); c.strokeRect(x0, y0, x1 - x0, y1 - y0); c.setLineDash([]); }
-  }
-}
-
-// ---- drawing ----
-function hazardsDrawBack(c, r) {
-  // the dark of a chasm behind the terrain cut
-  const g = terrain.gaps, wl = WX(-40), wr = WX(CFG.W + 40);
-  if (wr > CFG.HAZ.gapFrom) for (let i = 0; i < g.length; i++) {
-    if (g[i][1] < wl) continue; if (g[i][0] > wr) break;
-    const x0 = SX(g[i][0]) - 2, x1 = SX(g[i][1]) + 2, y = SY(Math.max(terrainH(g[i][0]), terrainH(g[i][1]))) - 4;
-    c.fillStyle = '#241D1A'; c.fillRect(x0, y, x1 - x0, CFG.H - y); c.fillStyle = '#14110F'; c.fillRect(x0, y + 50, x1 - x0, CFG.H);
-    c.fillStyle = rgba(COL.rust, 0.5); for (let k = 0; k < 4; k++) c.fillRect(x0 + (k % 2 ? 2 : (x1 - x0) - 8), y + 12 + k * 22, 6, 10);
-  }
+function hazardsDrawBack(c, r) { // the dark of a chasm under the terrain cut, with stepped rock ledges
+  const g = terrain.gaps, wl = WX(-40), wr = WX(CFG.W + 40); if (wr < CFG.HAZ.gapFrom) return;
+  art(c, function (cc) {
+    for (let i = 0; i < g.length; i++) {
+      if (g[i][1] < wl) continue; if (g[i][0] > wr) break;
+      const x0 = AXw(g[i][0]), x1 = AXw(g[i][1]), y = Math.min(AYw(terrainH(g[i][0])), AYw(terrainH(g[i][1]))) + 2;
+      pr(cc, x0, y, x1 - x0, PIX.H - y, K.dk); pr(cc, x0, y + 34, x1 - x0, PIX.H, K.soot);
+      for (let k = 0; k < 7; k++) { const w0 = 3 + ((hash2(i, k) * 7) | 0), w1 = 3 + ((hash2(i, k + 20) * 7) | 0); pr(cc, x0, y + 3 + k * 9, w0, 5, K.i1); pr(cc, x0, y + 3 + k * 9, w0, 1, K.i2); pr(cc, x1 - w1, y + 6 + k * 9, w1, 5, K.i1); pr(cc, x1 - w1, y + 6 + k * 9, w1, 1, K.i2); }
+      pr(cc, x0 - 1, y - 2, 2, PIX.H, K.soot); pr(cc, x1 - 1, y - 2, 2, PIX.H, K.soot);
+      for (let xx = x0 - 10 - ((state.frame >> 4) & 1); xx < x0 - 2; xx += 4) pr(cc, xx, y - 4, 2, 2, K.am); // warning studs on the near lip
+    }
+  });
 }
 function hazardsDraw(c, r) {
-  const z = camZ(), t = state.t;
-  for (const h of r.haz) {
-    const x0 = SX(h.x0), x1 = SX(h.x1); if (x1 < -40 || x0 > CFG.W + 40) continue;
-    const gy = SY(terrainH((h.x0 + h.x1) / 2));
-    if (h.t === 'thermal') { // shimmering heat column over a vent grate
-      c.fillStyle = '#3B302A'; c.fillRect(x0, gy - 3, x1 - x0, 6); c.fillStyle = COL.amber; for (let k = 0; k < 5; k++) c.fillRect(x0 + (x1 - x0) * (k + 0.25) / 5, gy - 2, (x1 - x0) / 10, 3);
-      c.strokeStyle = rgba('#F7D8A0', 0.55); c.lineWidth = 2;
-      for (let k = 0; k < 5; k++) { const xx = lerp(x0, x1, (k + 0.5) / 5), ph = (t * 1.4 + k * 0.37 + h.seed) % 1; c.beginPath(); for (let j = 0; j < 6; j++) { const yy = gy - 20 - (ph + j) * 60 * cam.zoom; c.moveTo(xx + Math.sin(j + t * 3 + k) * 4, yy); c.lineTo(xx + Math.sin(j + 1 + t * 3 + k) * 4, yy - 22 * cam.zoom); } c.stroke(); }
-    } else if (h.t === 'geyser') {
-      c.fillStyle = '#5E5852'; polyPath(c, [x0 - 6, gy + 2, x0 + 4, gy - 8, x1 - 4, gy - 8, x1 + 6, gy + 2]); c.fill(); ink(c, 2);
-      if (h.on) { const hh = 320 * cam.zoom; c.fillStyle = rgba('#DED3BF', 0.55); c.fillRect(x0 + 3, gy - hh, x1 - x0 - 6, hh - 6); c.fillStyle = rgba('#FFFFFF', 0.6); c.fillRect((x0 + x1) / 2 - 3, gy - hh, 6, hh - 6); if (vrand() < 0.5) fxSteam((h.x0 + h.x1) / 2, terrainH(h.x0) + vr(2, 12), 1, 0, 8); }
-      else { const ph = (r.time + h.seed * 5) % (CFG.HAZ.geyserOn + CFG.HAZ.geyserOff); if (ph > CFG.HAZ.geyserOn + CFG.HAZ.geyserOff - 0.7) { c.fillStyle = rgba('#FFFFFF', 0.7); c.fillRect((x0 + x1) / 2 - 4, gy - 22, 8, 14); } }
+  const z = AZ(), t = state.t, fr = state.frame, H = CFG.HAZ;
+  art(c, function (cc) {
+    for (const h of r.haz) {
+      const x0 = AXw(h.x0), x1 = AXw(h.x1); if (x1 < -20 || x0 > PIX.W + 20) continue;
+      const gy = AYw(terrainH((h.x0 + h.x1) / 2)), w = x1 - x0;
+      if (h.t === 'thermal') { // vent grate with heat ticks climbing off it
+        pr(cc, x0, gy - 2, w, 4, K.soot); pr(cc, x0 + 1, gy - 1, w - 2, 2, K.i1); for (let xx = x0 + 3; xx < x1 - 4; xx += 6) pr(cc, xx, gy - 1, 3, 2, K.am);
+        for (let k = 0; k < 12; k++) { const ph = (t * 0.6 + hash2(k, 3)) % 1; if (ph > 0.6 && ((k + fr) & 1)) continue; pr(cc, x0 + 2 + Math.floor(hash2(k, 7) * (w - 4)) + (((fr >> 3) + k) & 1), gy - 6 - Math.floor(ph * 11 * z), 1, ph < 0.4 ? 3 : 2, ph < 0.5 ? K.v7 : K.v6); }
+      } else if (h.t === 'geyser') {
+        ppoly(cc, [x0 - 5, gy + 2, x0 + 2, gy - 6, x1 - 2, gy - 6, x1 + 5, gy + 2], K.soot); ppoly(cc, [x0 - 3, gy + 2, x0 + 3, gy - 5, x1 - 3, gy - 5, x1 + 3, gy + 2], K.i3); pr(cc, x0 + 3, gy - 5, w - 6, 1, K.i5); pr(cc, x0 + 4, gy - 4, w - 8, 2, K.soot);
+        const cyc = H.geyserOn + H.geyserOff, ph = (r.time + h.seed * 5) % cyc;
+        if (ph < H.geyserOn) { const hh = Math.min(gy + 10, Math.round(22 * z)), j = (fr >> 1) & 1; const q = w >> 2; cc.drawImage(ditherSpr('steam', K.bone), 0, 0, w - 6, hh - 5, x0 + 3, gy - hh + j, w - 6, hh - 5); pchecker(cc, x0 + q + j, gy - hh, w - q * 2, hh - 5, K.wh); pr(cc, x0 + (w >> 1) - 2, gy - hh, 4, hh - 5, K.wh); for (let k = 0; k < 6; k++) pr(cc, x0 + 2 + ((hash2(k, fr >> 2) * (w - 6)) | 0), gy - hh - 3 - ((hash2(k, 5) * 8) | 0), 3, 3, K.bone); if (!state.paused && (fr & 3) === 0) fxSteam((h.x0 + h.x1) / 2 + vr(-1.5, 1.5), terrainH(h.x0) + vr(2, 16), 1, 0, 6); }
+        else if (ph > cyc - 0.7) { pr(cc, x0 + (w >> 1) - 2, gy - 12 - ((fr >> 1) & 3), 4, 7, K.wh); for (let xx = x0 + ((fr >> 2) & 1) * 3; xx < x1; xx += 6) pr(cc, xx, gy - 8, 3, 1, K.red); }
+      }
     }
-  }
-  if (r.shards) for (const s of r.shards) { const x = SX(s.x), y = SY(terrainH(s.x)); c.strokeStyle = COL.red; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, 2.4 * z, 0.7 * z, 0, 0, TAU); c.stroke(); c.fillStyle = COL.cyan; c.fillRect(x - 2, y - (s.t * 520) - 16, 4, 16); }
-  drawSpireBands(c, r, z);
+    if (r.shards) for (const s of r.shards) { const x = AXw(s.x), y = AYw(terrainH(s.x)), rx = Math.round(2.4 * z); for (let i = 0; i < 12; i++) { if ((i + (fr >> 2)) & 1) continue; const a = i * TAU / 12; pr(cc, x + Math.round(Math.cos(a) * rx), y + Math.round(Math.sin(a) * rx * 0.3), 2, 1, K.rdh); } pr(cc, x - 1, y - 30 - Math.round(s.t * 160), 2, 10, K.cyh); }
+  });
 }
 function hazardsDrawFront(c, r) {
-  if (r.storm > 0) { // EM storm: dark sky pulses and scan static
-    c.fillStyle = 'rgba(20,17,15,0.28)'; c.fillRect(0, 0, CFG.W, CFG.H);
-    const cap = state.save.settings.reduceFlashes ? 0.2 : 0.5;
-    if (Math.sin(state.t * 7.3) > 0.93) { c.fillStyle = rgba(COL.cyan, cap * 0.5); c.fillRect(0, 0, CFG.W, CFG.H); }
-    c.fillStyle = rgba(COL.cyan, 0.5); for (let i = 0; i < 12; i++) c.fillRect((hash2(i, state.frame >> 2) * CFG.W), hash2(i + 9, state.frame >> 2) * CFG.H, 26, 2);
-    txt(c, 'EM STORM — TURRETS SCRAMBLED' + (r.stats.insulated ? ' (INSULATED)' : ''), CFG.W / 2 - 200, 58, 400, 18, { size: 13, align: 'center', weight: 900, color: COL.cyan, stroke: COL.ink, strokeW: 4 });
+  const fr = state.frame;
+  if (r.storm > 0) { // EM storm: the sky dims, static crawls across the screen
+    const flick = Math.sin(state.t * 7.3) > 0.93 && !state.save.settings.reduceFlashes;
+    art(c, function (cc) { cc.drawImage(ditherSpr('storm', K.soot), 0, 0); if (flick) cc.drawImage(ditherSpr('stormF', K.cy), 0, 0); for (let i = 0; i < 12; i++) pr(cc, hash2(i, fr >> 2) * PIX.W, hash2(i + 9, fr >> 2) * PIX.H, 18, 1, K.cy); });
+    txt(c, 'EM STORM · TURRETS SCRAMBLED' + (r.stats.insulated ? ' (INSULATED)' : ''), CFG.W / 2 - 200, 96, 400, 18, { size: 12, align: 'center', weight: 900, color: COL.cyan, stroke: COL.ink, strokeW: 4 });
   }
-  if (r.mut && r.mut.id === 'sand') { c.fillStyle = 'rgba(196,155,92,0.3)'; c.fillRect(0, 0, CFG.W, CFG.H); c.fillStyle = 'rgba(235,211,154,0.5)'; const t = state.t * 700; for (let i = 0; i < 26; i++) c.fillRect(CFG.W - ((t * (0.5 + hash2(i, 2)) + hash2(i, 5) * 1200) % (CFG.W + 80)), hash2(i, 7) * CFG.H, 30, 2); }
-  if (r.mut && r.mut.id === 'night') { // lights out: a headlamp cone around the mech
-    const x = SX(cam.mx), y = SY(cam.my) - 20;
-    const g = c.createRadialGradient(x + 60, y, 60, x + 60, y, 420); g.addColorStop(0, 'rgba(20,17,15,0)'); g.addColorStop(1, 'rgba(20,17,15,0.86)');
-    c.fillStyle = g; c.fillRect(0, 0, CFG.W, CFG.H);
-  }
+  if (r.mut && r.mut.id === 'sand') art(c, function (cc) { cc.drawImage(ditherSpr('sand', K.s3), (fr >> 1) & 1, 0); const t = state.t * 460; for (let i = 0; i < 26; i++) pr(cc, PIX.W - ((t * (0.5 + hash2(i, 1)) + hash2(i, 2) * PIX.W) % (PIX.W + 40)), hash2(i, 4) * PIX.H, 10 + hash2(i, 6) * 16, 1, K.s5); });
+  if (r.mut && r.mut.id === 'night') art(c, function (cc) { const x = AXw(cam.mx != null ? cam.mx : r.mech.x) + 40, y = AYw(cam.my != null ? cam.my : r.mech.y) - 10; cc.drawImage(ditherSpr('night', K.soot, true), x - 480, y - 270); pr(cc, 0, 0, x - 480, PIX.H, K.soot); pr(cc, x + 480, 0, PIX.W, PIX.H, K.soot); pr(cc, 0, 0, PIX.W, y - 270, K.soot); pr(cc, 0, y + 270, PIX.W, PIX.H, K.soot); });
 }

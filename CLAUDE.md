@@ -53,7 +53,11 @@ The full brief is `docs/SPEC.md`. Current status is `HANDOFF.md`. Read `src/INDE
 - Playwright and Chromium are preinstalled: `require('playwright')`; never reinstall.
 
 ## Art
-- 2 px ink outlines (#1E1A24); each surface = flat fill + one hard shadow tone + one highlight. Palette tokens in `COL` (`00-config.js`).
+- Owner direction (binding): rugged RETRO PIXEL ART, gritty, rusted, war-torn, steam-punky. No vector/cel look, no post-process filters, no rounded fairings, no plain-rectangle or girder-cage chassis.
+- Everything in the run draws to the 640×360 buffer (`PIX`, `06-pixel.js`) with the integer painter (`pr`, `pd`, `pbox`, `pline`, `pdisc`, `ppoly`, `prust`) and is upscaled with hard pixels. Text is queued by `fitText` and drawn crisp on top.
+- Sprites: flat shapes → `pxFinish` (1 px soot outline, lit top edge, shaded underside) via `finSpr`/`spr`. Palette is `K`. 16 art px = 1 m (`AM`).
+- Rigs are hand-drawn base hulls with block sockets (`25-rigs.js`); parts sit inside their 12 px block with a cowl. Nothing floats; locomotion never hides a part.
+- New visual directions: show the owner one small sample and get a yes before converting everything.
 - System font stacks only (`FONT_UI`, `FONT_MONO`).
 
 ## Git

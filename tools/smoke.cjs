@@ -160,7 +160,7 @@ gate('p3 combat 90 s scripted run', async (page) => {
     const hurt = r.parts.some(p => p.hp < p.max);
     return { used: o.used, fuel: r.mech.fuel, max: r.stats.fuelMax, hurt: hurt };
   });
-  check('outpost docking refuels and repairs', d.used && d.fuel > 15 && !d.hurt, JSON.stringify(d));
+  check('outpost docking refuels and repairs', d.used && d.fuel > 10 && !d.hurt, JSON.stringify(d));
   const dm = await page.evaluate(() => {
     const E = window.__EH; E.launch('standard'); const r = E.state.run;
     // hammer the front: armour on the front mounts must soak hits before any block behind it in the same row
@@ -232,6 +232,55 @@ gate('p4 balance bot pacing (reads qa/balance.json from tools/balance.cjs)', asy
   check('bot first run is 350-650 m', b.first >= 350 && b.first <= 650, b.first + ' m');
   check('bot cannot reach the Act I boss on run 3', b.run3 < 2500, b.run3 + ' m');
   check('bot reaches the Act I boss on run 8-15', b.reached['2500'] >= 8 && b.reached['2500'] <= 15, 'run ' + b.reached['2500']);
+});
+
+// ---------- Phase 5 ----------
+gate('p5 every act runs 30 s', async (page) => {
+  for (let n = 1; n <= 5; n++) {
+    const d = await page.evaluate((n) => {
+      const E = window.__EH; E.save.reset(); E.dev.maxAll(); E.econ.build(); E.dev.gotoAct(n); E.auto('bot'); E.step(120 * 30);
+      const r = E.state.run, m = r.mech; return { x: Math.round(m.x), ok: isFinite(m.x) && isFinite(m.y) && isFinite(m.fuel), haz: r.haz.length, tier: r.tier, over: r.over };
+    }, n);
+    check('act ' + n + ' runs 30 s clean', d.ok, JSON.stringify(d));
+    if (n === 3 || n === 5) { await page.waitForTimeout(200); await page.screenshot({ path: path.join(QA, 'act' + n + '.png') }); }
+  }
+});
+gate('p5 chasm winch rescue', async (page) => {
+  const d = await page.evaluate(() => {
+    const E = window.__EH; E.dev.gotoAct(3); E.auto('idle'); E.step(30);
+    const r = E.state.run, m = r.mech, hp0 = m.hpDrive, g = E.dev.gap(m.x);
+    m.x = (g[0] + g[1]) / 2; m.y = E.dev.groundAt(g[0]) - 20; m.grounded = false; m.vx = 0; m.vy = -5; E.step(60);
+    return { winches: r.stat.winches, back: m.x < g[0], drive: m.hpDrive < hp0, over: r.over };
+  });
+  check('falling into a chasm winches the rig back with Drive damage', d.winches === 1 && d.back && d.drive && !d.over, JSON.stringify(d));
+});
+gate('p5 bosses: maxed dev rig breaches each within 120 s', async (page) => {
+  for (let i = 0; i < 4; i++) {
+    const d = await page.evaluate((i) => {
+      const E = window.__EH; E.save.reset(); E.dev.bossRig(); E.dev.toBoss(i); E.auto('bot');
+      let t = 0, seen = null, out = 'TIMEOUT';
+      while (t < 200) { E.step(120); t++; const b = E.dev.boss(), r = E.state.run; if (b && b.seen && seen == null) seen = t; if (b && b.id !== ['bulwark', 'colossus', 'dreadnought', 'citadel'][i]) { out = 'BREACHED'; break; } if (b && b.dead) { out = 'BREACHED'; break; } if (r.over) { out = r.over; break; } }
+      return { out, fight: seen == null ? -1 : t - seen, intro: seen != null };
+    }, i);
+    check('boss ' + (i + 1) + ' breached within 120 s', d.out === 'BREACHED' && d.fight <= 120 && d.intro, JSON.stringify(d));
+    if (i === 0) {
+      await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.dev.bossRig(); E.dev.toBoss(0); E.auto('bot'); let n = 0; while (n < 60 && !(E.dev.boss() && E.dev.boss().seen)) { E.step(120); n++; } E.step(120 * 4); });
+      await page.waitForTimeout(250); await page.screenshot({ path: path.join(QA, 'boss.png') });
+    }
+  }
+});
+gate('p5 boss damage persists, breach unlocks', async (page) => {
+  const d = await page.evaluate(() => {
+    const E = window.__EH; E.save.reset(); E.dev.bossRig(); E.dev.toBoss(0); E.auto('bot');
+    let n = 0; while (n < 60 && !(E.dev.boss() && E.dev.boss().seen)) { E.step(120); n++; } E.step(120 * 3);
+    const mid = E.dev.boss(); E.dev.wreck(); E.step(10);
+    const saved = E.state.save.boss.bulwark; E.dev.toBossKeep(0); E.step(5);
+    const again = E.dev.boss(); E.auto('bot'); let t = 0; while (t < 120 && !E.dev.boss().dead) { E.step(120); t++; }
+    E.dev.wreck(); E.step(10); const s = E.state.save;
+    return { mid: mid.hp, max: mid.max, saved: saved && saved.hp, again: again.hp, dead: s.boss.bulwark.dead, beacon: s.beacons.length, skiff: !!s.chassisUnlocked.skiff, rail: !!s.blueprints.railgun };
+  });
+  check('damage dealt is kept after the run ends', d.saved < d.max && d.saved > 0 && Math.abs(d.again - d.saved) <= 1, JSON.stringify(d));
+  check('breach saves, unlocks a drop beacon, the Hover-Skiff and the Railgun', d.dead && d.beacon >= 2 && d.skiff && d.rail, JSON.stringify(d));
 });
 
 // GATES-INSERT (later phases append above the final checks)
