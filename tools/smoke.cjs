@@ -326,7 +326,7 @@ gate('p6 pull-cord fires Steam Blowoff, gauge tiers, Hall of Fame', async (page)
   await scale(page);
   await page.evaluate(() => { const E = window.__EH; E.state.save.settings.hud = 'classic'; E.input(null); E.launch('standard'); E.auto(null); E.step(240); E.state.run.mech.blow = 100; });
   await page.waitForTimeout(200);
-  await page.mouse.move(...P(916, 82)); await page.mouse.down(); await page.mouse.move(...P(916, 100), { steps: 4 }); await page.mouse.move(...P(916, 122), { steps: 4 }); await page.waitForTimeout(120); await page.mouse.up(); await page.waitForTimeout(150);
+  await page.mouse.move(...P(936, 64)); await page.mouse.down(); await page.mouse.move(...P(936, 82), { steps: 4 }); await page.mouse.move(...P(936, 104), { steps: 4 }); await page.waitForTimeout(120); await page.mouse.up(); await page.waitForTimeout(150);
   const d = await page.evaluate(() => { const r = window.__EH.state.run; return { blowT: r.mech.blowT, blow: r.mech.blow, n: r.stat.blowoffs }; });
   check('dragging the cord past its detent fires the blowoff', d.n === 1 && d.blowT > 0, JSON.stringify(d));
   const t = await page.evaluate(() => { const E = window.__EH, u = E.state.save.upgrades, out = []; E.ui.tier(null); for (const L of [0, 4, 8]) { u.rnd = L; out.push(E.ui.tier(null)); } u.rnd = 0; return out; });
@@ -400,6 +400,28 @@ gate('p8 how-to-play card, title buttons, performance', async (page) => {
   const d = await page.evaluate(() => { const d = window.__EH.state.debug; return { avg: d.frameMsAvg, hint: !!window.__EH.state.ui.lowGfxHint }; });
   check('heaviest scene (Citadel fight) averages under 6 ms per frame', d.avg < 6, d.avg.toFixed(2) + ' ms');
   await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('title'); });
+});
+
+// ---------- nothing floats ----------
+gate('p8 nothing floats: every rig, pose, loadout and sprite is one connected piece', async (page) => {
+  const d = await page.evaluate(() => {
+    const E = window.__EH, bad = []; let n = 0;
+    for (const ch of ['buggy', 'crawler', 'skiff', 'strider', 'glider', 'gyro']) for (const ld of ['bare', 'kit', 'full']) {
+      E.save.reset(); if (ld === 'full') E.dev.maxAll(); E.hangar.chassis(ch); if (ld === 'bare') E.hangar.clear(); else if (ld === 'full') E.econ.build();
+      for (const fin of (ld === 'kit' ? [0, 1, 2] : [0])) {
+        E.state.save.finish = fin; const poses = [];
+        for (let k = 0; k < 6; k++) poses.push({ t: k * 0.37, rot: k * 0.9, spin: k * 1.1 });
+        for (const ang of [0.2, 0.45, -0.2, -0.45]) { poses.push({ t: 0.3, rot: 1, spin: 2, ang }); poses.push({ t: 0.8, rot: 2.3, spin: 4, ang, air: true }); }
+        for (const slope of [0.35, -0.35, 0.6, -0.6]) poses.push({ t: 0.5, rot: 1.7, slope, ang: Math.atan(slope) });
+        poses.push({ t: 1.1, rot: 0.2, air: true });
+        for (const po of poses) { E.dev.pose(ch, po); n++; const s = E.dev.floatScan(false); if (s.loose.length) { bad.push(ch + '/' + ld + '/finish' + fin + ' ' + JSON.stringify(po) + ' ' + JSON.stringify(s.loose[0])); break; } }
+      }
+    }
+    E.save.reset(); const sp = E.dev.floatSprites(); E.goto('title');
+    return { n, bad, sprites: sp.n, spBad: sp.bad };
+  });
+  check('all six rigs stay in one piece in every pose, loadout and finish', d.n > 300 && d.bad.length === 0, d.n + ' poses; ' + d.bad.slice(0, 4).join(' | '));
+  check('every boss (all states, wrecks included), machine and prop sprite is one piece', d.sprites > 80 && d.spBad.length === 0, d.sprites + ' sprites; ' + d.spBad.slice(0, 4).join(' | '));
 });
 
 // GATES-INSERT (later phases append above the final checks)

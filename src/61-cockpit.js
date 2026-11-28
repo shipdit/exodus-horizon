@@ -124,7 +124,7 @@ function drawHudCockpit(c, r) {
   hudBar(c, bx, y0 + 71, 200, 14, st.supply ? st.draw / st.supply : 0, st.draw > st.supply ? COL.red : COL.green, 'WATT', Math.round(st.draw) + '/' + Math.round(st.supply));
   hudMixChips(c, r, 580, y0 + 18);
   c.restore();
-  drawLoot(c, r, CFG.W - 8, 10);
+  drawLoot(c, r, CFG.W - 48, 10);
   c.save(); c.translate(CFG.W - 12, CFG.H - 12); c.scale(sc, sc); drawGridMapAt(c, r); c.restore();
   hudCallouts(c, r);
 }
@@ -138,15 +138,16 @@ function pullStep(r, dt) {
 function drawPullHandle(c, r, dt) {
   const m = r.mech, sc = state.save.settings.hudScale || 1, charged = m.blow >= 100 && m.blowT <= 0;
   pullStep(r, dt);
-  const ax = CFG.W - 44, ay = 34, L = (46 + cord.pull) * sc, rat = charged && motionOK() ? ((state.frame >> 1) & 1 ? 1.5 : -1.5) : 0;
+  const ax = CFG.W - 24, ay = 0, L = (62 + cord.pull) * sc, // hangs from a bracket bolted to the top edge of the screen
+        rat = charged && motionOK() ? ((state.frame >> 1) & 1 ? 1.5 : -1.5) : 0;
   const hx = ax + Math.sin(cord.a) * L + rat, hy = ay + Math.cos(cord.a) * L, ms = input.mouse;
   // interaction: grab the grip when charged, pull it down past the detent
   if (charged && !state.paused && ms.pressed && !ms.used && Math.hypot(ms.x - hx, ms.y - hy) < 22 * sc) { cord.grab = true; ms.used = true; }
-  if (cord.grab) { if (!ms.down || !charged) cord.grab = false; else { cord.pull = clamp((ms.y - (ay + 46 * sc)) / sc, 0, 30); if (cord.pull > 18) { input.pull = true; cord.grab = false; sfx('clunk'); } } }
+  if (cord.grab) { if (!ms.down || !charged) cord.grab = false; else { cord.pull = clamp((ms.y - (ay + 62 * sc)) / sc, 0, 30); if (cord.pull > 18) { input.pull = true; cord.grab = false; sfx('clunk'); } } }
   if (!cord.grab) cord.pull = damp(cord.pull, 0, 14, dt);
   hudDev(c, function (X, Y, s) {
     const u = Math.max(1, Math.round(s)), x0 = X(ax), y0 = Y(ay), x1 = X(hx), y1 = Y(hy);
-    pr(c, x0 - 5 * u, y0 - 4 * u, 10 * u, 4 * u, K.soot); pr(c, x0 - 4 * u, y0 - 3 * u, 8 * u, 2 * u, K.i4);           // ceiling bracket
+    pr(c, x0 - 8 * u, y0, 16 * u, 5 * u, K.soot); pr(c, x0 - 7 * u, y0, 14 * u, 4 * u, K.i4); pr(c, x0 - 7 * u, y0 + 3 * u, 14 * u, u, K.i2); pr(c, x0 - 5 * u, y0 + u, u, u, K.b2); pr(c, x0 + 4 * u, y0 + u, u, u, K.b2); // bracket on the top edge
     for (let i = 0; i < 6; i++) { const ta = i / 6, tb = (i + 1) / 6; pline(c, Math.round(lerp(x0, x1, ta)), Math.round(lerp(y0, y1, ta)), Math.round(lerp(x0, x1, tb)), Math.round(lerp(y0, y1, tb)), K.soot, 3 * u); }
     for (let i = 0; i < 6; i++) { const ta = i / 6, tb = (i + 1) / 6; pline(c, Math.round(lerp(x0, x1, ta)), Math.round(lerp(y0, y1, ta)), Math.round(lerp(x0, x1, tb)), Math.round(lerp(y0, y1, tb)), i % 2 ? K.b3 : K.r2, u); }
     const gw = Math.round(13 * s * sc), gh = Math.round(5 * s * sc), lit = charged && ((state.frame >> 3) & 1);                 // T-grip

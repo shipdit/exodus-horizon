@@ -57,6 +57,7 @@ The full brief is `docs/SPEC.md`. Current status is `HANDOFF.md`. Read `src/INDE
 - Everything in the run draws to the 640×360 buffer (`PIX`, `06-pixel.js`) with the integer painter (`pr`, `pd`, `pbox`, `pline`, `pdisc`, `ppoly`, `prust`) and is upscaled with hard pixels. Text is queued by `fitText` and drawn crisp on top.
 - Sprites: flat shapes → `pxFinish` (1 px soot outline, lit top edge, shaded underside) via `finSpr`/`spr`. Palette is `K`. 16 art px = 1 m (`AM`).
 - Rigs are hand-drawn base hulls with block sockets (`25-rigs.js`); parts sit inside their 12 px block with a cowl. Nothing floats; locomotion never hides a part.
+- **Nothing floats, ever:** every rig, boss, machine and prop is one connected piece of pixels. After any art change run `node tools/smoke.cjs "nothing floats"` (it scans every rig pose, loadout, finish and sprite for detached pixel groups).
 - New visual directions: show the owner one small sample and get a yes before converting everything.
 - System font stacks only (`FONT_UI`, `FONT_MONO`).
 

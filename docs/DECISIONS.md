@@ -85,3 +85,9 @@ One line each, with why. Newest at the bottom.
 - **The giant egg is drawn as an arm rising over the far ruins** rather than animating the baked parallax tile; it triggers anywhere past 200 m after 10 s standing still, once per save.
 - **Regulator console (optional in the brief) is not built.** The Auto-Governor behaviour is what the game does today.
 
+## After Phase 8: nothing floats
+- The owner repeated "no floating parts" after seeing v0.9.0. An audit (connected-pixel scan) found real cases: crawler tracks, glider wing and nose gear, gyro rotor dots, mid-air rust specks on bosses, drone rotors, wreck debris, the outpost pump, and the HUD cord bracket.
+- **"Floating" is defined mechanically:** a rig or sprite must be a single 8-connected group of opaque pixels in every pose. This is a smoke gate so it cannot regress silently.
+- `prust` uses `source-atop`, so rust can only land on pixels that already exist.
+- Flying things (drones, the zeppelin, the Dreadnought, the hovering skiff) are allowed to be off the ground; their own parts must still be attached to each other.
+

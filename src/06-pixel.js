@@ -87,11 +87,13 @@ function ppoly(c, pts, col) { // scanline polygon fill; pts = [x0,y0,x1,y1,...]
 }
 // Deterministic grime: rust specks and streaks inside a rect.
 function prust(c, x, y, w, h, seed, amt) {
-  const n = Math.max(1, Math.round(w * h * (amt || 0.03)));
+  const n = Math.max(1, Math.round(w * h * (amt || 0.03))), gco = c.globalCompositeOperation;
+  c.globalCompositeOperation = 'source-atop'; // rust only lands on metal, never on the empty pixels beside a sloped edge
   for (let i = 0; i < n; i++) {
     const hx = hash2(seed + i * 7, 3), hy = hash2(seed + i * 13, 5), px = x + 1 + Math.floor(hx * (w - 2)), py = y + 1 + Math.floor(hy * (h - 2));
     pd(c, px, py, hy < 0.5 ? K.r2 : K.r1); if (hx < 0.4 && py + 2 < y + h) { pd(c, px, py + 1, K.r1); if (hx < 0.2 && py + 3 < y + h) pd(c, px, py + 2, K.r0); }
   }
+  c.globalCompositeOperation = gco;
 }
 // Deliberate 2-colour checker transition (hand-dither) used for sky bands and strata edges.
 function pchecker(c, x, y, w, h, col) { c.fillStyle = col; for (let j = 0; j < h; j++) for (let i = (j & 1); i < w; i += 2) c.fillRect(x + i, y + j, 1, 1); }
@@ -129,4 +131,19 @@ function drawBmp(c, cv, cx, cy, k) {
 function pxScallop(c, cx, y, r, col) {
   const u = 1 / PIX.s, R = Math.round(r * PIX.s); c.fillStyle = col;
   for (let j = 0; j < R; j += 2) { const hw = Math.round(Math.sqrt(R * R - j * j) / 2) * 2; c.fillRect(_snap(cx) - hw * u, _snap(y) + j * u, hw * 2 * u, 2 * u); }
+}
+
+// Remove every pixel group that is not attached to the largest one. Nothing floats, wreckage included.
+function pxDropLoose(cv) {
+  const w = cv.width, h = cv.height, c = cv.getContext('2d'), img = c.getImageData(0, 0, w, h), d = img.data, lab = new Int32Array(w * h), size = [0], st = [];
+  for (let i = 0; i < w * h; i++) {
+    if (lab[i] || d[i * 4 + 3] < 40) continue;
+    const id = size.length; size.push(0); lab[i] = id; st.push(i);
+    while (st.length) { const k = st.pop(), x = k % w, y = (k / w) | 0; size[id]++;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (!lab[j] && d[j * 4 + 3] >= 40) { lab[j] = id; st.push(j); } } }
+  }
+  let big = 1; for (let i = 2; i < size.length; i++) if (size[i] > size[big]) big = i;
+  if (size.length <= 2) return;
+  for (let i = 0; i < w * h; i++) if (lab[i] && lab[i] !== big) d[i * 4 + 3] = 0;
+  c.putImageData(img, 0, 0);
 }

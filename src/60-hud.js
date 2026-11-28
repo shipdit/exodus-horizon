@@ -83,7 +83,7 @@ function drawHudClassic(c, r) {
   txt(c, 'C CRUISE', 263, 26, 74, 20, { size: 11, weight: 800, align: 'center', color: input.cruise ? COL.ink : '#9A9186' });
   if (m.overdrive > 0) { celBox(c, 344, 26, 84, 20, 5, COL.red, { shadowFrac: 0.3 }); txt(c, 'OVERDRIVE', 347, 26, 78, 20, { size: 11, weight: 800, align: 'center' }); }
   c.restore();
-  drawLoot(c, r, CFG.W - 8, 10);
+  drawLoot(c, r, CFG.W - 48, 10); // leaves the corner for the pull-cord
   c.save(); c.translate(CFG.W - 12, CFG.H - 12); c.scale(sc, sc); drawGridMapAt(c, r); c.restore();
   if (r.combo > 1 && r.time - r.comboAt < CFG.COMBAT.comboTime) txt(c, 'KILL ×' + r.combo, CFG.W / 2 - 100, 36, 200, 20, { size: 15, italic: true, weight: 900, align: 'center', color: COL.amber, stroke: COL.ink, strokeW: 4 });
   // chain

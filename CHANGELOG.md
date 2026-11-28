@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 (follow-up) — Nothing floats
+- Crawler: the track unit is bolted into the hull floor (it used to hang under it with a gap).
+- Glider: the wing stands on two pylons with a cross brace; the nose gear strut starts inside the fuselage.
+- Gyro: main rotor blur is a solid disc line through the hub; the tail rotor has a solid guard ring.
+- Skiff: lift glow no longer sheds stray pixels when the craft tilts.
+- Bosses and props: rust no longer lands in mid-air beside sloped edges; Dreadnought lift pods join the hull; wrecks drop detached debris; drone rotors have masts; the zeppelin prop has a hub; the outpost pump is piped to the gantry.
+- HUD: the Steam Blowoff cord hangs from a bracket on the top edge of the screen instead of from empty sky.
+- New test gate scans about 400 rig poses and 86 sprites for any detached group of pixels.
+
 ## 0.9.0 — Phase 8: Polish
 - HOW TO PLAY card: shown once before the first deploy and from the title screen.
 - Title screen buttons for How to Play, Settings and Hall of Fame.

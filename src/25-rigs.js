@@ -73,13 +73,13 @@ const RIGS = {
       rigPiece(c, function (x) { ppoly(x, [46, 18, 112, 18, 122, 30, 46, 30], P.sh); ppoly(x, [58, 6, 100, 6, 106, 18, 58, 18], P.main); }, function (x) { pr(x, 112, 22, 6, 3, K.soot); pr(x, 113, 23, 4, 1, K.cy); pd(x, 60, 8, K.b2); pd(x, 98, 8, K.b2); pr(x, 48, 27, 70, 1, K.soot); });   // casemate + cupola, vision slit
     },
     front: function (c, a) { // full-length track: sprockets, road wheels, moving treads, mud guard
-      const x0 = 12, w = 136, y0 = 60, th = 22;
+      const x0 = 12, w = 136, y0 = 57, th = 27; // overlaps the hull floor by two rows: the track is bolted on, not hanging under it
       pr(c, x0 + 5, y0, w - 12, th, K.soot); pr(c, x0, y0 + 5, w, th - 10, K.soot); pr(c, x0 + 2, y0 + 2, w - 5, th - 4, K.soot);
       pr(c, x0 + 5, y0 + 1, w - 12, th - 2, K.dk); pr(c, x0 + 1, y0 + 5, w - 2, th - 10, K.dk);
       const off = ((Math.floor(a.rot * 6) % 4) + 4) % 4; for (let x = x0 + 5 + off; x < x0 + w - 7; x += 4) { pr(c, x, y0, 2, 2, K.i3); pr(c, x, y0 + th - 2, 2, 2, K.i3); }
       pr(c, x0 + 5, y0 + 4, w - 12, th - 8, K.i0);
-      wheelAt(c, x0 + 10, y0 + 11, 8, a.rot * 1.6); wheelAt(c, x0 + w - 11, y0 + 10, 7, a.rot * 1.9);
-      for (let i = 0; i < 6; i++) wheelAt(c, x0 + 24 + Math.round(i * (w - 50) / 5), y0 + 14, 5, a.rot * 2.4);
+      wheelAt(c, x0 + 10, y0 + 12, 8, a.rot * 1.6); wheelAt(c, x0 + w - 11, y0 + 11, 7, a.rot * 1.9);
+      for (let i = 0; i < 6; i++) wheelAt(c, x0 + 24 + Math.round(i * (w - 50) / 5), y0 + 18, 5, a.rot * 2.4);
     },
   },
   skiff: {
@@ -92,7 +92,7 @@ const RIGS = {
       rigPiece(c, function (x) { ppoly(x, [56, 32, 60, 17, 112, 17, 118, 32], P.sh); }, null);                                                                                           // dorsal spine
       rigPiece(c, function (x) { ppoly(x, [138, 32, 144, 22, 160, 22, 172, 32], K.i3); }, function (x) { ppoly(x, [142, 31, 146, 24, 159, 24, 168, 31], K.t2); ppoly(x, [144, 29, 147, 25, 155, 25, 155, 27, 146, 29], K.cy); pr(x, 153, 24, 1, 8, K.soot); pd(x, 148, 26, K.cyh); }); // canopy
     },
-    behind: function (c, a) { const R = RIGS.skiff, gh = R.ground - 60; for (let i = 0; i < 3; i++) { const px = [34, 88, 142][i], fl = (Math.floor(a.t * 12) + i) & 1; pr(c, px - 4, 60, 22, gh, K.t2); pchecker(c, px - 6 + fl, 60, 26, gh, K.cy); pchecker(c, px - 2 + (fl ^ 1), 60, 18, gh, K.cyh); } },
+    behind: function (c, a) { const R = RIGS.skiff, gh = R.ground - 60; for (let i = 0; i < 3; i++) { const px = [34, 88, 142][i], fl = (Math.floor(a.t * 12) + i) & 1; pr(c, px - 6, 60, 27, gh, K.t2); pchecker(c, px - 6 + fl, 60, 26, gh, K.cy); pchecker(c, px - 2 + (fl ^ 1), 60, 18, gh, K.cyh); } },
   },
   strider: {
     w: 156, h: 60, ox: 72, oy: 52, ground: 108,
@@ -108,7 +108,8 @@ const RIGS = {
     slots: (function () { const s = []; slotRow(s, 56, 10, 2, 0, 5, 't', [0, 0, 0, 1, 2]); slotRow(s, 34, 34, 0, 1, 1, 'r'); slotRow(s, 46, 34, 1, 1, 7, 'i'); slotRow(s, 70, 46, 3, 2, 3, 'b', [3, 3, 4]); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { ppoly(x, [18, 36, 8, 6, 24, 6, 44, 32], P.sh); ppoly(x, [2, 32, 30, 30, 34, 36, 4, 37], K.i4); }, function (x) { pr(x, 12, 10, 10, 2, P.accent); pr(x, 14, 14, 9, 1, K.r2); });
-      rigPiece(c, function (x) { pline(x, 74, 58, 70, 68, K.i3, 3); pline(x, 150, 50, 154, 68, K.i3, 3); pline(x, 28, 44, 24, 70, K.i3, 2); }, null);
+      rigPiece(c, function (x) { pline(x, 74, 58, 70, 68, K.i3, 3); pline(x, 150, 45, 154, 68, K.i3, 3); pline(x, 28, 42, 24, 70, K.i3, 2); }, null);
+      rigPiece(c, function (x) { pr(x, 58, 20, 10, 14, K.i3); pr(x, 106, 20, 10, 14, K.i3); pline(x, 68, 32, 106, 22, K.i2, 2); pline(x, 68, 22, 106, 32, K.i2, 2); }, function (x) { pd(x, 60, 24, K.b2); pd(x, 65, 29, K.b2); pd(x, 108, 24, K.b2); pd(x, 113, 29, K.b2); }); // wing pylons + cross brace
       rigPiece(c, function (x) { ppoly(x, [16, 38, 34, 32, 158, 32, 176, 35, 190, 41, 176, 47, 158, 48, 44, 48, 24, 44], P.main); pr(x, 68, 46, 40, 14, K.i2); }, function (x) { pr(x, 30, 45, 132, 1, P.sh); for (let i = 0; i < 9; i++) pd(x, 40 + i * 14, 33, K.b2); pr(x, 160, 34, 1, 13, P.sh); prust(x, 132, 33, 28, 14, 3, 0.03); });
       rigPiece(c, function (x) { ppoly(x, [132, 33, 140, 23, 158, 23, 170, 33], K.i3); }, function (x) { ppoly(x, [136, 32, 142, 25, 157, 25, 166, 32], K.t2); ppoly(x, [138, 30, 143, 26, 152, 26, 152, 28, 140, 30], K.cy); pr(x, 149, 25, 1, 8, K.soot); pd(x, 144, 27, K.cyh); });
       rigPiece(c, function (x) { ppoly(x, [40, 9, 122, 9, 140, 23, 50, 23], K.i6); }, function (x) { ppoly(x, [42, 10, 121, 10, 124, 12, 44, 12], K.bone); pr(x, 52, 22, 84, 1, K.r2); pr(x, 44, 14, 6, 6, P.accent); for (let i = 0; i < 2; i++) pline(x, 122 + i * 6, 12 + i * 4, 128 + i * 6, 21, K.i4, 1); });
@@ -131,8 +132,8 @@ const RIGS = {
       rigPiece(c, function (x) { pr(x, 96, 6, 4, 12, K.i4); pr(x, 92, 12, 12, 4, K.i3); pr(x, 94, 3, 8, 4, K.b2); pr(x, 14, 22, 3, 3, K.b3); }, null);
     },
     front: function (c, a) {
-      const s2 = a.spin * 1.6, cx = 15, cy = 23; pchecker(c, cx - 9, cy - 9, 19, 19, K.i5); pline(c, cx + Math.cos(s2) * 9, cy + Math.sin(s2) * 9, cx - Math.cos(s2) * 9, cy - Math.sin(s2) * 9, K.soot, 3); pline(c, cx + Math.cos(s2) * 8, cy + Math.sin(s2) * 8, cx - Math.cos(s2) * 8, cy - Math.sin(s2) * 8, K.bone, 1); pr(c, cx - 1, cy - 1, 3, 3, K.b3);
-      const mx = 98, my = 5, span = 86, sx = Math.round(Math.cos(a.spin) * span); pchecker(c, mx - span, my, span * 2 + 1, 1, K.i5); pr(c, mx - Math.abs(sx) - 1, my - 2, Math.abs(sx) * 2 + 3, 4, K.soot); pr(c, mx - Math.abs(sx), my - 1, Math.abs(sx) * 2 + 1, 1, K.bone); pr(c, mx - Math.abs(sx), my, Math.abs(sx) * 2 + 1, 1, K.i5);
+      const s2 = a.spin * 1.6, cx = 15, cy = 23; pring(c, cx, cy, 10, K.soot, 1); pring(c, cx, cy, 9, K.i5, 1); pline(c, cx + Math.cos(s2) * 9, cy + Math.sin(s2) * 9, cx - Math.cos(s2) * 9, cy - Math.sin(s2) * 9, K.soot, 3); pline(c, cx + Math.cos(s2) * 8, cy + Math.sin(s2) * 8, cx - Math.cos(s2) * 8, cy - Math.sin(s2) * 8, K.bone, 1); pr(c, cx - 1, cy - 1, 3, 3, K.b3);
+      const mx = 98, my = 5, span = 86, sx = Math.round(Math.cos(a.spin) * span); pr(c, mx - span, my, span * 2 + 1, 1, K.i4); pr(c, mx - Math.abs(sx) - 1, my - 2, Math.abs(sx) * 2 + 3, 4, K.soot); pr(c, mx - Math.abs(sx), my - 1, Math.abs(sx) * 2 + 1, 1, K.bone); pr(c, mx - Math.abs(sx), my, Math.abs(sx) * 2 + 1, 1, K.i5);
     },
   },
 };

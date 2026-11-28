@@ -181,6 +181,36 @@ EH.dev.bodyHash = function (paint, finish) { const s = state.save; s.paint = pai
 EH.dev.content = function () { return { feats: FEATS.length, featNames: FEATS.map(function (f) { return f.name; }), paints: PAINTS.filter(function (p) { return !p.secret; }).length, finishes: FINISHES.length, contracts: (typeof CONTRACTS !== 'undefined') ? CONTRACTS.length : -1, egg: { cut: egg.cut, giant: egg.giant, still: egg.still }, billboard: !!state.debug.billboard }; };
 EH.dev.egg = function (k, v) { egg[k] = v; };
 EH.dev.elite = function (type, dx) { const r = state.run, x = r.mech.x + (dx || 14), E = CFG.ENEMY[type]; return !!entSpawn(r, type, x, terrainH(x) + (E.air ? 8 : 0.7), { elite: true, baseY: terrainH(x) + 8 }); };
+// "Nothing floats": label the connected pixel groups of the last composed rig (MECH.cv). One group = everything is attached.
+EH.dev.floatScan = function (mark, src) {
+  const cv = src || MECH.cv; if (!cv) return null;
+  const w = cv.width, h = cv.height, c = cv.getContext('2d'), img = c.getImageData(0, 0, w, h), d = img.data, lab = new Int32Array(w * h), comps = [], st = [];
+  for (let i = 0; i < w * h; i++) {
+    if (lab[i] || d[i * 4 + 3] < 40) continue;
+    const id = comps.length + 1, q = { n: 0, x0: w, y0: h, x1: 0, y1: 0 }; comps.push(q); lab[i] = id; st.push(i);
+    while (st.length) { const k = st.pop(), x = k % w, y = (k / w) | 0; q.n++; if (x < q.x0) q.x0 = x; if (x > q.x1) q.x1 = x; if (y < q.y0) q.y0 = y; if (y > q.y1) q.y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const j = yy * w + xx; if (!lab[j] && d[j * 4 + 3] >= 40) { lab[j] = id; st.push(j); } } }
+  }
+  let big = 0; for (let i = 1; i < comps.length; i++) if (comps[i].n > comps[big].n) big = i;
+  const loose = comps.filter(function (q, i) { return i !== big; });
+  let url = null;
+  if (mark) { const m2 = makeCanvas(w, h), g = m2.getContext('2d'); g.fillStyle = '#2E2622'; g.fillRect(0, 0, w, h); g.drawImage(cv, 0, 0); const im = g.getImageData(0, 0, w, h); for (let i = 0; i < w * h; i++) if (lab[i] && lab[i] !== big + 1) { im.data[i * 4] = 255; im.data[i * 4 + 1] = 0; im.data[i * 4 + 2] = 255; } g.putImageData(im, 0, 0); url = m2.toDataURL(); }
+  return { groups: comps.length, loose: loose, url: url };
+};
+// Every baked machine sprite must be one connected piece too (bosses in every state, all machines, world props).
+EH.dev.floatSprites = function () {
+  const out = [], chk = function (name, cv) { const r = EH.dev.floatScan(false, cv); if (r.loose.length) out.push(name + ': ' + r.loose.length + ' loose ' + JSON.stringify(r.loose.slice(0, 3))); };
+  let n = 0;
+  for (let i = 0; i < BOSSES.length; i++) for (const st of [{}, { plow: 0 }, { vent: 1 }, { can: [0, 1] }, { can: [0, 0] }, { dead: true }]) for (const f of [0, 1]) {
+    const b = Object.assign({ d: BOSSES[i], plow: 1, vent: 0, can: [1, 1], dead: false }, st); chk('boss ' + BOSSES[i].id + ' ' + JSON.stringify(st) + ' f' + f, bossSpr(b, f)); n++;
+  }
+  for (const t in ENEMY_SPR) for (const f of [0, 1]) for (const el of [0, 1]) { chk('machine ' + t + ' f' + f + ' e' + el, ENEMY_SPR[t](f, el)); n++; }
+  chk('billboard', billboardSpr()); n++;
+  if (typeof outpostSpr === 'function') { try { chk('outpost', outpostSpr(0)); n++; } catch (e) { out.push('outpost: ' + e.message); } }
+  return { n: n, bad: out };
+};
+// Compose a rig in a given pose (the same call the run and hangar use) so the scan can cover poses a short run may not hit.
+EH.dev.pose = function (ch, o) { o = o || {}; const s = state.save; s.chassis = ch; const body = bakeBody(computeStats()); const sl = o.slope || 0; mechCompose(ch, body, { t: o.t || 0, rot: o.rot || 0, spin: o.spin || 0, ang: o.ang || 0, air: !!o.air, footY: (RIGS[ch].legs && !o.air) ? function (dxm) { return (RIGS[ch].ground - RIGS[ch].oy) / AM - dxm * sl; } : null }, null); return true; };
 EH.dev.unlockAll = function () {
   const s = state.save; for (const id of PART_IDS) if (!s.blueprints[id]) s.blueprints[id] = 1;
   for (const ch of CHASSIS_ORDER) s.chassisUnlocked[ch] = true;

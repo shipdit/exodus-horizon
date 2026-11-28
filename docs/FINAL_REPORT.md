@@ -36,8 +36,8 @@ Open `dist/index.html` in a desktop browser (build it with `python3 tools/build.
 
 ## Test results
 
-- `node tools/smoke.cjs`: **96 of 96 checks pass** in headless Chromium at 1280×720, with zero console errors, zero text overflows, no NaN, pool caps and hit-stop budget respected.
-- Gates covered: boot; 60 s scripted run; launch, end states, restart; grid synergies; parts never hidden by wheels, rotors or tracks; mouse editing and save round-trip; 90 s combat run; economy, market, contracts, summary; balance pacing; every act runs 30 s; chasm winch rescue; a maxed rig breaches each boss within 120 s (8 / 31 / 100 / 94 s); boss damage persists and breach unlocks; every setting toggles, persists across a reload and works; REDUCE MOTION measures zero shake, jitter, zoom, squash and cord swing; pull-cord fires the blowoff; gauge tiers; every part unlocks, fits and changes the rig (37); every market item can be bought (119); paints and finishes change the rig; feats; elites; easter eggs; how-to card; frame time.
+- `node tools/smoke.cjs`: **98 of 98 checks pass** in headless Chromium at 1280×720, with zero console errors, zero text overflows, no NaN, pool caps and hit-stop budget respected.
+- Gates covered: boot; 60 s scripted run; launch, end states, restart; grid synergies; parts never hidden by wheels, rotors or tracks; mouse editing and save round-trip; 90 s combat run; economy, market, contracts, summary; balance pacing; every act runs 30 s; chasm winch rescue; a maxed rig breaches each boss within 120 s (8 / 31 / 100 / 94 s); boss damage persists and breach unlocks; every setting toggles, persists across a reload and works; REDUCE MOTION measures zero shake, jitter, zoom, squash and cord swing; pull-cord fires the blowoff; gauge tiers; every part unlocks, fits and changes the rig (37); every market item can be bought (119); paints and finishes change the rig; feats; elites; easter eggs; how-to card; frame time; and nothing floats (about 400 rig poses across loadouts and finishes, plus 86 boss, machine and prop sprites, each verified to be one connected piece).
 - Performance: about 3 ms of update plus render per frame in the heaviest scenes (software rendering).
 - Balance bot (`qa/balance.md`, seed 7, 24 runs): first run 608 m; first meets the Bulwark on run 8 and breaches it on run 12; Colossus run 16; Dreadnought run 19; Citadel run 24.
 
@@ -58,6 +58,7 @@ Open `dist/index.html` in a desktop browser (build it with `python3 tools/build.
 - Phase tags (`phase-0` … `phase-8`) exist only in the session's local clone because tag pushes are refused.
 - The owner asked for a look "like Synergon"; that reference was never identified, so the art follows the approved rig sample instead.
 - In the Cockpit preset the dash covers the bottom 100 px of the view.
+- The "nothing floats" check covers rigs and baked sprites. Particles, projectiles, pickups and telegraph markers are effects and are not covered by it.
 
 ## Five best next ideas
 

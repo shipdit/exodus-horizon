@@ -191,7 +191,7 @@ function bossSettle(r, row, unlocks) {
 }
 
 // ---------------- art ----------------
-function bossSoot(x, w, h) { x.save(); x.globalCompositeOperation = 'source-atop'; pchecker(x, 0, 0, w, h, K.soot); for (let i = 0; i < 26; i++) pr(x, hash2(i, 3) * w, hash2(i, 5) * h, 6 + hash2(i, 7) * 14, 3 + hash2(i, 9) * 8, K.soot); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) pr(x, hash2(i, 13) * w, hash2(i, 15) * h * 0.5, 8 + hash2(i, 17) * 16, 6 + hash2(i, 19) * 12, '#000'); x.restore(); }
+function bossSoot(x, w, h) { x.save(); x.globalCompositeOperation = 'source-atop'; pchecker(x, 0, 0, w, h, K.soot); for (let i = 0; i < 26; i++) pr(x, hash2(i, 3) * w, hash2(i, 5) * h, 6 + hash2(i, 7) * 14, 3 + hash2(i, 9) * 8, K.soot); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) pr(x, hash2(i, 13) * w, hash2(i, 15) * h * 0.5, 8 + hash2(i, 17) * 16, 6 + hash2(i, 19) * 12, '#000'); x.restore(); pxDropLoose(x.canvas); }
 // Boss art is authored on a 1x grid and painted at BSC so edges, outlines, bevels and rust stay native-resolution pixels.
 const BSC = 1.5;
 function _q(v) { return Math.round(v * BSC); }
@@ -256,7 +256,7 @@ function bossSpr(b, f) {
       qr(x, 150, 10, 56, 22, K.u2); qr(x, 172, 0, 4, 12, K.i5);                                    // bridge + mast
       qpoly(x, [262, 32, 288, 4, 288, 54, 272, 48], K.r1);                                         // tail fin
       for (let i = 0; i < 4; i++) qline(x, 78 + i * 44, 84, 64 + i * 44, 108, K.i2, 6);            // broadside barrels
-      for (let i = 0; i < 3; i++) qr(x, 96 + i * 60, 90, 28, 12, K.i3);                            // lift pods
+      for (let i = 0; i < 3; i++) qr(x, 96 + i * 60, 82, 28, 20, K.i3);                            // lift pods
       qpoly(x, [0, 60, 24, 50, 24, 74], K.r2);                                                     // prow ram
     }, function (x) {
       qr(x, 30, 50, 240, 1, K.u3); qr(x, 24, 68, 250, 1, K.u0); for (let xx = 48; xx < 260; xx += 30) qr(x, xx, 36, 1, 50, K.u0);
