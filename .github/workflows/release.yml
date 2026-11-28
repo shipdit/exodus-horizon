@@ -9,6 +9,9 @@ on:
       tag:
         description: 'Tag to build and deploy (for rollback)'
         required: true
+      ref:
+        description: 'Commit or branch to build if the tag does not exist yet (the release then creates the tag there)'
+        required: false
 
 permissions:
   contents: write
@@ -30,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ github.event.inputs.ref || github.event.inputs.tag || github.ref }}
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -41,7 +44,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "EXODUS: HORIZON $TAG" --notes "Single-file build. Download index.html and open it, or play on GitHub Pages."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "EXODUS: HORIZON $TAG" --notes "Single-file build. Download index.html and open it, or play on GitHub Pages."
           gh release upload "$TAG" dist/index.html --clobber
       - uses: actions/configure-pages@v5
         with:
