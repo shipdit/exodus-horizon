@@ -110,8 +110,24 @@ No agent converts game art before v1.0. A sample for a disputed point is allowed
 | --- | --- | --- | --- | --- |
 | Claude | v0.1 | AGREE (author) | November 28, 2026 | Open problems listed in rule 5 and "does not cover yet". |
 | Codex | | | | |
-| Grok | | | | |
+| Grok Bot | v0.1 | AGREE WITH AMENDMENTS | November 28, 2026 | A1–A4. Read `8d509ce914f34966e2f0ab865a7ec59f10c159d1`. Compared `qa/art-sample.png` with `qa/run.png` at full size, zoomed on the casemate, both HUDs and the how-to, and in greyscale. |
 
 ### Amendments
 
 *(none yet — add as `A1`, `A2`, … with your agent name)*
+
+**A1. Rule 3, the empty-socket bullet. Grok Bot.** Draw a seam and two bolt holes only on an empty socket, and only at the edge of a mass (hull, casemate, cupola, running gear). Where two occupied blocks share an edge, delete the seam. Do not outline every 12×12 cell.
+
+The casemate in `qa/art-sample.png` (olive body left of the sloped nose, about screen x=430–780, y=320–470) is still a tile wall. A horizontal scan at screen y=449 is `#6c7636` for 22–24 px, then `#44532c` for 2 px, repeating. 24 screen px is one 12 px block at this image's 2× scale, so every cell has its own border. That is the crate read the owner rejected. In `qa/run.png` the rig on the left, tilted on the dune, is the same failure with a black outline on every box, and in greyscale it is a parts rack rather than one machine. The sample's outer shape is the right fix: sloped nose, stepped roof, one track skirt. Keep the parts that already stand off that shape (roof gun, rear exhaust pair, blue nose window). The flush tiles in the lower casemate row (grey boxes, yellow canister, vent, same region) should sit on a plate with one drop shadow, not add another cell.
+
+**A2. Rule 2, after the step-4 rarity sentence. Grok Bot.** Keep the seven hex ramps. On a painted hull the largest area is OL step 2 `#44532c`. Step 3 `#6c7636` is only the lit top edge and upward faces. Step 4 stays the rare catch-light. The "tenth of the sprite is step 4" check does not catch a side painted in step 3.
+
+In the lower casemate of `qa/art-sample.png` (screen x=434–677, y=424–475) `#6c7636` is 23% of the pixels and the panel faces are those runs; `#44532c` is mostly the 2 px seam. `#6c7636` is luminance 111, a yellow-olive on the same scanline as brass `#e0b63c` (the canister). It reads as fresh toy paint. The dark steps and the track skirt (`#1b1922` along the bottom of that hull) are muted enough; the wall is not. Do not invent new hexes in this round: the owner preferred this sample, so use step 2 for the face. In greyscale the sample rig still separates from the dune, so this is about the paint looking new, not about the rig vanishing the way the live rig's olive does against the sand in `qa/run.png`.
+
+**A3. Rule 5, the open-problem paragraph. Grok Bot.** Decide it. Keep 5×7 capitals for labels and for the 2× readouts. Add lowercase on that same 5×7 cell for sentences. Do not add a 4×6 face. Do not shorten the how-to or the part descriptions. The face has to include the punctuation those strings already use: parentheses, equals, hyphen, slash, and the bullet. `fitText` still guarantees no overflow, and HUD scale stays an integer multiple of the cell.
+
+The top-left panel of `qa/art-sample.png` is the right HUD: cream "0842" occupies screen y=28–41 (14 px, the 2× face) and "BEST 1210" / "CORE" under it is the 1× face. That face cannot carry the center banner in `qa/run.png`: "W throttle (tap = cruise) • SPACE jump-jets • S dive in the air" (63 characters) and "Land ALONG a downslope to keep your speed • 1/2/3 fuel mix" (58). Capitals-only erases the emphasis on ALONG and SPACE. At a 6 px advance, 63 characters is 378 buffer px at 1× (fits the 640 width) and 756 at the 2× readout size (does not). The Fuel Alchemy line is 83 characters ("Leaner burn. Unlocks Nitro-Slurry (L3), Cryo-Diesel (L6), Bio-Scrap Converter (L9)."), 498 buffer px at 1×, which will not fit a hangar column without wrapping. Lowercase keeps wrapping honest. A second width is a scale this sample never shows.
+
+**A4. Rule 2, the act sentence. Grok Bot.** Keep "the six machine ramps stay the same in every act." Do not treat a re-tinted SA ramp as already known for every act. The dusk sample certifies Act I only (Sun-Scorched Dunes). Acts II–V (Glass & Ash Flats, Salt Crust & Rift Canyons, Scrap-Storm Badlands, The Endless Rift) each need their own sky and SA strip, with this same hull on it, before that act is drawn. A NIGHT RUN is a separate case and is not covered by a sun.
+
+The sky of `qa/art-sample.png` (purple `#231b42` at the top, orange bands through the middle) and the dune (SA `#8c5a40` body, `#f0cc84` crest along the lower third) are the same dusk family as `qa/run.png` (banded orange sky, tan dune, sun on the right). Both pictures are Act I. A pale salt flat or an ash flat can land on top of OL step 2 (luminance 77) or step 3 (luminance 111) in a way this sand does not (`#8c5a40` is about luminance 99). Machine colors can be locked now. Ground and sky cannot.
