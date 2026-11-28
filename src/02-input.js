@@ -16,7 +16,7 @@ function resizeCanvas() {
 
 const input = {
   keys: {}, pressed: {}, released: {},
-  mouse: { x: 0, y: 0, down: false, pressed: false, released: false, used: false },
+  mouse: { x: 0, y: 0, down: false, pressed: false, released: false, used: false, rpressed: false, wheel: 0 },
   virt: null,          // test/policy override: {throttle,down,pitch,jet,mix,blowoff}
   cruise: false, wDownAt: 0,
   anyPressed: false, konami: 0, konamiDone: false, typed: [],
@@ -51,7 +51,8 @@ function initInput() {
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', function () { input.keys = {}; input.mouse.down = false; });
   canvas.addEventListener('mousemove', mousePos);
-  canvas.addEventListener('mousedown', function (e) { audioInit(); mousePos(e); if (e.button === 0) { input.mouse.down = true; input.mouse.pressed = true; input.anyPressed = true; } e.preventDefault(); });
+  canvas.addEventListener('mousedown', function (e) { audioInit(); mousePos(e); if (e.button === 0) { input.mouse.down = true; input.mouse.pressed = true; input.anyPressed = true; } else if (e.button === 2) input.mouse.rpressed = true; e.preventDefault(); });
+  canvas.addEventListener('wheel', function (e) { input.mouse.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
   window.addEventListener('mouseup', function (e) { if (e.button === 0) { input.mouse.down = false; input.mouse.released = true; } });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('resize', resizeCanvas);
@@ -61,7 +62,7 @@ function key(c) { return !!input.keys[c]; }
 function hit(c) { return !!input.pressed[c]; }
 function inputEndFrame() {
   input.pressed = {}; input.released = {}; input.anyPressed = false;
-  input.mouse.pressed = false; input.mouse.released = false; input.mouse.used = false;
+  input.mouse.pressed = false; input.mouse.released = false; input.mouse.used = false; input.mouse.rpressed = false; input.mouse.wheel = 0;
 }
 function inBox(x, y, w, h) { const m = input.mouse; return m.x >= x && m.x < x + w && m.y >= y && m.y < y + h; }
 // Click consumed once per frame so stacked widgets never double-fire.

@@ -13,3 +13,12 @@
 - Procedural audio: engine, landing chimes, jets, slam, klaxon, steam, lever, optional music pulse.
 - Launch sequence (3 switches, manifold needle, lever), STALLED / WRECKED, run summary, instant relaunch, pause menu.
 - Test bot policy and `__EH.sim.runHeadless`.
+
+## Phase 2 — Hangar and grid
+- Hangar scene: bay, lift pad, crew bots, pilot cam, parts bay, live stats, synergy and warning readouts.
+- Grid editor: click or drag parts, R rotates, red invalid cells with a one-line reason, right-click stows.
+- All 4 chassis with their own grids, undercarriages and modifiers.
+- 37-part catalog with bespoke cel-shaded art; 10-part starting kit.
+- Adjacency synergies, power budget, per-part HP, lane damage, nanite repair, tank ruptures.
+- The mech in the run is baked from the actual grid build.
+- Save/load round-trip, `__EH.hangar` test API.

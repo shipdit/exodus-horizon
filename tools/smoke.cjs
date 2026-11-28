@@ -55,7 +55,7 @@ gate('p1 launch, perf, end states, restart', async (page) => {
   check('real-time run is moving', perf.x > 20, perf.x.toFixed(0) + ' m');
   await page.screenshot({ path: path.join(QA, 'run.png') });
   // WRECKED
-  const wreck = await page.evaluate(() => { window.__EH.dev.damage(99999); return window.__EH.state.run.over; });
+  const wreck = await page.evaluate(() => { window.__EH.dev.wreck(); return window.__EH.state.run.over; });
   check('Command Core at 0 HP => WRECKED', wreck === 'WRECKED', wreck);
   await page.waitForFunction(() => window.__EH.state.mode === 'summary', null, { timeout: 4000 }).catch(() => {});
   check('WRECKED goes to the run summary', (await page.evaluate(() => window.__EH.state.mode)) === 'summary');
@@ -68,6 +68,67 @@ gate('p1 launch, perf, end states, restart', async (page) => {
   const stall = await page.evaluate(() => { const E = window.__EH; E.auto(null); E.launch('standard'); E.input({ throttle: false }); E.dev.setFuel(0); E.step(120 * 40); const o = E.state.run.over; E.input(null); return o; });
   check('fuel 0 + stopped => STALLED', stall === 'STALLED', stall);
   await page.evaluate(() => window.__EH.goto('title'));
+});
+
+// ---------- Phase 2: hangar and grid ----------
+gate('p2 grid synergies', async (page) => {
+  await page.evaluate(() => window.__EH.goto('hangar'));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(QA, 'hangar.png') });
+  const r = await page.evaluate(() => {
+    const H = window.__EH.hangar, out = {};
+    H.chassis('buggy'); H.clear();
+    out.base = H.stats();
+    out.p1 = H.place('rust_engine', 1, 2, 0);       // interior (1,2),(2,2)
+    out.p2 = H.place('jerry_can', 1, 1, 0);         // touches the engine -> Nitro synergy
+    out.p3 = H.place('spark_coil', 5, 1, 0);
+    out.p4 = H.place('radiator_fin', 6, 1, 0);      // cooler next to a reactor -> +25% venting
+    out.p5 = H.place('booster_thruster', 0, 3, 0);  // rear column
+    out.p6 = H.place('cap_bank', 1, 3, 0);          // capacitor next to a thruster -> +20% thrust
+    out.bad1 = H.place('ram_plow', 3, 0, 0);        // plows are front-column only
+    out.bad2 = H.place('jerry_can', 0, 0, 0);       // interior part on the ring
+    out.bad3 = H.place('drum_tank', 1, 2, 0);       // overlap
+    out.bad4 = H.place('flak_burster', 5, 2, 0);    // exterior part buried in the hull
+    out.good5 = H.place('flak_burster', 3, 0, 0);   // 2 of 4 cells on the ring
+    out.st = H.stats();
+    return out;
+  });
+  check('valid placements accepted', r.p1.ok && r.p2.ok && r.p3.ok && r.p4.ok && r.p5.ok && r.p6.ok && r.good5.ok, JSON.stringify([r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.good5].filter(x => !x.ok)));
+  check('plow off the front column is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
+  check('interior part on the ring is rejected', !r.bad2.ok && /interior/i.test(r.bad2.reason), r.bad2.reason);
+  check('overlap is rejected', !r.bad3.ok && /overlap/i.test(r.bad3.reason), r.bad3.reason);
+  check('buried exterior part is rejected', !r.bad4.ok && /ring/i.test(r.bad4.reason), r.bad4.reason);
+  check('tank next to engine: +25% Nitro duration', Math.abs(r.st.nitroBurn - 0.8) < 1e-6, r.st.nitroBurn);
+  check('cooler next to reactor: venting 1 + 0.15*1.25', Math.abs(r.st.vent - 1.1875) < 1e-6, r.st.vent);
+  check('capacitor next to thruster: +20% thrust', Math.abs(r.st.thrust - 1.2) < 1e-6, r.st.thrust);
+  check('fuel = 30 base + 15 can', Math.abs(r.st.fuel - 45) < 1e-6, r.st.fuel);
+  check('capacitor = 100 + 25', Math.abs(r.st.cap - 125) < 1e-6, r.st.cap);
+  check('power supply 20 + 20 W', r.st.supply === 40, r.st.supply + ' W, draw ' + r.st.draw);
+  check('synergy lines listed', r.st.syn.length >= 3, r.st.syn.length);
+});
+gate('p2 editor mouse + save round-trip', async (page) => {
+  // pick the first inventory row with the real mouse and drop it on the grid
+  const before = await page.evaluate(() => window.__EH.hangar.layout().parts.length);
+  const sc = await page.evaluate(() => { const c = document.getElementById('game').getBoundingClientRect(); return { x: c.left, y: c.top, s: c.width / 960 }; });
+  const P = (x, y) => [sc.x + x * sc.s, sc.y + y * sc.s];
+  await page.mouse.click(...P(110, 108));
+  await page.waitForTimeout(80);
+  await page.keyboard.press('KeyR');
+  await page.waitForTimeout(60);
+  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(6, 3); });
+  await page.mouse.move(...P(tgt[0], tgt[1]));
+  await page.waitForTimeout(80);
+  await page.mouse.click(...P(tgt[0], tgt[1]));
+  await page.waitForTimeout(120);
+  const after = await page.evaluate(() => window.__EH.hangar.layout().parts.length);
+  check('mouse pick + rotate + place adds a part', after === before + 1, before + ' -> ' + after);
+  // restore the starting kit, then save, reload and compare
+  const snap = await page.evaluate(() => { const E = window.__EH; E.state.save.grids = {}; E.hangar.grid(); E.state.save.settings.hudScale = 1.1; E.save.write(); return JSON.stringify(E.state.save); });
+  await page.reload();
+  await page.waitForFunction(() => window.__EH && window.__EH.state.mode === 'title');
+  const snap2 = await page.evaluate(() => JSON.stringify(window.__EH.state.save));
+  check('save -> reload -> compare is identical', snap === snap2, snap.length + ' vs ' + snap2.length + ' chars');
+  await page.evaluate(() => { const E = window.__EH; E.state.save.settings.hudScale = 1; E.save.write(); });
 });
 
 // GATES-INSERT (later phases append above the final checks)

@@ -6,9 +6,10 @@
 ## Done
 - Phase 0: scaffold. Boots to title, zero console errors.
 - Phase 1: the toy. Drive, jump, dive, land PERFECTs, launch lever, summary, restart. Smoke gate p1 passes (bot: ~1,000 m / 60 s, 7 PERFECTs, 1 ms frames).
+- Phase 2: hangar and grid. 4 chassis, grid editor, 37 parts with art, synergies, per-part HP, save round-trip. Smoke gates p2 pass.
 
 ## Next
-- Phase 2: hangar and grid (hangar scene, 4 chassis, grid editor, 10-part kit, synergies, per-part HP, save/load).
+- Phase 3: combat (turrets, projectiles, 4 Act I enemies, siphon, outposts, distress effects).
 - Pacing note for Phase 4: the bot currently drives ~1,300 m on run 1 (target 350–600 m). Tune base speed/fuel/lift with `tools/balance.cjs`.
 
 ## Known issues

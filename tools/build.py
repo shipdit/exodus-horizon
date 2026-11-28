@@ -9,7 +9,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'src')
-DIST = os.path.join(ROOT, 'dist')
+DIST = os.environ.get('EH_DIST') or os.path.join(ROOT, 'dist')  # EH_DIST lets parallel workers build elsewhere
 
 
 def read(path):

@@ -24,3 +24,14 @@ One line each, with why. Newest at the bottom.
 - **Camera x never lags** (mech + damped look-ahead); only y and zoom are damped. REDUCE MOTION fixes zoom at 0.8.
 - **Stamps anchored to the mech replace each other** so PERFECT/GOOD text never stacks.
 - **Starter landing hill** after the kicker ramp so the launch arc has a down-face to land on.
+
+## Phase 2
+- **Grid = interior cols×rows plus a one-cell exterior ring.** The brief's 7×3 cannot hold the 10-part kit if the ring is counted inside it (only 3 free interior cells), so the chassis size is the interior and the ring wraps it (buggy: 9×5 total).
+- **Exterior parts need at least half their cells on the ring.** A one-cell ring cannot hold 2×2 or L exterior parts, so big guns bite into interior space: a real placement trade-off.
+- **Grid Expansion schedule:** odd levels add a column/row in the chassis' own order (4 steps to the max); even levels brace the frame (+6% all part HP). Cell-by-cell unlocks were rejected as unreadable.
+- **Power budget.** Reactors supply watts, powered parts draw them; a deficit slows turrets, thrusters and shields proportionally. Gives Spark Coil/Volt Stack/Fusion Puck a measurable job.
+- **Damage walks a lane inward** from the impact side to the first live part: exterior parts shield what is behind them; an empty lane hits Drive HP. ROUGH landings put 60% into Drive HP.
+- **A tank is "exposed"** when it touches a ring cell that is empty or not armour/shield; only exposed tanks roll the 12% rupture chance.
+- **Rotation rotates the art** (one drawing per part); shading rotates with it, which is acceptable at play size.
+- **Default layout comes from `autoPlace`** (also used by tests and the balance bot); it deliberately leaves the cooler away from the reactor so the first synergy is the player's to find.
+- **Part art was drawn by a parallel worker** against a fixed `PART_ART[id](ctx, cell, paint, t)` contract while the grid and hangar were written.

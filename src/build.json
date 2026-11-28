@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "modules": [
     "00-config.js",
     "01-util.js",
@@ -13,9 +13,13 @@
     "13-fx.js",
     "14-juice.js",
     "15-run.js",
+    "20-parts.js",
+    "21-grid.js",
     "22-chassis.js",
+    "23-partart.js",
     "60-hud.js",
     "62-menus.js",
+    "63-hangar.js",
     "64-launch.js",
     "70-render.js",
     "80-dev.js",

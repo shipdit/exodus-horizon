@@ -132,8 +132,30 @@ function drawMech(c, r, sx, sy, z) {
 }
 // Title-screen silhouette mech riding the front dune.
 function drawTitleMech(c, t) {
-  const st = baseStats(), z = 30;
+  const st = computeStats(), z = 26;
+  if (!state.ui.titleBody || state.ui.titleBodyPx !== view.px) { state.ui.titleBody = bakeBody(st); state.ui.titleBodyPx = view.px; }
   const fake = { mech: { ang: 0.16, wheelRot: t * 6, sus: 0, hurtT: 0 }, stats: st, over: null, body: state.ui.titleBody || null };
   const bob = state.save.settings.reduceMotion ? 0 : Math.sin(t * 9) * 1.2;
   drawMech(c, fake, 690, 415 + bob, z);
+}
+
+// Live overlays on the mech body: damage scorch, hit flashes, shield arc. (Turret barrels are added by 31-weapons.)
+function drawMechLive(c, r, z, cell, w, h) {
+  if (!r.parts) return;
+  const x0 = -w / 2, y0 = -h / 2;
+  for (const p of r.parts) {
+    if (p.flash > 0) p.flash -= 1 / 60;
+    if (p.hp >= p.max && p.flash <= 0) continue;
+    const f = p.hp / p.max;
+    for (const k of p.cells) {
+      const x = x0 + k[0] * cell, y = y0 + k[1] * cell;
+      if (p.hp <= 0) { c.fillStyle = 'rgba(30,26,36,0.72)'; c.fillRect(x + 1, y + 1, cell - 2, cell - 2); c.strokeStyle = COL.red; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x + 3, y + 3); c.lineTo(x + cell - 3, y + cell - 3); c.moveTo(x + cell - 3, y + 3); c.lineTo(x + 3, y + cell - 3); c.stroke(); }
+      else if (f < 0.5) { c.fillStyle = 'rgba(30,26,36,0.4)'; c.fillRect(x + 1, y + 1, cell - 2, cell - 2); }
+      if (p.flash > 0) { c.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, p.flash * 4) + ')'; c.fillRect(x, y, cell, cell); }
+    }
+  }
+  if (r.stats.shieldMax > 0 && r.shield > 0) {
+    const a = 0.25 + 0.5 * (r.shield / r.stats.shieldMax) + (r.shieldFlash > 0 ? 0.3 : 0); if (r.shieldFlash > 0) r.shieldFlash -= 1 / 60;
+    c.strokeStyle = rgba(COL.cyan, Math.min(1, a)); c.lineWidth = 3; c.beginPath(); c.ellipse(0, 0, w * 0.68, h * 0.78, 0, -Math.PI * 0.45, Math.PI * 0.45); c.stroke();
+  }
 }

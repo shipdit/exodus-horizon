@@ -30,7 +30,7 @@ function physStep(r, c) {
   if (m.invuln > 0) m.invuln -= dt;
   if (blowTap) tryBlowoff(r);
 
-  const driveF = m.hpDrive <= 0 ? 0.4 : (m.hpDrive < st.driveHp * 0.5 ? 0.75 : 1);
+  const driveF = (m.hpDrive <= 0 ? 0.4 : (m.hpDrive < st.driveHp * 0.5 ? 0.75 : 1)) * (m.engF == null ? 1 : m.engF);
   const boost = (m.blowT > 0 ? CFG.BLOWOFF.thrust : 1) * (m.overdrive > 0 ? 1.15 : 1);
   const canDrive = m.fuel > 0 && m.lockout <= 0;
   const thr = c.throttle && canDrive && m.grounded;
@@ -64,7 +64,7 @@ function physStep(r, c) {
       sfx('jet'); fxDust(m.x - 1, m.y - st.rideH, 10, 2.5); fxRing(m.x, m.y - st.rideH + 0.1, 0.6, 9, 0.3, COL.cyan);
     } else {
       const k = terrainCurv(m.x);
-      const bias = P.detachBias * (m.trim < -0.3 ? P.stickTrim : 1);
+      const bias = P.detachBias * (st.detach || 1) * (m.trim < -0.3 ? P.stickTrim : 1);
       if (m.s > 3 && m.s * m.s * (-k) > P.g * cs * bias) {
         const pop = m.trim > 0.3 ? P.popTrim : 0;
         m.vx = m.s * cs - sn * pop; m.vy = m.s * sn + cs * pop; setAir(m); detached = true;
@@ -83,8 +83,8 @@ function physStep(r, c) {
       if (m.cap < st.capMax) m.cap = Math.min(st.capMax, m.cap + st.capRegen * dt);
       // fuel + heat
       if (thr) {
-        heatRate += mix.heat * (m.mix === 2 ? st.nitroHeatMul : 1);
-        if (m.overdrive <= 0) m.fuel -= mix.burn * st.burnMul * (m.mix === 0 ? st.ecoMul : 1) * (r.reg ? r.reg.eff : 1) * dt;
+        heatRate += mix.heat > 0 ? mix.heat * (m.mix === 2 ? st.nitroHeatMul : 1) * (st.heatMul || 1) : mix.heat;
+        if (m.overdrive <= 0) m.fuel -= mix.burn * st.burnMul * (m.mix === 0 ? st.ecoMul : m.mix === 2 ? (st.nitroBurn || 1) : 1) * (r.reg ? r.reg.eff : 1) * dt;
         if (m.fuel < 0) m.fuel = 0;
       } else heatRate += CFG.HEAT.coast;
       m.wheelRot += m.s * dt / 0.6;
@@ -110,7 +110,7 @@ function physStep(r, c) {
     }
     const v = Math.hypot(m.vx, m.vy), va = Math.atan2(m.vy, m.vx);
     if (v > 0.5) {
-      const aoa = clamp(angDiff(m.ang, va), -0.6, 0.6);
+      const aoa = clamp(angDiff(m.ang, va), -0.5, 0.5);
       const L = st.lift * liftF * v * v * Math.sin(2 * aoa) * (r.thermalLift || 1);
       const D = P.dragAir * st.glideDrag * v * v * (1 + 2.5 * aoa * aoa);
       ax += (-m.vy / v) * L - (m.vx / v) * D; ay += (m.vx / v) * L - (m.vy / v) * D;
@@ -118,7 +118,7 @@ function physStep(r, c) {
     if (r.updraft) ay += r.updraft * (c.pitch < 0 ? 1.6 : 1);
     if (c.pitch !== 0) m.ang -= c.pitch * P.pitchRate * dt;
     else m.ang = damp(m.ang, va, P.pitchReturn, dt);
-    m.ang = va + clamp(angDiff(m.ang, va), -0.9, 0.9);
+    m.ang = va + clamp(angDiff(m.ang, va), -0.55, 0.55);
     m.vx += ax * dt; m.vy += ay * dt;
     if (m.vx < -6) m.vx = -6;
     m.x += m.vx * dt; m.y += m.vy * dt;
@@ -132,6 +132,7 @@ function physStep(r, c) {
 
   // --- heat ---
   if (r.heatAmb) heatRate += r.heatAmb;
+  if (st.heatAmb) heatRate += st.heatAmb;
   if (heatRate < 0) { heatRate *= st.vent; if (m.heat > 0) addBlow(r, Math.min(m.heat, -heatRate * dt) / CFG.BLOWOFF.perHeat); }
   if (m.purge > 0) { m.purge -= dt; m.heat = Math.max(CFG.HEAT.purgeTo, m.heat - (55 / CFG.HEAT.lockout) * dt); }
   m.heat = clamp(m.heat + heatRate * dt, 0, CFG.HEAT.max);

@@ -91,3 +91,23 @@ EH.launch = function (q, opts) { setMode('run', Object.assign({ launch: q || 'st
 EH.auto = function (name) { state.policy = name ? POLICIES[name] : null; };
 EH.dev.damage = function (n, side) { if (state.run) damageMech(state.run, n, side || 'front'); };
 EH.dev.setFuel = function (n) { if (state.run) state.run.mech.fuel = n; };
+EH.hangar = {
+  grid: function () { return gridGet(); },
+  clear: function () { const G = gridGet(); G.parts.length = 1; hg.dirty = true; },
+  place: function (id, x, y, rot) { const r = gridPlace(gridGet(), id, x, y, rot | 0); hg.dirty = true; return { ok: r.ok, reason: r.reason }; },
+  auto: function (id) { const ok = autoPlace(gridGet(), id); hg.dirty = true; return ok; },
+  removeAt: function (x, y) { const G = gridGet(), i = gridPartAt(G, x, y); hg.dirty = true; return i > 0 ? gridRemove(G, i).id : null; },
+  stats: function () { return statSummary(computeStats()); },
+  layout: function () { return JSON.parse(JSON.stringify(gridGet())); },
+  chassis: function (ch) { if (CHASSIS[ch]) { state.save.chassis = ch; hg.dirty = true; } return state.save.chassis; },
+};
+EH.dev.unlockAll = function () {
+  const s = state.save; for (const id of PART_IDS) if (!s.blueprints[id]) s.blueprints[id] = 1;
+  for (const ch of CHASSIS_ORDER) s.chassisUnlocked[ch] = true;
+  if (typeof devUnlockMore === 'function') devUnlockMore();
+  hg.dirty = true;
+};
+EH.dev.grant = function (res, n) { const s = state.save; if (s.res[res] == null) return false; s.res[res] += n; if (s.seen) s.seen[res] = true; return true; };
+EH.save = { write: writeSave, load: loadSave, exportText: exportSave, importText: importSave, reset: resetSave };
+EH.hangar._cellPx = function (cx, cy) { const G = gridGet(), S = hgCell(G), o = hgOrigin(G, S); return [o[0] + (cx + 0.5) * S, o[1] + (cy + 0.5) * S]; };
+EH.dev.wreck = function () { const r = state.run; if (!r) return; if (r.parts) hurtPart(r, r.parts[0], 1e9); else { r.mech.hpCore = 0; endRun(r, 'WRECKED'); } };

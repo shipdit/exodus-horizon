@@ -81,7 +81,7 @@ MODES.run = {
     }
     juiceUpdate(dt); fxUpdate(dt); camUpdate(r, dt, loop.alpha); runFx(r, dt);
     const m = r.mech;
-    engineUpdate(clamp(Math.abs(m.s) / Math.max(1, m.vmax), 0, 1) * (m.grounded ? 1 : 0.6) + (m.throttling ? 0.15 : 0), m.throttling ? 1 : 0.2, m.mix === 2 && m.throttling, m.sputterT > 0 || m.fuel < r.stats.fuelMax * 0.15, !r.over);
+    engineUpdate(clamp(Math.abs(m.s) / Math.max(1, m.vmax), 0, 1) * (m.grounded ? 1 : 0.6) + (m.throttling ? 0.15 : 0), m.throttling ? 1 : 0.2, m.mix === 2 && m.throttling, m.sputterT > 0 || m.engHurt || m.fuel < r.stats.fuelMax * 0.15, !r.over);
     musicUpdate(Math.hypot(m.vx, m.vy), actAt(m.x), !r.over);
   },
   exit: function () { engineUpdate(0, 0, false, false, false); state.paused = false; },
@@ -110,7 +110,7 @@ function runFx(r, dt) {
     else if (m.mix === 2) fxFlame(ex, ey, -cs * 7, -sn * 7, 0.3, COL.amber);
     else if (acc.fxA > 0.05 && vrand() < 0.3) fxSmoke(ex, ey, 1, -cs * 2, 0.5, '#6B6070');
   }
-  if ((m.sputterT > 0 || m.fuel < st.fuelMax * 0.15) && m.fuel > 0 && vrand() < dt * 9) { fxSmoke(ex, ey, 2, -cs * 2, 1, '#2B2530'); fxSparks(ex, ey, 2, 4, COL.amber); sfx('cough'); }
+  if ((m.sputterT > 0 || m.engHurt || m.fuel < st.fuelMax * 0.15) && m.fuel > 0 && vrand() < dt * 9) { fxSmoke(ex, ey, 2, -cs * 2, 1, '#2B2530'); fxSparks(ex, ey, 2, 4, COL.amber); sfx('cough'); }
   if (m.thrusting) { fxFlame(ex, ey - 0.2, -cs * 10 + m.vx * 0.3, -sn * 10 - 4, 0.36, COL.cyan); fxFlame(mx, my - st.rideH * 0.6, vr(-1, 1), -9, 0.3, '#BFF9FF'); }
   if (m.jetFx > 0) { m.jetFx -= dt; fxFlame(mx, my - st.rideH * 0.7, vr(-2, 2), -10, 0.4, COL.cyan); }
   if (m.purge > 0 || m.blowT > 0) { if (vrand() < dt * 40) fxSteam(mx + vr(-1, 1), my + 0.6, 1, -m.vx * 0.3, 3); }

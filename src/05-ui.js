@@ -19,7 +19,8 @@ function uiButton(c, label, x, y, w, h, o) {
   const fill = dis ? '#4A4458' : hov ? shade(base, 0.18) : base;
   const press = hov && input.mouse.down ? 1 : 0;
   celBox(c, x, y + press, w, h, o.r == null ? 6 : o.r, fill, { shadowFrac: 0.3 });
-  txt(c, label, x + 6, y + press, w - 12, h, { size: o.size || 15, align: 'center', color: dis ? '#9A93A8' : (o.color || COL.white), weight: 800, italic: o.italic });
+  const pad = Math.min(6, w * 0.12);
+  txt(c, label, x + pad, y + press, w - pad * 2, h, { size: o.size || 15, align: 'center', color: dis ? '#9A93A8' : (o.color || COL.white), weight: 800, italic: o.italic });
   if (hov && !state.ui.hov) state.ui.hov = label;
   let go = false;
   if (!dis && clicked(x, y, w, h)) go = true;
