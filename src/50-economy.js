@@ -24,10 +24,10 @@ function resIcon(c, kind, x, y, s) { // distinct shapes so colour is never the o
 // ---- upgrade lines: cost(L) = base * 1.55^L, effect(L) = max * (1 - 0.82^L) / (1 - 0.82^10) ----
 const UPG = [
   { id: 'grid', name: 'Grid Expansion', desc: 'Adds a column or row to the frame. Even levels brace it.', cost: { scrap: 110 }, fx: {} },
-  { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 92 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
+  { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 104 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
   { id: 'aero', name: 'Aero-Fins & Jump-Jets', desc: 'Lift-to-drag, pitch response, jet impulse.', cost: { scrap: 55, telemetry: 65 }, fx: { lift: 1.4, pitch: 0.6, jet: 0.5 } },
-  { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 54, scrap: 58 }, fx: { fuel: 95, rupture: 0.8 } },
-  { id: 'engine', name: 'Engine & Carburetor', desc: 'Top speed, Eco and Nitro efficiency, launch sweet-spot width.', cost: { crude: 54, telemetry: 92 }, fx: { speed: 0.85, eco: 0.35, nitro: 0.4, band: 1.0 } },
+  { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 60, scrap: 66 }, fx: { fuel: 95, rupture: 0.8 } },
+  { id: 'engine', name: 'Engine & Carburetor', desc: 'Top speed, Eco and Nitro efficiency, launch sweet-spot width.', cost: { crude: 60, telemetry: 104 }, fx: { speed: 0.85, eco: 0.35, nitro: 0.4, band: 1.0 } },
   { id: 'alchemy', name: 'Fuel Alchemy', desc: 'Leaner burn. Unlocks Nitro-Slurry (L3), Cryo-Diesel (L6), Bio-Scrap Converter (L9).', cost: { crude: 60, slag: 3 }, fx: { burn: 0.22 } },
   { id: 'reactor', name: 'Reactor & Power Grid', desc: 'Wattage cap, synergy multiplier.', cost: { volt: 4 }, fx: { watts: 90, synergy: 0.6 } },
   { id: 'cooling', name: 'Cooling Vents', desc: 'Passive venting, purge speed, shorter overheat lockout.', cost: { scrap: 45, volt: 1 }, fx: { vent: 0.9, lockout: 0.6 } },
@@ -65,7 +65,7 @@ function marketSlots() { const L = upgLevel('rnd'); return L >= 6 ? 6 : L >= 3 ?
 function gaugeTier() { const L = upgLevel('rnd'); return L >= 8 ? 2 : L >= 4 ? 1 : 0; }
 
 // ---- telemetry + settlement ----
-function runTelemetry(r) { const s = r.stat, T = CFG.TELE; return s.dist * T.perMeter + s.airtime * T.perAirSec + s.telePerfect + s.teleBonus; }
+function runTelemetry(r) { const s = r.stat, T = CFG.TELE; return (s.dist * T.perMeter + s.airtime * T.perAirSec) * (1 + (r.stats.teleMul || 0)) + s.telePerfect + s.teleBonus; }
 const MILESTONE_UNLOCK = { 1500: { chassis: 'crawler' }, 2000: { part: 'glider_wing' }, 2500: { part: 'nanite_hive' }, 3000: { part: 'turbine_howler' }, 4000: { chassis: 'glider' } };
 function milestoneReward(d) { const k = d / 500; return { scrap: 12 + 6 * k, telemetry: 8 + 3 * k, crude: k >= 2 ? 4 * k : 0 }; }
 
@@ -77,6 +77,7 @@ function settleRun(r) {
   row('Siphon + barrels', 'crude', st.crude);
   row('Distance ' + Math.floor(st.dist) + ' m', 'telemetry', st.dist * T.perMeter);
   row('Airtime ' + st.airtime.toFixed(0) + ' s', 'telemetry', st.airtime * T.perAirSec);
+  if (r.stats.teleMul) row(PARTS[r.stats.cockpit].name + ' uplink', 'telemetry', (st.dist * T.perMeter + st.airtime * T.perAirSec) * r.stats.teleMul);
   row('Smooth landings ×' + st.perfects + (r.launch === 'perfect' ? ' + ignition' : ''), 'telemetry', st.telePerfect + st.teleBonus);
   row('Volt Cores recovered', 'volt', st.volt);
   row('Isotope Slag recovered', 'slag', st.slag);

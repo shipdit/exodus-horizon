@@ -1,4 +1,4 @@
-// 20-parts: the parts catalog (37 parts + the fixed Command Core). Numbers are starting points; the balance bot tunes them.
+// 20-parts: the parts catalog (37 parts + 6 cockpits). Numbers are starting points; the balance bot tunes them.
 // Grid coords: x 0 = rear ... right = front, y 0 = top. Shapes are canonical cell lists; R rotates (x,y)->(-y,x) then normalises.
 const SHAPES = {
   '0': [],
@@ -13,7 +13,14 @@ const SHAPES = {
 // slot: int | ext | front | rear | top.   w = watts drawn (negative = supplied).
 // unlock: start | market | market2 | market3 | volt (market, priced in Volt Cores) | m1500.. (distance milestone) | boss1..3
 const PARTS = {
-  core: { name: 'Command Core', cat: 'core', slot: 'int', shape: '0', hp: 120, fixed: true, w: 0, unlock: 'start', desc: 'The pilot. If it reaches 0 HP the run is WRECKED.' },
+  // Cockpits: exactly one per rig, set in the cockpit bay (the ◆ sockets). Each has its own shape, footprint and job.
+  // If the cockpit reaches 0 HP the run is WRECKED. Bay sockets the cockpit leaves free take ordinary blocks.
+  cp_cab: { name: "Driver's Cab", cat: 'core', slot: 'cockpit', shape: '1x2', hp: 120, w: 0, unlock: 'start', desc: 'Balanced tub. +6% torque, +20% Drive HP.', fx: { tq: 1.06, driveHp: 0.2 } },
+  cp_bubble: { name: 'Scout Bubble', cat: 'core', slot: 'cockpit', shape: '1x1', hp: 80, w: 0, unlock: 'start', desc: 'One block, so five bay sockets stay free. +30% Telemetry, +50% pickup reach. Thin glass.', fx: { tele: 0.3, magnet: 0.5 } },
+  cp_bunker: { name: 'Bunker Cab', cat: 'core', slot: 'cockpit', shape: '2x2', hp: 210, w: 0, unlock: 'market', desc: 'Armoured tub. The cockpit takes 35% less damage and every block gets +15% HP. −6% top speed.', fx: { armor: 0.35, partHp: 0.15, sp: 0.94 } },
+  cp_gunner: { name: "Gunner's Nest", cat: 'core', slot: 'cockpit', shape: 'v2', hp: 110, w: 6, unlock: 'market', desc: 'A pintle gun fires from the cockpit. All turrets +15% fire rate.', wpn: { kind: 'kinetic', type: 'bullet', dmg: 4, rate: 4.5, range: 24, speed: 48 }, fx: { rate: 0.15 } },
+  cp_bridge: { name: 'Command Bridge', cat: 'core', slot: 'cockpit', shape: 'L', hp: 130, w: -25, unlock: 'market2', desc: 'Supplies 25 W. Synergies 25% stronger, repairs 30% faster.', fx: { syn: 0.25, repair: 0.3 } },
+  cp_dart: { name: 'Dart Canopy', cat: 'core', slot: 'cockpit', shape: '1x3', hp: 95, w: 0, unlock: 'market', desc: 'Long and low. +8% top speed, +20% glide lift, 10% less air drag.', fx: { sp: 1.08, lift: 0.2, drag: 0.9 } },
 
   rust_engine: { name: 'Rust-Bucket Engine', cat: 'engine', slot: 'int', shape: '1x2', hp: 45, w: 0, unlock: 'start', desc: 'Baseline torque and speed.', fx: { tq: 1.0, sp: 1.0 } },
   twin_cam: { name: 'Twin-Cam Hauler', cat: 'engine', slot: 'int', shape: '2x2', hp: 70, w: 0, unlock: 'market', desc: '+35% torque, −10% top speed.', fx: { tq: 1.35, sp: 0.9 } },
@@ -60,11 +67,12 @@ const PARTS = {
   shield_projector: { name: 'Shield Projector', cat: 'shield', slot: 'ext', shape: '2x2', hp: 60, w: 30, unlock: 'market2', desc: 'Regenerating shield arc that absorbs hits first.', fx: { shield: 60, shieldRegen: 6 } },
   magnet_coil: { name: 'Magnet Coil', cat: 'magnet', slot: 'ext', shape: '1x1', hp: 25, w: 5, unlock: 'market', desc: '+100% pickup radius.', fx: { magnet: 1.0 } },
 };
-const PART_IDS = Object.keys(PARTS).filter(function (k) { return k !== 'core'; });
+const PART_IDS = Object.keys(PARTS);
+const COCKPIT_IDS = PART_IDS.filter(function (k) { return PARTS[k].cat === 'core'; }), COCKPIT_DEFAULT = 'cp_cab';
 const START_KIT = ['rust_engine', 'jerry_can', 'jerry_can', 'spark_coil', 'radiator_fin', 'pea_shooter', 'siphon_harpoon', 'booster_thruster', 'armor_plate', 'armor_plate'];
 const CAT_COL = { core: '#E9EEF2', engine: '#9C4E28', tank: '#D9A441', reactor: '#F2D24B', cooler: '#6FC3E8', cap: '#39E6F0', repair: '#7BE36B', turret: '#8FA3B8', siphon: '#B38AE8', plow: '#7A726A', thruster: '#FF7A3B', fin: '#E9EEF2', armor: '#6E7C91', shield: '#5FA8FF', magnet: '#E0527A' };
-const CAT_NAME = { core: 'CORE', engine: 'ENGINE', tank: 'FUEL', reactor: 'REACTOR', cooler: 'COOLING', cap: 'CAPACITOR', repair: 'REPAIR', turret: 'TURRET', siphon: 'SIPHON', plow: 'PLOW', thruster: 'THRUSTER', fin: 'AERO', armor: 'ARMOR', shield: 'SHIELD', magnet: 'UTILITY' };
-const SLOT_NAME = { int: 'Any socket', ext: 'Any socket', front: 'FRONT mount ▶', rear: 'REAR mount ◀', top: 'TOP mount ▲' };
+const CAT_NAME = { core: 'COCKPIT', engine: 'ENGINE', tank: 'FUEL', reactor: 'REACTOR', cooler: 'COOLING', cap: 'CAPACITOR', repair: 'REPAIR', turret: 'TURRET', siphon: 'SIPHON', plow: 'PLOW', thruster: 'THRUSTER', fin: 'AERO', armor: 'ARMOR', shield: 'SHIELD', magnet: 'UTILITY' };
+const SLOT_NAME = { cockpit: 'COCKPIT bay ◆', int: 'Any socket', ext: 'Any socket', front: 'FRONT mount ▶', rear: 'REAR mount ◀', top: 'TOP mount ▲' };
 
 function partCells(id, rot) { // rotated + normalised cell list
   const base = SHAPES[PARTS[id].shape]; let out = [];
@@ -76,7 +84,7 @@ function partCells(id, rot) { // rotated + normalised cell list
 function partBox(id, rot) { let w = 0, h = 0; for (const c of partCells(id, rot)) { if (c[0] + 1 > w) w = c[0] + 1; if (c[1] + 1 > h) h = c[1] + 1; } return [w, h]; }
 function partMk(id) { return (state.save.blueprints[id] | 0) || 1; }
 function mkMul(mk) { return 1 + 0.2 * ((mk || 1) - 1); }
-function partOwned(id) { return DEV || id === 'core' || !!state.save.blueprints[id] || (state.save.stock[id] | 0) > 0; }
+function partOwned(id) { return DEV || (PARTS[id].cat === 'core' && PARTS[id].unlock === 'start') || !!state.save.blueprints[id] || (state.save.stock[id] | 0) > 0; } // the two starter cockpits are always owned
 // A blueprint means unlimited copies (the grid is the only limit); starting-kit parts without one are limited to their stock.
-function partLimit(id) { return (DEV || state.save.blueprints[id]) ? 999 : (state.save.stock[id] | 0); }
+function partLimit(id) { return PARTS[id].cat === 'core' ? 1 : (DEV || state.save.blueprints[id]) ? 999 : (state.save.stock[id] | 0); }
 function partPlaced(G, id) { let n = 0; for (const p of G.parts) if (p.id === id) n++; return n; }

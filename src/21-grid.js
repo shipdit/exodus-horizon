@@ -10,7 +10,19 @@ function cellT(L, x, y) { return (y >= 0 && y < L.H && x >= 0 && x < L.W) ? L.t[
 function inGrid(G, x, y) { return !!cellT(gridL(G), x, y); }
 function isRing(G, x, y) { const L = gridL(G), t = cellT(L, x, y); return !!t && t !== 'i'; } // a special mount
 
-function gridNew(ch) { return { v: 4, ch: ch, parts: [{ id: 'core', x: -9, y: -9, rot: 0 }] }; } // the Command Core is the cockpit: part 0, no block
+// Part 0 is always the cockpit: a real block in the cockpit bay. It can be swapped or moved, never removed.
+function cockpitSpot(G, id) { // best free bay position: top row first, then as far forward as it fits
+  const L = gridL(G), occ = gridOcc(G, 0); let best = null, bs = 1e9;
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) { const ck = gridCheck(G, id, x, y, 0, 0, occ); if (!ck.ok) continue; const sc = y * 10 - x + ck.evict.length * 100; if (sc < bs) { bs = sc; best = [x, y]; } }
+  return best;
+}
+// Fit a cockpit at x,y: stows any blocks standing in its bay cells, then replaces part 0. Returns the check (with .stowed).
+function cockpitSet(G, id, x, y) {
+  const ck = gridCheck(G, id, x, y, 0, 0); if (!ck.ok) return ck;
+  ck.stowed = ck.evict.length; ck.evict.sort(function (a, b) { return b - a; }); for (const j of ck.evict) if (j > 0) G.parts.splice(j, 1);
+  G.parts[0] = { id: id, x: x, y: y, rot: 0 }; return ck;
+}
+function gridNew(ch) { const G = { v: 5, ch: ch, parts: [] }, sp = cockpitSpot(G, COCKPIT_DEFAULT); G.parts.push({ id: COCKPIT_DEFAULT, x: sp[0], y: sp[1], rot: 0 }); return G; }
 function gridOcc(G, skip) { // [y][x] -> part index or -1
   const L = gridL(G), occ = [];
   for (let y = 0; y < L.H; y++) { const row = []; for (let x = 0; x < L.W; x++) row.push(-1); occ.push(row); }
@@ -25,11 +37,13 @@ function gridOcc(G, skip) { // [y][x] -> part index or -1
 // fins and wings a TOP mount (▲). Returns { ok, reason, cells:[[x,y,bad]] } for id at x,y (top-left of its rotated box).
 function gridCheck(G, id, x, y, rot, skip, occ) {
   const d = PARTS[id], cells = partCells(id, rot), L = gridL(G); occ = occ || gridOcc(G, skip);
-  const out = { ok: true, reason: '', cells: [] };
+  const out = { ok: true, reason: '', cells: [], evict: [] };
   function fail(reason) { if (out.ok) { out.ok = false; out.reason = reason; } }
   for (const c of cells) {
     const cx = x + c[0], cy = y + c[1], t = cellT(L, cx, cy); let bad = false;
     if (!t) { bad = true; fail('No socket there'); }
+    else if (d.slot === 'cockpit' && t !== 'c') { bad = true; fail('The cockpit goes in the cockpit bay (the ◆ sockets)'); }
+    else if (occ[cy][cx] >= 0 && d.slot === 'cockpit' && t === 'c') { if (out.evict.indexOf(occ[cy][cx]) < 0) out.evict.push(occ[cy][cx]); } // the bay is the cockpit's first: blocks in the way get stowed
     else if (occ[cy][cx] >= 0) { bad = true; fail('Overlaps ' + PARTS[G.parts[occ[cy][cx]].id].name); }
     else if (d.slot === 'front' && t !== 'f') { bad = true; fail('Plows need a FRONT mount (the ▶ sockets)'); }
     else if (d.slot === 'rear' && t !== 'r') { bad = true; fail('Thrusters need a REAR mount (the ◀ sockets)'); }
@@ -41,6 +55,7 @@ function gridCheck(G, id, x, y, rot, skip, occ) {
 function gridPlace(G, id, x, y, rot) {
   if (!PARTS[id] || PARTS[id].fixed) return { ok: false, reason: 'Unknown part' };
   if (!partOwned(id)) return { ok: false, reason: 'Blueprint not owned' };
+  if (PARTS[id].cat === 'core') return cockpitSet(G, id, x, y); // a cockpit replaces the one fitted
   if (partPlaced(G, id) >= partLimit(id)) return { ok: false, reason: 'No spare ' + PARTS[id].name + ': buy its blueprint in the Market for unlimited copies' };
   const chk = gridCheck(G, id, x, y, rot | 0);
   if (chk.ok) G.parts.push({ id: id, x: x, y: y, rot: (rot | 0) & 3 });
@@ -50,6 +65,7 @@ function gridPartAt(G, x, y) { if (!inGrid(G, x, y)) return -1; return gridOcc(G
 function gridRemove(G, idx) { if (idx <= 0 || idx >= G.parts.length) return null; return G.parts.splice(idx, 1)[0]; }
 // First valid spot, scanning the cells that suit the slot first. Used for the default kit, tests and the balance bot.
 function autoPlace(G, id) {
+  if (PARTS[id].cat === 'core') { if (!partOwned(id)) return false; const sp = cockpitSpot(G, id); if (!sp) return false; return cockpitSet(G, id, sp[0], sp[1]).ok; }
   if (!partOwned(id) || partPlaced(G, id) >= partLimit(id)) return false;
   const d = PARTS[id], occ = gridOcc(G), L = gridL(G), TW = L.W, TH = L.H, cp = L.core;
   let best = null, bestScore = 1e9;
@@ -60,6 +76,7 @@ function autoPlace(G, id) {
       // score: interior parts hug the core; turrets like the top/front; armour likes the front; others anywhere
       let sc = rot * 0.1;
       { const kk = cellT(L, x, y); // leave the special mounts for what needs them (armour is welcome up front)
+        if (kk === 'c') sc += 12; // keep the cockpit bay clear until the hull is full
         if ((kk === 'f' || kk === 'r') && d.slot !== 'front' && d.slot !== 'rear' && !(kk === 'f' && (d.cat === 'armor' || d.cat === 'shield'))) sc += 8;
         if (kk === 't' && d.slot !== 'top' && d.cat !== 'turret' && d.cat !== 'siphon' && d.cat !== 'magnet') sc += 5; if (kk === 'b' && d.cat !== 'tank') sc += 2; }
       if (d.slot === 'int') sc += Math.abs(x - cp[0]) + Math.abs(y - cp[1]) * 1.5 + (cellT(L, x, y) !== 'i' ? 4 : 0); // keep hull kit off the special mounts
@@ -77,7 +94,11 @@ function gridDefault(ch) { const G = gridNew(ch); for (const id of START_KIT) au
 function gridGet(ch) {
   const s = state.save; ch = ch || s.chassis;
   let G = s.grids[ch];
-  if (!G || G.v !== 4 || G.ch !== ch || !G.parts || !G.parts.length) G = s.grids[ch] = gridDefault(ch);
+  if (G && G.v === 4 && G.ch === ch && G.parts) { // older save: the cockpit was not a block. Fit the default cab, keep every block that still fits.
+    const N = gridNew(ch); for (const p of G.parts) if (PARTS[p.id] && PARTS[p.id].cat !== 'core' && gridCheck(N, p.id, p.x, p.y, p.rot).ok) N.parts.push({ id: p.id, x: p.x, y: p.y, rot: p.rot });
+    G = s.grids[ch] = N;
+  }
+  if (!G || G.v !== 5 || G.ch !== ch || !G.parts || !G.parts.length || !PARTS[G.parts[0].id] || PARTS[G.parts[0].id].cat !== 'core') G = s.grids[ch] = gridDefault(ch);
   return G;
 }
 
@@ -130,13 +151,14 @@ function gridAnalyze(G) {
 // ---- stats: chassis x parts x upgrades ----
 function computeStats(chOverride) {
   const s = state.save, ch = chOverride || s.chassis, C = CHASSIS[ch], M = C.mods, B = CFG.BASE;
-  const G = gridGet(ch), A = gridAnalyze(G), st = baseStats(), hpMul = 1 + U('partHp') + 0.06 * Math.floor(gridLevel() / 2);
+  const G = gridGet(ch), A = gridAnalyze(G), st = baseStats(), CP = PARTS[G.parts[0].id], cf = CP.fx || {}; // CP = the fitted cockpit
+  const hpMul = (1 + U('partHp') + 0.06 * Math.floor(gridLevel() / 2)) * (1 + (cf.partHp || 0));
   const LY = gridL(G);
   st.chassis = ch; st.cols = LY.W; st.rows = LY.H; st.an = A; st.hpMul = hpMul;
   let engs = [], fuel = B.fuel, vent = 1, cap = CFG.CAP.max, regen = 1, nitro = 0, nheat = 0, eheat = 0, heatAmb = 0, nitroHeatF = 1;
   let thrust = M.rotor ? 1.1 : 0, drain = 0, lift = 0, gnd = 0, repair = 1, weld = 0, magnet = 1, ram = 12 + (M.ram || 0), bounce = 1, shield = 0, shieldRegen = 0, tankEng = 0, siphon = 0;
   st.weapons = [];
-  const synK = 1 + U('synergy'), alch = (typeof upgLevel === 'function') ? upgLevel('alchemy') : 0;
+  const synK = 1 + U('synergy') + (cf.syn || 0), alch = (typeof upgLevel === 'function') ? upgLevel('alchemy') : 0;
   const nTank = {};
   for (const P of A.parts) {
     const d = P.def, f = d.fx || {}, k = mkMul(P.mk);
@@ -154,13 +176,16 @@ function computeStats(chOverride) {
       case 'fin': lift += f.lift * k; gnd += f.gnd || 0; break;
       case 'shield': shield += f.shield * k; shieldRegen += f.shieldRegen; break;
       case 'magnet': magnet += f.magnet * k; break;
+      case 'core': magnet += (f.magnet || 0) * k; repair += (f.repair || 0) * k; lift += (f.lift || 0) * k; if (d.wpn) st.weapons.push({ pi: P.i, w: d.wpn, mk: P.mk, rate: 1 }); break;
     }
   }
   engs.sort(function (a, b) { return b.tq * b.sp - a.tq * a.sp; });
   let tq = 0.35, sp = 0.5;
   if (engs.length) { tq = engs[0].tq; sp = engs[0].sp; for (let i = 1; i < engs.length; i++) { tq += 0.3 * engs[i].tq; sp += 0.12 * engs[i].sp; } }
-  st.torque = B.torque * (M.torque || 1) * tq * (1 + U('torque'));
-  st.topSpeed = B.topSpeed * (M.topSpeed || 1) * sp * (1 + U('speed')) * (1 + gnd);
+  st.torque = B.torque * (M.torque || 1) * tq * (1 + U('torque')) * (cf.tq || 1);
+  st.topSpeed = B.topSpeed * (M.topSpeed || 1) * sp * (1 + U('speed')) * (1 + gnd) * (cf.sp || 1);
+  if (cf.rate) for (const w of st.weapons) w.rate *= 1 + cf.rate;
+  st.cockpit = G.parts[0].id; st.teleMul = (cf.tele || 0) * mkMul(partMk(G.parts[0].id)); st.coreArmor = cf.armor || 0;
   st.fuelMax = fuel + U('fuel');
   st.capMax = cap; st.capRegen = CFG.CAP.regen * regen;
   st.vent = vent + U('vent'); st.lockoutMul = 1 - U('lockout');
@@ -174,8 +199,8 @@ function computeStats(chOverride) {
   if (M.rotor) st.thrustLift = B.thrustLift * 1.65;
   st.jetImpulse = B.jetImpulse * (1 + U('jet') * 0.6) * (M.jet || 1);
   st.level = M.level || 1; st.hover = !!M.hover; st.stepOver = !!M.stepOver; st.mineMul = M.mineMul || 1; st.perfectBoost = M.perfectBoost || 0; st.rotor = !!M.rotor;
-  st.lift = B.lift * (M.lift || 1) * (1 + lift) * (1 + U('lift')); st.glideDrag = (M.glideDrag || 1); st.thermal = M.thermal || 1;
-  st.driveHp = B.driveHp * (M.driveHp || 1) * (1 + U('driveHp')) * hpMul; st.coreHp = PARTS.core.hp * hpMul;
+  st.lift = B.lift * (M.lift || 1) * (1 + lift) * (1 + U('lift')); st.glideDrag = (M.glideDrag || 1) * (cf.drag || 1); st.thermal = M.thermal || 1;
+  st.driveHp = B.driveHp * (M.driveHp || 1) * (1 + U('driveHp') + (cf.driveHp || 0)) * hpMul; st.coreHp = Math.round(CP.hp * mkMul(partMk(G.parts[0].id)) * hpMul);
   st.landKeep = U('landKeep'); st.noLandPenalty = !!M.noLandPenalty; st.leap = !!M.leap; st.plowThrough = !!M.plowThrough;
   st.climb = M.climb || 0; st.sandFric = M.sandFric || 1; st.slamMul = (M.slamMul || 1); st.detach = M.detach || 1;
   st.repair = 2 * repair * (1 + U('repair')); st.weld = weld; st.magnet = magnet;
@@ -197,7 +222,7 @@ function statSummary(st) {
 function gridRunInit(r) {
   const st = r.stats; if (!st.an) return;
   r.parts = st.an.parts.map(function (P) {
-    const max = Math.round(P.def.hp * (P.cat === 'armor' ? mkMul(P.mk) : 1) * st.hpMul);
+    const max = Math.round(P.def.hp * (P.cat === 'armor' || P.cat === 'core' ? mkMul(P.mk) : 1) * st.hpMul);
     return { i: P.i, id: P.id, def: P.def, cat: P.cat, cells: P.cells, adj: P.adj, mk: P.mk, hp: max, max: max, exposed: P.exposed, guarded: P.guarded, repairAdj: P.repairAdj, leak: false, off: false, cool: 0, aim: 0, flash: 0 };
   });
   r.occ = st.an.occ; r.TW = st.cols; r.TH = st.rows;
@@ -260,7 +285,9 @@ function gridDamage(r, dmg, side, self) {
       for (let k = 0; k < TH; k++) { const y = side === 'top' ? k : TH - 1 - k, j = r.occ[y][x]; if (j >= 0 && r.parts[j].hp > 0) { target = r.parts[j]; break; } }
     }
   }
-  if (!target) { hurtDrive(r, dmg * 0.5); hurtPart(r, r.parts[0], dmg * 0.5); return; } // nothing in the way: the frame and the cockpit take it
+  const tub = 1 - (r.stats.coreArmor || 0); // Bunker Cab plating
+  if (!target) { hurtDrive(r, dmg * 0.5); hurtPart(r, r.parts[0], dmg * 0.5 * tub); return; } // nothing in the way: the frame and the cockpit take it
+  if (target.cat === 'core') dmg *= CFG.COCKPIT.lane * tub; // the cockpit is a block now and can be hit directly; its tub shrugs off part of it
   if (target.guarded && target.cat !== 'armor') { let live = false; for (const j of target.adj) if (r.parts[j].cat === 'armor' && r.parts[j].hp > 0) live = true; if (live) dmg *= 0.7; }
   hurtPart(r, target, dmg);
   if (!self) for (const p of r.parts) { // exposed tanks may rupture on any hull hit

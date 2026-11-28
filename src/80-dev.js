@@ -154,6 +154,7 @@ EH.dev.partAudit = function () {
     let placed = false, effect = false;
     for (const ch of CHASSIS_ORDER) {
       s.chassis = ch; const G = gridGet(ch), saved = G.parts.slice(); G.parts.length = 1;
+      if (PARTS[id].cat === 'core') autoPlace(G, id === 'cp_cab' ? 'cp_bubble' : 'cp_cab'); // compare a cockpit against a different one
       const a = devFingerprint(G);
       if (autoPlace(G, id)) { placed = true; if (devFingerprint(G) !== a) effect = true; }
       G.parts.length = 0; for (const q of saved) G.parts.push(q);
@@ -211,6 +212,8 @@ EH.dev.floatSprites = function () {
 };
 // Compose a rig in a given pose (the same call the run and hangar use) so the scan can cover poses a short run may not hit.
 EH.dev.pose = function (ch, o) { o = o || {}; const s = state.save; s.chassis = ch; const body = bakeBody(computeStats()); const sl = o.slope || 0; mechCompose(ch, body, { t: o.t || 0, rot: o.rot || 0, spin: o.spin || 0, ang: o.ang || 0, air: !!o.air, footY: (RIGS[ch].legs && !o.air) ? function (dxm) { return (RIGS[ch].ground - RIGS[ch].oy) / AM - dxm * sl; } : null }, null); return true; };
+EH.dev.cockpits = function () { return { ids: COCKPIT_IDS.slice(), shapes: COCKPIT_IDS.map(function (id) { return PARTS[id].shape; }), cells: COCKPIT_IDS.map(function (id) { return SHAPES[PARTS[id].shape].length; }) }; };
+EH.dev.statsRaw = function () { const st = computeStats(); return { tq: +st.torque.toFixed(3), sp: +st.topSpeed.toFixed(3), core: st.coreHp, drive: +st.driveHp.toFixed(1), tele: st.teleMul, mag: st.magnet, armor: st.coreArmor, w: st.weapons.length, sup: st.supply, rep: +st.repair.toFixed(2), lift: +st.lift.toFixed(3), drag: st.glideDrag }; };
 EH.dev.unlockAll = function () {
   const s = state.save; for (const id of PART_IDS) if (!s.blueprints[id]) s.blueprints[id] = 1;
   for (const ch of CHASSIS_ORDER) s.chassisUnlocked[ch] = true;

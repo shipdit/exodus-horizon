@@ -32,7 +32,8 @@ function chassisLayout(ch, step) {
   const t = [], locked = [];
   for (let y = 0; y < H; y++) { const row = [], lk = []; for (let x = 0; x < W; x++) { row.push(null); lk.push(false); } t.push(row); locked.push(lk); }
   for (const q of slots) t[q.gy][q.gx] = q.k;
-  return (_layouts[key] = { ch: ch, step: step, W: W, H: H, t: t, locked: locked, slots: slots, core: [Math.round(sx / slots.length), Math.round(sy / slots.length)], nInt: slots.length, nExt: 0, nLock: RIGS[ch].slots.length - slots.length });
+  let bx = 0, by = 0, bn = 0; for (const q of slots) if (q.k === 'c') { bx += q.gx; by += q.gy; bn++; } // blocks gather round the cockpit bay
+  return (_layouts[key] = { ch: ch, step: step, W: W, H: H, t: t, locked: locked, slots: slots, core: bn ? [Math.round(bx / bn), Math.round(by / bn)] : [Math.round(sx / slots.length), Math.round(sy / slots.length)], nInt: slots.length, nExt: 0, nLock: RIGS[ch].slots.length - slots.length });
 }
 
 // Paint tokens. Index 0 is the default weathered "Olive Drab"; SUNSET '85 is the secret one.

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.0 (follow-up) — Cockpits you choose and place
+- Every rig has a cockpit bay: a 3×2 block of ◆ sockets at the front of the hull.
+- The cockpit is now a block. Six types, each a different shape, size and job:
+  - Driver's Cab (2 wide): +6% torque, +20% Drive HP.
+  - Scout Bubble (1 block): +30% Telemetry, +50% pickup reach, thin glass; leaves five bay sockets free.
+  - Bunker Cab (2×2): cockpit takes 35% less damage, every block +15% HP, −6% top speed.
+  - Gunner's Nest (2 tall): a pintle gun fires from the cockpit; all turrets +15% fire rate.
+  - Command Bridge (L): supplies 25 W, synergies 25% stronger, repairs 30% faster.
+  - Dart Canopy (3 wide): +8% top speed, +20% glide lift, 10% less air drag.
+- The Cab and the Bubble are owned from the start; the others are blueprints in the Salvage Market.
+- Hangar: a CAB tab lists cockpits. Pick one and click the bay to swap; blocks in its way are stowed. Bay sockets the cockpit does not use take ordinary blocks.
+- A rig always keeps one cockpit; if it reaches 0 HP the run is WRECKED. It can be hit directly now, at half damage.
+- Older saves keep their blocks and gain the Driver's Cab.
+- Balance: tank blueprints cost more, stacked identical tanks hold 22% less each, the three core upgrade lines cost about 12% more.
+
 ## 0.9.0 (follow-up) — Nothing floats
 - Crawler: the track unit is bolted into the hull floor (it used to hang under it with a gap).
 - Glider: the wing stands on two pylons with a cross brace; the nose gear strut starts inside the fuselage.

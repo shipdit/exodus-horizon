@@ -10,7 +10,8 @@ function partPrice(id) {
   if (u === 'volt') return { volt: 3 + n * 2, scrap: 25 };
   if (u === 'market2') return { scrap: 80 + n * 15, slag: 2 + n };
   if (u === 'market3') return { scrap: 140 + n * 20, slag: 5 + n * 2, volt: 4 };
-  if (u === 'market') return (d.cat === 'engine' || d.cat === 'tank') ? { scrap: 40 + n * 14, crude: 16 + n * 10 } : { scrap: 30 + n * 14, telemetry: d.cat === 'turret' ? 15 : 0 };
+  if (u === 'market' && d.cat === 'tank') return { scrap: 60 + n * 22, crude: 24 + n * 14 }; // unlimited fuel tanks are the strongest early buy
+  if (u === 'market') return d.cat === 'engine' ? { scrap: 40 + n * 14, crude: 16 + n * 10 } : { scrap: 30 + n * 14, telemetry: d.cat === 'turret' ? 15 : 0 };
   if (u === 'start') return { scrap: 34 + n * 14, telemetry: 10 }; // the blueprint turns a starting-kit part into unlimited copies
   return { scrap: 30 + n * 12, telemetry: 12 }; // milestone / boss parts (Mk pricing only)
 }
@@ -21,7 +22,7 @@ function partInMarket(id) {
 }
 function itemCost(it) { return it.type === 'bp' ? partPrice(it.id) : it.type === 'mk' ? mkPrice(it.id, it.mk) : it.type === 'boost' ? BOOSTS[it.id].cost : { telemetry: 25, scrap: 20 }; }
 function itemName(it) { return it.type === 'bp' ? PARTS[it.id].name : it.type === 'mk' ? PARTS[it.id].name + ' Mk ' + (it.mk === 2 ? 'II' : 'III') : it.type === 'boost' ? BOOSTS[it.id].name : PAINTS[it.id].name + ' Paint'; }
-function itemDesc(it) { return it.type === 'bp' ? PARTS[it.id].desc + ' Permanent blueprint: unlimited copies.' + (PARTS[it.id].cat === 'tank' ? ' Each extra copy holds 12% less.' : '') : it.type === 'mk' ? '+20% to its main stat on every copy.' : it.type === 'boost' ? BOOSTS[it.id].desc : 'A new paint scheme for the whole rig.'; }
+function itemDesc(it) { return it.type === 'bp' ? PARTS[it.id].desc + ' Permanent blueprint: unlimited copies.' + (PARTS[it.id].cat === 'tank' ? ' Each extra copy holds 22% less.' : '') : it.type === 'mk' ? '+20% to its main stat on every copy.' : it.type === 'boost' ? BOOSTS[it.id].desc : 'A new paint scheme for the whole rig.'; }
 function itemTag(it) { return it.type === 'bp' ? 'BLUEPRINT' : it.type === 'mk' ? 'MK UPGRADE' : it.type === 'boost' ? 'ONE-RUN BOOST' : 'PAINT CHIP'; }
 
 // Stock is seeded by the run count (and the reroll count), leans toward the current chassis, and always has something affordable.

@@ -14,9 +14,9 @@ function hgSlotAt(G, lx, ly, slack) { // socket under a logical point (or the ne
 }
 function hgSpark(x, y, n) { for (let i = 0; i < n; i++) hg.sparks.push({ x: x, y: y, vx: vr(-120, 120), vy: vr(-180, -20), t: vr(0.25, 0.6), c: vrand() < 0.5 ? COL.amber : COL.white }); if (hg.sparks.length > 120) hg.sparks.splice(0, hg.sparks.length - 120); }
 function hgInvList() {
-  const out = [];
-  for (const id of PART_IDS) { if (!partOwned(id)) continue; const sl = PARTS[id].slot; if (hg.tab === 1 && sl !== 'int' && sl !== 'ext') continue; if (hg.tab === 2 && (sl === 'int' || sl === 'ext')) continue; out.push(id); }
-  return out;
+  const out = [], cps = [];
+  for (const id of PART_IDS) { if (!partOwned(id)) continue; if (PARTS[id].cat === 'core') { if (hg.tab === 0 || hg.tab === 3) cps.push(id); continue; } const sl = PARTS[id].slot; if (hg.tab === 1 && sl !== 'int' && sl !== 'ext') continue; if (hg.tab === 2 && (sl === 'int' || sl === 'ext' || sl === 'cockpit')) continue; if (hg.tab === 3) continue; out.push(id); }
+  return out.concat(cps); // cockpits list after the blocks
 }
 
 // Original pilot: helmet with a cyan visor, goggles pushed up, scarf.
@@ -92,7 +92,7 @@ MODES.hangar = {
     for (let i = hg.sparks.length - 1; i >= 0; i--) { const p = hg.sparks[i]; p.t -= dt; p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t <= 0) hg.sparks.splice(i, 1); }
     if (hg.msgT > 0) hg.msgT -= dt;
     if (state.ui.overlay) return;
-    if (hit('KeyR') && hg.held) { hg.held.rot = (hg.held.rot + 1) & 3; sfx('tick'); }
+    if (hit('KeyR') && hg.held && PARTS[hg.held.id].cat !== 'core') { hg.held.rot = (hg.held.rot + 1) & 3; sfx('tick'); }
     if ((input.mouse.rpressed || hit('Delete') || hit('Backspace') || hit('KeyX')) && hg.held) { hg.held = null; sfx('tick'); }
     if (hit('Escape')) { if (hg.held) hgDropHeld(true); else setMode('title'); return; }
     if (hit('Space') && !hg.held) { hangarLaunch(); return; }
@@ -141,15 +141,15 @@ function drawHangarGrid(c, t) {
   if (hg.held && !state.ui.overlay) {
     const c0 = partCells(hg.held.id, hg.held.rot)[0]; // the block is held by its centre; find the socket under its first cell
     const q = hgSlotAt(G, m.x + (c0[0] - (hb[0] - 1) / 2) * 36, m.y + (c0[1] - (hb[1] - 1) / 2) * 36, 22);
-    if (q) { near = true; hx = q.gx - c0[0]; hy = q.gy - c0[1]; heldChk = gridCheck(G, hg.held.id, hx, hy, hg.held.rot); }
+    if (q) { near = true; hx = q.gx - c0[0]; hy = q.gy - c0[1]; heldChk = gridCheck(G, hg.held.id, hx, hy, hg.held.rot, PARTS[hg.held.id].cat === 'core' ? 0 : undefined); }
   }
   const hs = hg.held ? PARTS[hg.held.id].slot : null;
   art(c, function (cc) {
     drawMechPreview(cc, ch, AX + R.ox * 2, AY + R.oy * 2, 2, hg.body, t * 0.5);
     if (fl > 0) for (const p of G.parts) { // transformation flourish: mount-fitted parts fold outward and back
-      if (p.id === 'core' || PARTS[p.id].slot === 'int' || PARTS[p.id].slot === 'ext') continue; const px = rigPartPx(ch, gridStep(), p); if (!px) continue;
+      if (partInHull(p.id)) continue; const px = rigPartPx(ch, gridStep(), p); if (!px) continue;
       const bw = partBox(p.id, p.rot), dx = px[0] + bw[0] * 6 - R.ox, dy = px[1] + bw[1] * 6 - (R.oy - 20), d = Math.hypot(dx, dy) || 1;
-      drawPartPx(cc, p.id, AX + (px[0] + bw[0] * 2 + Math.round(dx / d * fl * 8)) * 2, AY + (px[1] + bw[1] * 2 + Math.round(dy / d * fl * 8)) * 2, p.rot, 2);
+      drawPartPx(cc, p.id, AX + (px[0] + bw[0] * partPad(p.id) + Math.round(dx / d * fl * 8)) * 2, AY + (px[1] + bw[1] * partPad(p.id) + Math.round(dy / d * fl * 8)) * 2, p.rot, 2);
     }
     if (hs) { cc.globalAlpha = 0.4; for (const q of L.slots) { if (occ[q.gy][q.gx] >= 0) continue; const ok = hs === 'front' ? q.k === 'f' : hs === 'rear' ? q.k === 'r' : hs === 'top' ? q.k === 't' : true; if (ok) pr(cc, AX + q.x * 2 + 2, AY + q.y * 2 + 2, B2 - 4, B2 - 4, K.cy); } cc.globalAlpha = 1; }
     if (hg.hoverPart > 0) { const p = G.parts[hg.hoverPart]; for (const k of partCells(p.id, p.rot)) for (const q of L.slots) if (q.gx === p.x + k[0] && q.gy === p.y + k[1]) { const X = AX + q.x * 2, Y = AY + q.y * 2; pr(cc, X, Y, B2, 1, K.wh); pr(cc, X, Y + B2 - 1, B2, 1, K.wh); pr(cc, X, Y, 1, B2, K.wh); pr(cc, X + B2 - 1, Y, 1, B2, K.wh); } }
@@ -157,8 +157,8 @@ function drawHangarGrid(c, t) {
       if (near) {
         cc.globalAlpha = 0.5; for (const k of heldChk.cells) for (const q of L.slots) if (q.gx === k[0] && q.gy === k[1]) pr(cc, AX + q.x * 2 + 1, AY + q.y * 2 + 1, B2 - 2, B2 - 2, (k[2] || !heldChk.ok) ? K.red : K.ok);
         cc.globalAlpha = 0.95; const c0 = partCells(hg.held.id, hg.held.rot)[0]; let q0 = null; for (const q of L.slots) if (q.gx === hx + c0[0] && q.gy === hy + c0[1]) q0 = q;
-        if (q0) drawPartPx(cc, hg.held.id, AX + (q0.x - c0[0] * BK + hb[0] * 2) * 2, AY + (q0.y - c0[1] * BK + hb[1] * 2) * 2, hg.held.rot, 2); cc.globalAlpha = 1;
-      } else { cc.globalAlpha = 0.95; drawPartPx(cc, hg.held.id, Math.round(A(m.x) - hb[0] * 8), Math.round(A(m.y) - hb[1] * 8), hg.held.rot, 2); cc.globalAlpha = 1; }
+        if (q0) drawPartPx(cc, hg.held.id, AX + (q0.x - c0[0] * BK + hb[0] * partPad(hg.held.id)) * 2, AY + (q0.y - c0[1] * BK + hb[1] * partPad(hg.held.id)) * 2, hg.held.rot, 2); cc.globalAlpha = 1;
+      } else { cc.globalAlpha = 0.95; drawPartPx(cc, hg.held.id, Math.round(A(m.x) - hb[0] * partCS(hg.held.id)), Math.round(A(m.y) - hb[1] * partCS(hg.held.id)), hg.held.rot, 2); cc.globalAlpha = 1; }
     }
   });
   // placing / picking
@@ -168,11 +168,14 @@ function drawHangarGrid(c, t) {
       const wantPlace = (m.pressed && !m.used) || (m.released && hg.pressCell && (hg.pressCell[0] !== hx || hg.pressCell[1] !== hy) && state.t - hg.pressT > 0.18);
       if (wantPlace) {
         m.used = true;
-        if (heldChk.ok) { G.parts.push({ id: hg.held.id, x: hx, y: hy, rot: hg.held.rot }); hg.held = null; hg.dirty = true; sfx('place'); sfx('weld'); hgSpark(m.x, m.y, 16); }
+        if (heldChk.ok) { if (PARTS[hg.held.id].cat === 'core') { const ck = cockpitSet(G, hg.held.id, hx, hy); if (ck.stowed) { hg.msg = 'Stowed ' + ck.stowed + ' block' + (ck.stowed > 1 ? 's' : '') + ' to make room for the cockpit.'; hg.msgT = 2.5; } } else G.parts.push({ id: hg.held.id, x: hx, y: hy, rot: hg.held.rot }); hg.held = null; hg.dirty = true; sfx('place'); sfx('weld'); hgSpark(m.x, m.y, 16); }
         else sfx('deny');
       }
     } else if (m.pressed && !m.used && inBox(HG.gx, HG.gy, HG.gw, HG.gh)) { m.used = true; hg.held = null; sfx('tick'); }
     if (m.released) hg.pressCell = null;
+  } else if (over && m.pressed && !m.used && hg.hoverPart === 0) {
+    m.used = true; hg.held = { id: G.parts[0].id, rot: 0, from: null }; hg.pressCell = [over.gx, over.gy]; hg.pressT = state.t; sfx('tick');
+    hg.msg = 'Move it inside the ◆ bay, or pick another cockpit from the CAB tab. A rig always keeps one.'; hg.msgT = 2.2;
   } else if (over && m.pressed && !m.used && hg.hoverPart > 0) {
     m.used = true; const p = gridRemove(G, hg.hoverPart);
     hg.held = { id: p.id, rot: p.rot, from: { x: p.x, y: p.y, rot: p.rot } }; hg.dirty = true; hg.hoverPart = -1;
@@ -182,17 +185,16 @@ function drawHangarGrid(c, t) {
   let info = '', col = COL.white;
   if (hg.msgT > 0 && hg.msg) { info = hg.msg; col = COL.red; }
   else if (hg.held) { info = PARTS[hg.held.id].name + ' — ' + SLOT_NAME[PARTS[hg.held.id].slot] + '. R rotates · click to place · right-click to stow'; col = COL.cyan; }
-  else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = 'Click a block, then a socket. Any block fits any socket; thrusters need ◀, plows ▶, fins ▲. Space launches.'; }
+  else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = 'Click a block, then a socket. Any block fits any socket; thrusters need ◀, plows ▶, fins ▲, the cockpit goes in the ◆ bay.'; }
   uiPanel(c, 196, 424, 568, 44, { fill: '#2E2622' });
   txt(c, info, 206, 426, 548, 40, { size: 13, align: 'center', color: col, wrap: true });
 }
 
 function drawHangarInventory(c) {
   uiPanel(c, 10, 52, 180, 424);
-  txt(c, 'BLOCKS', 20, 56, 46, 24, { size: 12, weight: 900, italic: true, color: COL.amber });
-  const tabs = ['ALL', 'HULL', 'MOUNT'];
-  const tx = [68, 96, 130], tw = [26, 32, 54];
-  for (let i = 0; i < 3; i++) if (uiButton(c, tabs[i], tx[i], 58, tw[i], 20, { size: 9, fill: hg.tab === i ? '#9C4E28' : '#4A4440', r: 4 })) { hg.tab = i; hg.scroll = 0; }
+  const tabs = ['ALL', 'HULL', 'MOUNT', 'CAB'];
+  const tx = [16, 52, 94, 146], tw = [34, 40, 50, 38];
+  for (let i = 0; i < 4; i++) if (uiButton(c, tabs[i], tx[i], 58, tw[i], 20, { size: 9, fill: hg.tab === i ? '#9C4E28' : '#4A4440', r: 4 })) { hg.tab = i; hg.scroll = 0; }
   const lst = hgInvList(), G = hgGrid(); hg.hoverInv = null;
   const counts = {}; for (const p of G.parts) counts[p.id] = (counts[p.id] || 0) + 1;
   for (let k = 0; k < 7; k++) {
@@ -202,9 +204,9 @@ function drawHangarInventory(c) {
     c.fillStyle = CAT_COL[d.cat]; c.fillRect(18, y + 4, 4, 36);
     drawPartIcon(c, id, 26, y + 4, 36);
     txt(c, d.name, 66, y + 3, 114, 20, { size: 12, weight: 800 });
-    txt(c, CAT_NAME[d.cat] + (d.slot === 'rear' ? ' · ◀' : d.slot === 'front' ? ' · ▶' : d.slot === 'top' ? ' · ▲' : ''), 66, y + 22, 76, 16, { size: 9, color: '#9A9186', weight: 600 });
-    const lim = partLimit(id), used = (counts[id] || 0) + (hg.held && hg.held.id === id ? 1 : 0), spare = lim > 900 || used < lim;
-    txt(c, lim > 900 ? '×' + (counts[id] || 0) + ' ∞' : (counts[id] || 0) + '/' + lim, 144, y + 22, 36, 16, { size: 11, font: 'mono', align: 'right', color: spare ? COL.amber : '#7A726A' });
+    txt(c, CAT_NAME[d.cat] + (d.slot === 'rear' ? ' · ◀' : d.slot === 'front' ? ' · ▶' : d.slot === 'top' ? ' · ▲' : d.slot === 'cockpit' ? ' · ◆' : ''), 66, y + 22, 72, 16, { size: 9, color: '#9A9186', weight: 600 });
+    const isCp = d.cat === 'core', lim = partLimit(id), used = (counts[id] || 0) + (hg.held && hg.held.id === id ? 1 : 0), spare = isCp || lim > 900 || used < lim;
+    txt(c, isCp ? (G.parts[0].id === id ? 'FITTED' : SHAPES[d.shape].length + ' ◆') : lim > 900 ? '×' + (counts[id] || 0) + ' ∞' : (counts[id] || 0) + '/' + lim, 140, y + 22, 40, 16, { size: isCp ? 9 : 11, font: 'mono', align: 'right', color: isCp && G.parts[0].id === id ? COL.cyan : spare ? COL.amber : '#7A726A' });
     if (hov) { hg.hoverInv = id; if (clicked(16, y, 168, 44)) { if (spare) { hg.held = { id: id, rot: 0, from: null }; hg.pressCell = null; sfx('tick'); } else { hg.msg = 'No spare ' + d.name + '. Its blueprint in the Market gives unlimited copies.'; hg.msgT = 2.5; sfx('deny'); } } }
   }
   if (lst.length > 7) {
@@ -227,6 +229,7 @@ function drawHangarStats(c, t) {
   txt(c, C.sub + ' · ' + LY.slots.length + ' sockets', 830, 78, 114, 13, { size: 9, color: COL.cyan, weight: 800 });
   if (uiButton(c, '◀', 830, 92, 26, 20, { size: 10, r: 4 })) hgSwapChassis(-1);
   if (uiButton(c, '▶', 860, 92, 26, 20, { size: 10, r: 4 })) hgSwapChassis(1);
+  txt(c, PARTS[hgGrid().parts[0].id].name, 889, 88, 56, 28, { size: 9, weight: 800, color: COL.cyan, wrap: true });
   txt(c, C.blurb, 780, 118, 162, 52, { size: 10, color: '#DED3BF', wrap: true, weight: 600, valign: 'top' });
   let y = 174;
   hgStatRow(c, y, 'TOP SPEED', st.topSpeed.toFixed(1) + ' m/s'); y += 16;

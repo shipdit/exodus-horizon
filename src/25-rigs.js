@@ -23,11 +23,12 @@ function rigPiece(c, fn, det) {
   const cv = makeCanvas(_rigW, _rigH), x = cv.getContext('2d'); x.imageSmoothingEnabled = false; fn(x); pxFinish(cv); if (det) det(x); c.drawImage(cv, 0, 0);
 }
 // An empty socket: a bolted hatch panel in the hull colour, so the bare craft still reads as a finished machine.
-// kind: i any block, r rear mount (thrusters), t top mount (fins/wings), f front mount (plows), b belly rack.
+// kind: i any block, r rear mount (thrusters), t top mount (fins/wings), f front mount (plows), b belly rack, c cockpit bay.
 function pxSocket(c, x, y, kind, P) {
   pr(c, x, y, BK, BK, K.soot); pr(c, x + 1, y + 1, BK - 2, BK - 2, P.sh); pr(c, x + 2, y + BK - 2, BK - 3, 1, P.main); pr(c, x + BK - 2, y + 2, 1, BK - 3, P.main);
   pd(c, x + 2, y + 2, K.b1); pd(c, x + BK - 3, y + 2, K.b1); pd(c, x + 2, y + BK - 3, K.b1); pd(c, x + BK - 3, y + BK - 3, K.b1);
-  const m = kind === 'r' ? K.r3 : kind === 't' ? K.bone : kind === 'f' ? K.b3 : kind === 'b' ? K.u4 : P.hi, cx = x + 5, cy = y + 5;
+  const m = kind === 'r' ? K.r3 : kind === 't' ? K.bone : kind === 'f' ? K.b3 : kind === 'b' ? K.u4 : kind === 'c' ? K.cy : P.hi, cx = x + 5, cy = y + 5;
+  if (kind === 'c') { pd(c, cx + 1, cy - 1, m); pd(c, cx, cy, m); pd(c, cx + 2, cy, m); pd(c, cx + 1, cy + 1, m); pd(c, cx + 1, cy, K.t1); pr(c, x + 1, y + 1, BK - 2, 1, K.t1); return; } // ◆ on a teal-edged hatch
   if (kind === 'r') { pd(c, cx, cy, m); pd(c, cx + 1, cy - 1, m); pd(c, cx + 1, cy + 1, m); pd(c, cx + 2, cy - 2, m); pd(c, cx + 2, cy + 2, m); }
   else if (kind === 'f') { pd(c, cx + 2, cy, m); pd(c, cx + 1, cy - 1, m); pd(c, cx + 1, cy + 1, m); pd(c, cx, cy - 2, m); pd(c, cx, cy + 2, m); }
   else if (kind === 't') { pd(c, cx + 1, cy - 1, m); pd(c, cx, cy, m); pd(c, cx + 2, cy, m); pd(c, cx - 1, cy + 1, m); pd(c, cx + 3, cy + 1, m); }
@@ -54,23 +55,22 @@ function slotRow(out, x0, y, gx0, gy, n, k, lv) { for (let i = 0; i < n; i++) ou
 const RIGS = {
   buggy: {
     w: 170, h: 80, ox: 84, oy: 48, ground: 76,
-    slots: (function () { const s = []; slotRow(s, 50, 6, 2, 0, 3, 't', [0, 0, 3]); slotRow(s, 38, 18, 1, 1, 5, 'i'); slotRow(s, 38, 30, 1, 2, 5, 'i'); slotRow(s, 26, 18, 0, 1, 1, 'r'); slotRow(s, 26, 30, 0, 2, 1, 'r'); slotRow(s, 110, 30, 7, 2, 2, 'i', [1, 2]); slotRow(s, 134, 18, 9, 1, 1, 'f'); slotRow(s, 134, 30, 9, 2, 1, 'f'); return s; })(),
+    slots: (function () { const s = []; slotRow(s, 50, 6, 2, 0, 3, 't', [0, 0, 3]); slotRow(s, 38, 18, 1, 1, 5, 'i'); slotRow(s, 38, 30, 1, 2, 5, 'i'); slotRow(s, 26, 18, 0, 1, 1, 'r'); slotRow(s, 26, 30, 0, 2, 1, 'r'); slotRow(s, 98, 18, 6, 1, 3, 'c'); slotRow(s, 98, 30, 6, 2, 3, 'c'); slotRow(s, 134, 18, 9, 1, 1, 'f'); slotRow(s, 134, 30, 9, 2, 1, 'f'); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { pline(x, 42, 44, 30, 58, K.i3, 3); pline(x, 22, 42, 30, 58, K.i2, 2); pline(x, 122, 44, 134, 58, K.i3, 3); pline(x, 146, 42, 134, 58, K.i2, 2); }, null);
-      rigPiece(c, function (x) { ppoly(x, [14, 40, 22, 40, 26, 44, 150, 44, 154, 40, 160, 40, 160, 48, 14, 48], K.i3); ppoly(x, [98, 30, 134, 30, 134, 44, 98, 44], P.main); pr(x, 132, 16, 16, 28, K.i2); pr(x, 148, 14, 4, 34, K.i4); pr(x, 146, 22, 6, 3, K.i4); pr(x, 146, 36, 6, 3, K.i4); },
-        function (x) { for (let i = 0; i < 10; i++) pd(x, 20 + i * 14, 46, K.b2); pr(x, 100, 41, 32, 1, P.sh); prust(x, 98, 31, 34, 12, 5, 0.03); pr(x, 157, 41, 2, 2, K.am); });
-      rigPiece(c, function (x) { pline(x, 100, 42, 90, 5, K.i4, 3); pline(x, 90, 5, 46, 5, K.i4, 3); pline(x, 46, 5, 24, 42, K.i4, 3); }, function (x) { pd(x, 90, 4, K.b3); pd(x, 46, 4, K.b3); });
-      rigPiece(c, function (x) { ppoly(x, [98, 30, 100, 16, 110, 18, 114, 30], K.i3); }, function (x) { ppoly(x, [101, 28, 102, 19, 108, 20, 111, 28], K.t2); ppoly(x, [102, 23, 103, 20, 107, 21, 108, 23], K.cy); pd(x, 104, 21, K.cyh); });
+      rigPiece(c, function (x) { ppoly(x, [14, 40, 22, 40, 26, 44, 150, 44, 154, 40, 160, 40, 160, 48, 14, 48], K.i3); ppoly(x, [96, 16, 136, 16, 136, 44, 96, 44], P.sh); pr(x, 132, 16, 16, 28, K.i2); pr(x, 148, 14, 4, 34, K.i4); pr(x, 146, 22, 6, 3, K.i4); pr(x, 146, 36, 6, 3, K.i4); },
+        function (x) { for (let i = 0; i < 10; i++) pd(x, 20 + i * 14, 46, K.b2); pr(x, 97, 17, 38, 1, P.main); pr(x, 157, 41, 2, 2, K.am); });
+      rigPiece(c, function (x) { pline(x, 95, 42, 90, 5, K.i4, 3); pline(x, 90, 5, 46, 5, K.i4, 3); pline(x, 46, 5, 24, 42, K.i4, 3); }, function (x) { pd(x, 90, 4, K.b3); pd(x, 46, 4, K.b3); });
     },
     front: function (c, a) { wheelAt(c, 30, 60, 16, a.rot); wheelAt(c, 134, 60, 16, a.rot); },
   },
   crawler: {
     w: 168, h: 88, ox: 82, oy: 58, ground: 84,
-    slots: (function () { const s = []; slotRow(s, 62, 8, 3, 0, 3, 't', [0, 0, 4]); slotRow(s, 50, 20, 2, 1, 5, 'i', [0, 0, 0, 1, 2]); slotRow(s, 38, 32, 1, 2, 6, 'i'); slotRow(s, 38, 44, 1, 3, 6, 'i'); slotRow(s, 26, 32, 0, 2, 1, 'r'); slotRow(s, 26, 44, 0, 3, 1, 'r'); slotRow(s, 110, 32, 7, 2, 1, 'f'); slotRow(s, 110, 44, 7, 3, 1, 'f'); return s; })(),
+    slots: (function () { const s = []; slotRow(s, 62, 8, 3, 0, 3, 't', [0, 0, 4]); slotRow(s, 50, 20, 2, 1, 3, 'i', [0, 0, 1]); slotRow(s, 86, 20, 5, 1, 3, 'c'); slotRow(s, 86, 32, 5, 2, 3, 'c'); slotRow(s, 38, 32, 1, 2, 4, 'i'); slotRow(s, 38, 44, 1, 3, 7, 'i', [0, 0, 0, 0, 0, 0, 2]); slotRow(s, 26, 32, 0, 2, 1, 'r'); slotRow(s, 26, 44, 0, 3, 1, 'r'); slotRow(s, 122, 32, 8, 2, 1, 'f'); slotRow(s, 122, 44, 8, 3, 1, 'f'); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { pr(x, 28, 10, 5, 22, K.r1); pr(x, 36, 14, 4, 18, K.r1); }, function (x) { pr(x, 27, 9, 7, 2, K.soot); pr(x, 35, 13, 6, 2, K.soot); pd(x, 30, 16, K.r3); });              // exhaust stacks
-      rigPiece(c, function (x) { ppoly(x, [20, 30, 124, 30, 142, 44, 138, 58, 20, 58], P.main); }, function (x) { pr(x, 22, 55, 114, 1, P.sh); for (let i = 0; i < 9; i++) pd(x, 24 + i * 13, 56, K.b2); pline(x, 124, 31, 140, 44, P.hi, 1); prust(x, 22, 32, 116, 24, 9, 0.02); pr(x, 132, 46, 3, 3, K.am); }); // hull + glacis
-      rigPiece(c, function (x) { ppoly(x, [46, 18, 112, 18, 122, 30, 46, 30], P.sh); ppoly(x, [58, 6, 100, 6, 106, 18, 58, 18], P.main); }, function (x) { pr(x, 112, 22, 6, 3, K.soot); pr(x, 113, 23, 4, 1, K.cy); pd(x, 60, 8, K.b2); pd(x, 98, 8, K.b2); pr(x, 48, 27, 70, 1, K.soot); });   // casemate + cupola, vision slit
+      rigPiece(c, function (x) { ppoly(x, [20, 30, 138, 30, 148, 44, 142, 58, 20, 58], P.main); }, function (x) { pr(x, 22, 55, 118, 1, P.sh); for (let i = 0; i < 9; i++) pd(x, 24 + i * 13, 56, K.b2); pline(x, 138, 31, 146, 43, P.hi, 1); prust(x, 22, 32, 116, 24, 9, 0.02); pr(x, 138, 47, 3, 3, K.am); }); // hull + glacis
+      rigPiece(c, function (x) { ppoly(x, [46, 18, 124, 18, 130, 30, 46, 30], P.sh); ppoly(x, [58, 6, 100, 6, 106, 18, 58, 18], P.main); }, function (x) { pd(x, 60, 8, K.b2); pd(x, 98, 8, K.b2); pr(x, 48, 27, 70, 1, K.soot); });   // casemate + cupola, vision slit
     },
     front: function (c, a) { // full-length track: sprockets, road wheels, moving treads, mud guard
       const x0 = 12, w = 136, y0 = 57, th = 27; // overlaps the hull floor by two rows: the track is bolted on, not hanging under it
@@ -84,35 +84,35 @@ const RIGS = {
   },
   skiff: {
     w: 190, h: 76, ox: 92, oy: 48, ground: 70,
-    slots: (function () { const s = []; slotRow(s, 62, 18, 4, 0, 4, 't', [0, 0, 0, 3]); slotRow(s, 14, 33, 0, 1, 1, 'r'); slotRow(s, 26, 33, 1, 1, 9, 'i', [0, 0, 0, 0, 0, 0, 0, 1, 2]); slotRow(s, 74, 48, 5, 2, 2, 'b', [4, 4]); return s; })(),
+    slots: (function () { const s = []; slotRow(s, 62, 18, 4, 0, 4, 't', [0, 0, 0, 3]); slotRow(s, 14, 33, 0, 1, 1, 'r'); slotRow(s, 26, 33, 1, 1, 8, 'i', [0, 0, 0, 0, 0, 0, 0, 1]); slotRow(s, 122, 21, 9, 0, 3, 'c'); slotRow(s, 122, 33, 9, 1, 3, 'c'); slotRow(s, 74, 48, 5, 2, 2, 'b', [4, 4]); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { ppoly(x, [4, 34, 2, 14, 12, 14, 26, 32], P.sh); }, function (x) { pr(x, 5, 17, 7, 2, P.accent); });                                                        // tail fin
       rigPiece(c, function (x) { for (const px of [34, 88, 142]) { pr(x, px - 3, 48, 3, 8, K.i3); pr(x, px + 14, 48, 3, 8, K.i3); pr(x, px - 8, 54, 30, 6, K.i4); } }, function (x) { for (const px of [34, 88, 142]) pr(x, px - 6, 58, 26, 1, K.cy); }); // hover pods
-      rigPiece(c, function (x) { ppoly(x, [8, 32, 150, 32, 172, 37, 186, 43, 172, 48, 10, 48], P.main); }, function (x) { pr(x, 12, 45, 160, 1, P.sh); for (let i = 0; i < 11; i++) pd(x, 16 + i * 15, 46, K.b2); prust(x, 138, 33, 34, 12, 2, 0.03); pr(x, 176, 42, 3, 2, K.am); });  // sled hull
+      rigPiece(c, function (x) { ppoly(x, [8, 32, 160, 32, 176, 37, 188, 43, 176, 48, 10, 48], P.main); }, function (x) { pr(x, 12, 45, 164, 1, P.sh); for (let i = 0; i < 11; i++) pd(x, 16 + i * 15, 46, K.b2); prust(x, 158, 34, 20, 12, 2, 0.04); pr(x, 180, 42, 3, 2, K.am); });  // sled hull
       rigPiece(c, function (x) { ppoly(x, [56, 32, 60, 17, 112, 17, 118, 32], P.sh); }, null);                                                                                           // dorsal spine
-      rigPiece(c, function (x) { ppoly(x, [138, 32, 144, 22, 160, 22, 172, 32], K.i3); }, function (x) { ppoly(x, [142, 31, 146, 24, 159, 24, 168, 31], K.t2); ppoly(x, [144, 29, 147, 25, 155, 25, 155, 27, 146, 29], K.cy); pr(x, 153, 24, 1, 8, K.soot); pd(x, 148, 26, K.cyh); }); // canopy
+      rigPiece(c, function (x) { ppoly(x, [117, 32, 120, 19, 160, 19, 167, 32], P.sh); }, function (x) { pr(x, 121, 20, 39, 1, P.main); });                                                  // cockpit bay housing
     },
     behind: function (c, a) { const R = RIGS.skiff, gh = R.ground - 60; for (let i = 0; i < 3; i++) { const px = [34, 88, 142][i], fl = (Math.floor(a.t * 12) + i) & 1; pr(c, px - 6, 60, 27, gh, K.t2); pchecker(c, px - 6 + fl, 60, 26, gh, K.cy); pchecker(c, px - 2 + (fl ^ 1), 60, 18, gh, K.cyh); } },
   },
   strider: {
-    w: 156, h: 60, ox: 72, oy: 52, ground: 108,
-    slots: (function () { const s = []; slotRow(s, 50, 6, 2, 0, 3, 't', [0, 0, 3]); slotRow(s, 38, 18, 1, 1, 6, 'i'); slotRow(s, 38, 30, 1, 2, 6, 'i'); slotRow(s, 26, 18, 0, 1, 1, 'r'); slotRow(s, 26, 30, 0, 2, 1, 'r'); slotRow(s, 110, 18, 7, 1, 1, 'f', [1]); slotRow(s, 110, 30, 7, 2, 1, 'f', [1]); return s; })(),
+    w: 168, h: 60, ox: 72, oy: 52, ground: 108,
+    slots: (function () { const s = []; slotRow(s, 50, 6, 2, 0, 3, 't', [0, 0, 3]); slotRow(s, 38, 18, 1, 1, 6, 'i'); slotRow(s, 38, 30, 1, 2, 6, 'i'); slotRow(s, 26, 18, 0, 1, 1, 'r'); slotRow(s, 26, 30, 0, 2, 1, 'r'); slotRow(s, 110, 18, 7, 1, 3, 'c'); slotRow(s, 110, 30, 7, 2, 3, 'c'); slotRow(s, 146, 18, 10, 1, 1, 'f', [1]); slotRow(s, 146, 30, 10, 2, 1, 'f', [1]); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { ppoly(x, [20, 18, 124, 16, 124, 44, 108, 52, 36, 52, 20, 44], P.main); pr(x, 46, 4, 44, 14, P.sh); }, function (x) { pr(x, 22, 41, 100, 1, P.sh); for (let i = 0; i < 8; i++) pd(x, 26 + i * 13, 43, K.b2); prust(x, 22, 20, 100, 22, 4, 0.02); pr(x, 40, 48, 8, 4, K.i2); pr(x, 96, 48, 8, 4, K.i2); }); // gun deck + hip plates
-      rigPiece(c, function (x) { ppoly(x, [122, 14, 138, 16, 150, 26, 152, 36, 146, 44, 122, 44], P.main); }, function (x) { ppoly(x, [128, 18, 137, 19, 146, 27, 148, 33, 128, 33], K.soot); ppoly(x, [129, 19, 137, 20, 145, 28, 146, 32, 129, 32], K.t2); ppoly(x, [130, 20, 136, 21, 140, 25, 130, 25], K.cy); pd(x, 132, 22, K.cyh); pr(x, 146, 38, 3, 3, K.am); pr(x, 126, 40, 18, 1, P.accent); }); // head / cockpit
+      rigPiece(c, function (x) { ppoly(x, [108, 14, 150, 14, 162, 20, 162, 42, 156, 46, 108, 46], P.sh); }, function (x) { pr(x, 110, 15, 40, 1, P.main); pr(x, 110, 44, 44, 1, P.accent); pr(x, 158, 42, 3, 2, K.am); }); // head: cockpit bay housing + chin mount
     },
     legs: [44, 100], // hip x positions (px) on the hull bottom
   },
   glider: {
     w: 204, h: 80, ox: 100, oy: 48, ground: 76,
-    slots: (function () { const s = []; slotRow(s, 56, 10, 2, 0, 5, 't', [0, 0, 0, 1, 2]); slotRow(s, 34, 34, 0, 1, 1, 'r'); slotRow(s, 46, 34, 1, 1, 7, 'i'); slotRow(s, 70, 46, 3, 2, 3, 'b', [3, 3, 4]); return s; })(),
+    slots: (function () { const s = []; slotRow(s, 56, 10, 2, 0, 5, 't', [0, 0, 0, 1, 2]); slotRow(s, 34, 34, 0, 1, 1, 'r'); slotRow(s, 46, 34, 1, 1, 7, 'i'); slotRow(s, 132, 22, 8, 0, 3, 'c'); slotRow(s, 132, 34, 8, 1, 3, 'c'); slotRow(s, 70, 46, 3, 2, 3, 'b', [3, 3, 4]); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { ppoly(x, [18, 36, 8, 6, 24, 6, 44, 32], P.sh); ppoly(x, [2, 32, 30, 30, 34, 36, 4, 37], K.i4); }, function (x) { pr(x, 12, 10, 10, 2, P.accent); pr(x, 14, 14, 9, 1, K.r2); });
       rigPiece(c, function (x) { pline(x, 74, 58, 70, 68, K.i3, 3); pline(x, 150, 45, 154, 68, K.i3, 3); pline(x, 28, 42, 24, 70, K.i3, 2); }, null);
       rigPiece(c, function (x) { pr(x, 58, 20, 10, 14, K.i3); pr(x, 106, 20, 10, 14, K.i3); pline(x, 68, 32, 106, 22, K.i2, 2); pline(x, 68, 22, 106, 32, K.i2, 2); }, function (x) { pd(x, 60, 24, K.b2); pd(x, 65, 29, K.b2); pd(x, 108, 24, K.b2); pd(x, 113, 29, K.b2); }); // wing pylons + cross brace
       rigPiece(c, function (x) { ppoly(x, [16, 38, 34, 32, 158, 32, 176, 35, 190, 41, 176, 47, 158, 48, 44, 48, 24, 44], P.main); pr(x, 68, 46, 40, 14, K.i2); }, function (x) { pr(x, 30, 45, 132, 1, P.sh); for (let i = 0; i < 9; i++) pd(x, 40 + i * 14, 33, K.b2); pr(x, 160, 34, 1, 13, P.sh); prust(x, 132, 33, 28, 14, 3, 0.03); });
-      rigPiece(c, function (x) { ppoly(x, [132, 33, 140, 23, 158, 23, 170, 33], K.i3); }, function (x) { ppoly(x, [136, 32, 142, 25, 157, 25, 166, 32], K.t2); ppoly(x, [138, 30, 143, 26, 152, 26, 152, 28, 140, 30], K.cy); pr(x, 149, 25, 1, 8, K.soot); pd(x, 144, 27, K.cyh); });
-      rigPiece(c, function (x) { ppoly(x, [40, 9, 122, 9, 140, 23, 50, 23], K.i6); }, function (x) { ppoly(x, [42, 10, 121, 10, 124, 12, 44, 12], K.bone); pr(x, 52, 22, 84, 1, K.r2); pr(x, 44, 14, 6, 6, P.accent); for (let i = 0; i < 2; i++) pline(x, 122 + i * 6, 12 + i * 4, 128 + i * 6, 21, K.i4, 1); });
+      rigPiece(c, function (x) { ppoly(x, [127, 33, 130, 20, 170, 20, 175, 33], P.sh); }, function (x) { pr(x, 131, 21, 39, 1, P.main); }); // cockpit bay housing
+      rigPiece(c, function (x) { ppoly(x, [40, 9, 120, 9, 128, 19, 128, 23, 50, 23], K.i6); }, function (x) { ppoly(x, [42, 10, 119, 10, 121, 12, 44, 12], K.bone); pr(x, 52, 22, 74, 1, K.r2); pr(x, 44, 14, 6, 6, P.accent); });
     },
     front: function (c, a) {
       wheelAt(c, 70, 70, 6, a.rot * 2); wheelAt(c, 154, 70, 6, a.rot * 2); wheelAt(c, 24, 72, 3, a.rot * 3);
@@ -121,14 +121,14 @@ const RIGS = {
   },
   gyro: {
     w: 196, h: 92, ox: 98, oy: 58, ground: 88,
-    slots: (function () { const s = []; slotRow(s, 80, 20, 5, 0, 3, 't'); slotRow(s, 74, 32, 4, 1, 4, 'i'); slotRow(s, 74, 44, 4, 2, 4, 'i'); slotRow(s, 26, 32, 0, 1, 3, ['r', 'i', 'i'], [0, 0, 1]); slotRow(s, 86, 56, 5, 3, 2, 'b', [2, 3]); return s; })(),
+    slots: (function () { const s = []; slotRow(s, 80, 20, 5, 0, 3, 't'); slotRow(s, 74, 32, 4, 1, 4, 'i'); slotRow(s, 74, 44, 4, 2, 4, 'i'); slotRow(s, 26, 32, 0, 1, 3, ['r', 'i', 'i'], [0, 0, 1]); slotRow(s, 122, 32, 8, 1, 3, 'c'); slotRow(s, 122, 44, 8, 2, 3, 'c'); slotRow(s, 86, 56, 5, 3, 2, 'b', [2, 3]); return s; })(),
     base: function (c, P) {
       rigPiece(c, function (x) { ppoly(x, [4, 40, 10, 12, 20, 12, 30, 34, 30, 44], P.sh); ppoly(x, [22, 34, 76, 30, 76, 46, 22, 42], K.i3); }, function (x) { pr(x, 12, 16, 6, 2, P.accent); for (let i = 0; i < 5; i++) pd(x, 30 + i * 9, 37, K.b2); pline(x, 24, 40, 74, 44, K.i1, 1); });
       rigPiece(c, function (x) { pline(x, 82, 58, 76, 84, K.i3, 3); pline(x, 116, 58, 124, 84, K.i3, 3); pr(x, 64, 84, 78, 3, K.i4); ppoly(x, [142, 87, 148, 80, 150, 80, 150, 83, 146, 87], K.i4); }, null);
       rigPiece(c, function (x) { ppoly(x, [70, 32, 76, 28, 124, 28, 124, 58, 76, 58, 70, 52], P.main); ppoly(x, [74, 28, 80, 16, 118, 16, 122, 28], P.sh); pr(x, 84, 56, 28, 14, K.i2); pr(x, 64, 20, 14, 5, K.r2); },
         function (x) { pd(x, 72, 34, K.b2); pd(x, 72, 50, K.b2); pr(x, 64, 21, 3, 3, K.soot); });
-      rigPiece(c, function (x) { ppoly(x, [122, 28, 138, 28, 152, 36, 158, 46, 154, 56, 122, 58], P.main); },
-        function (x) { ppoly(x, [126, 31, 137, 31, 149, 38, 154, 46, 126, 46], K.soot); ppoly(x, [127, 32, 137, 32, 148, 39, 152, 45, 127, 45], K.t2); ppoly(x, [128, 33, 136, 33, 143, 37, 128, 37], K.cy); pr(x, 137, 32, 1, 14, K.soot); pd(x, 130, 34, K.cyh); pd(x, 131, 34, K.cyh); pr(x, 150, 50, 3, 3, K.am); pd(x, 150, 50, K.b4); pr(x, 126, 50, 20, 1, P.accent); });
+      rigPiece(c, function (x) { ppoly(x, [122, 28, 154, 28, 164, 36, 164, 52, 158, 58, 122, 58], P.sh); },
+        function (x) { pr(x, 124, 29, 30, 1, P.main); pr(x, 160, 46, 3, 3, K.am); pd(x, 160, 46, K.b4); }); // nose: cockpit bay housing
       rigPiece(c, function (x) { pr(x, 96, 6, 4, 12, K.i4); pr(x, 92, 12, 12, 4, K.i3); pr(x, 94, 3, 8, 4, K.b2); pr(x, 14, 22, 3, 3, K.b3); }, null);
     },
     front: function (c, a) {
@@ -138,8 +138,9 @@ const RIGS = {
   },
 };
 function rigPaint() { return curPaint(); }
+function partInHull(id) { const sl = PARTS[id].slot; return sl === 'int' || sl === 'ext' || sl === 'cockpit'; } // not a special mount: stays put during the hangar flourish
 function rigSlots(ch, step) { return RIGS[ch].slots.filter(function (s) { return s.lv <= step; }); }
-// Baked body: base hull + sockets + cowls + parts, at native scale. parts = [{id,x,y,rot}] in grid coords (the core has no cells).
+// Baked body: base hull + sockets + cowls + parts, at native scale. parts = [{id,x,y,rot}] in grid coords (part 0 is the cockpit).
 function rigBake(ch, parts, step, skipKinds) {
   const R = RIGS[ch], P = rigPaint(), cv = makeCanvas(R.w, R.h), c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
   _rigW = R.w; _rigH = R.h;
@@ -147,14 +148,15 @@ function rigBake(ch, parts, step, skipKinds) {
   c.drawImage(spr(bkey, R.w, R.h, function (b) { R.base(b, P); }), 0, 0);
   const slots = rigSlots(ch, step), at = {}; for (let i = 0; i < slots.length; i++) at[slots[i].gx + ',' + slots[i].gy] = i;
   const fill = {};
-  for (const p of parts) { if (p.id === 'core') continue; if (skipKinds && PARTS[p.id].slot !== 'int' && PARTS[p.id].slot !== 'ext') continue; for (const k of partCells(p.id, p.rot)) { const j = at[(p.x + k[0]) + ',' + (p.y + k[1])]; if (j != null) fill[j] = 1; } }
+  for (const p of parts) { if (skipKinds && !partInHull(p.id)) continue; for (const k of partCells(p.id, p.rot)) { const j = at[(p.x + k[0]) + ',' + (p.y + k[1])]; if (j != null) fill[j] = 1; } }
   for (let i = 0; i < slots.length; i++) { const s = slots[i]; if (!fill[i]) pxSocket(c, s.x, s.y, s.k, P); }
   const has = function (gx, gy) { const j = at[gx + ',' + gy]; return j != null && fill[j]; };
-  for (let i = 0; i < slots.length; i++) { const s = slots[i]; if (fill[i]) pxCowl(c, s.x, s.y, { u: has(s.gx, s.gy - 1), d: has(s.gx, s.gy + 1), l: has(s.gx - 1, s.gy), r: has(s.gx + 1, s.gy) }, P); }
+  const own = {}; for (const k of partCells(parts[0].id, 0)) { const j = at[(parts[0].x + k[0]) + ',' + (parts[0].y + k[1])]; if (j != null && PARTS[parts[0].id].cat === 'core') own[j] = 1; } // the cockpit is its own plating: no cowl
+  for (let i = 0; i < slots.length; i++) { const s = slots[i]; if (fill[i] && !own[i]) pxCowl(c, s.x, s.y, { u: has(s.gx, s.gy - 1), d: has(s.gx, s.gy + 1), l: has(s.gx - 1, s.gy), r: has(s.gx + 1, s.gy) }, P); }
   for (const p of parts) { // the part sits inside its cowl: 8 px art centred in the 12 px block
-    if (p.id === 'core') continue; if (skipKinds && PARTS[p.id].slot !== 'int' && PARTS[p.id].slot !== 'ext') continue;
+    if (skipKinds && !partInHull(p.id)) continue;
     const s0 = slots[at[p.x + ',' + p.y]], bw = partBox(p.id, p.rot); if (!s0 && !rigPartPx(ch, step, p)) continue;
-    const o = rigPartPx(ch, step, p); drawPartPx(c, p.id, o[0] + bw[0] * 2, o[1] + bw[1] * 2, p.rot, 1);
+    const o = rigPartPx(ch, step, p), pad = partPad(p.id); drawPartPx(c, p.id, o[0] + bw[0] * pad, o[1] + bw[1] * pad, p.rot, 1);
   }
   if (typeof finishPass === 'function') finishPass(cv, state.save.finish | 0, P);
   return { cv: cv, ch: ch, w: R.w, h: R.h };

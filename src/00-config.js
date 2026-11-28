@@ -123,13 +123,14 @@ CFG.ENEMY = {
   spire: { name: 'Storm Spire', hp: 90, r: 1.3, cost: 5, dmg: 16, cd: 5, tele: 0.9, band: 3.2, scrap: 6, volt: 2, slag: 1 },
 };
 CFG.SPAWN = { startX: 170, chunk: 100, budget: [3.2, 5, 6.5, 8, 9], growth: 0.12, actHp: [1, 1.6, 2.4, 3.4, 4.5], actDmg: [1, 1.4, 1.9, 2.5, 3.2], maxAlive: [12, 14, 16, 20, 20], ahead: 110 };
-CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [9, 18, 22, 26, 30], fade: 0.72, crude: 4, preBoss: 150 }; // flat fuel units per act
+CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [8, 18, 22, 26, 30], fade: 0.72, crude: 4, preBoss: 150 }; // flat fuel units per act
 CFG.SIPHON = { range: 16, rate: 6, fuelShare: 0.15, capPerSec: 14 };
 CFG.PICKUP = { radius: 5, life: 16, max: 80, debris: 2, barrel: 3, voltFrom: 1500 };
 CFG.COMBAT = { comboTime: 2.5, ramSelf: 0.3, contactR: 1.5, eliteHp: 1.8 };
 
+CFG.COCKPIT = { lane: 0.5 };   // share of a direct hit that reaches the cockpit block
 CFG.FEAT_TELE = 5;       // Telemetry paid for each feat
-CFG.TANK_STACK = 0.88;   // each extra copy of the same tank holds 12% less than the one before (plumbing loss)
+CFG.TANK_STACK = 0.78;   // each extra copy of the same tank holds 22% less than the one before (plumbing loss)
 // ---- world hazards, bosses, Act V (Phase 5) ----
 CFG.HAZ = {
   gapFrom: 5150, gapEvery: [260, 420], gapW: [9, 17], winchDrive: 0.2, winchSpeed: 0.6,

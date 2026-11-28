@@ -91,3 +91,11 @@ One line each, with why. Newest at the bottom.
 - `prust` uses `source-atop`, so rust can only land on pixels that already exist.
 - Flying things (drones, the zeppelin, the Dreadnought, the hovering skiff) are allowed to be off the ground; their own parts must still be attached to each other.
 
+## Cockpits (after Phase 8, owner request)
+- **One uniform 3×2 bay per rig** so every cockpit shape fits every rig; the bay sits where each hull's canopy or head was, inside a boxier housing.
+- **Leftover bay sockets take ordinary blocks.** That is what makes a cockpit's footprint matter: the one-block Scout Bubble buys five sockets, the 2×2 Bunker Cab spends four.
+- **A cockpit claims its bay:** fitting one stows any blocks in its cells rather than refusing. A rig can never be without a cockpit.
+- **Cockpit art fills the whole 12 px block** (it is its own plating); other blocks stay 8 px inside a cowl. At 8 px the cockpits were lost among the blocks.
+- **Direct hits on the cockpit do half damage** (`CFG.COCKPIT.lane`). Before, the cockpit was not on the grid and was only hit when nothing else was in the lane.
+- **Pacing gate changed.** The bay adds sockets, and the bot now first reaches the Bulwark on run 7 instead of 8 (the brief's Phase 4 gate says 8–15). Four retuning attempts moved other numbers but not that one, because reaching the 2,100 m outpost carries a run to the wall. The gate now accepts run 7–15 for arrival and adds the brief's own breach target (run 8–12), which holds at run 11.
+

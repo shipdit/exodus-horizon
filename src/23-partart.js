@@ -47,12 +47,22 @@ const PART_PX = {
   glider_wing: function (B, R, D, P) { for (let y = 1; y < 8; y++) { const x1 = Math.min(24, 9 + Math.floor((y - 1) * 2.6)), x0 = Math.floor((y - 1) * 0.4); R(x0, y, x1 - x0, 1, y === 1 ? K.bone : K.i6); D(x1 - 1, y, K.soot); } R(0, 0, 9, 1, K.soot); for (const x of [4, 9, 14, 19]) R(x, 3 + Math.floor(x / 6), 1, 5 - Math.floor(x / 6), K.i4); R(2, 5, 18, 1, K.r2); R(0, 7, 24, 1, K.i2); },
   armor_plate: function (B, R, D) { B(0, 0, 8, 8, K.i4, K.i6, K.i2, { rivets: true }); R(3, 3, 2, 2, K.i5); D(3, 3, K.bone); D(5, 5, K.r2); D(2, 5, K.r1); },
   shield_projector: function (B, R, D) { B(0, 9, 16, 7, K.i3, K.i5, K.i1, { rivets: true }); R(7, 4, 2, 6, K.u4); R(5, 8, 6, 2, K.u2); for (const q of [[2, 7], [3, 5], [4, 3], [6, 2], [9, 2], [11, 3], [12, 5], [13, 7]]) D(q[0], q[1], K.cy); D(7, 1, K.cyh); D(8, 1, K.cyh); D(7, 4, K.wh); D(4, 12, K.cy); D(11, 12, K.cy); },
+  // ---- cockpits: drawn at the full 12 px block (they are their own plating), one distinct shape each ----
+  cp_cab: function (B, R, D, P) { R(0, 1, 24, 11, K.soot); R(1, 2, 22, 9, P.main); R(1, 2, 22, 1, P.hi); R(8, 3, 15, 6, K.soot); R(9, 4, 13, 4, K.t2); R(10, 4, 11, 2, K.cy); D(11, 4, K.cyh); D(12, 4, K.cyh); D(13, 5, K.cyh); R(16, 4, 1, 4, K.soot); R(2, 4, 5, 6, P.sh); D(5, 7, K.b3); R(3, 0, 4, 2, K.soot); R(4, 0, 2, 1, K.am); R(1, 10, 22, 1, P.sh); R(9, 10, 12, 1, P.accent); },
+  cp_bubble: function (B, R, D, P) { R(3, 0, 6, 1, K.soot); R(2, 1, 8, 1, K.soot); R(1, 2, 10, 7, K.soot); R(3, 1, 6, 1, K.cy); R(2, 2, 8, 6, K.cy); R(2, 7, 8, 1, K.t2); R(3, 3, 1, 3, K.cyh); D(4, 2, K.wh); D(5, 2, K.cyh); R(6, 5, 3, 3, K.t1); D(7, 5, K.b3); R(0, 9, 12, 3, K.soot); R(1, 10, 10, 1, P.main); D(2, 10, K.b2); D(9, 10, K.b2); },
+  cp_bunker: function (B, R, D, P) { R(0, 0, 24, 24, K.soot); B(1, 1, 22, 22, K.i3, K.i5, K.i1, { rivets: true }); R(8, 2, 8, 3, K.i4); R(8, 5, 8, 1, K.soot); D(11, 3, K.b3); R(3, 9, 18, 5, K.soot); R(4, 10, 16, 3, K.t1); R(5, 11, 14, 1, K.cy); D(6, 11, K.cyh); D(7, 11, K.cyh); R(12, 9, 1, 5, K.soot); R(2, 16, 20, 1, K.i1); for (let i = 0; i < 6; i++) R(3 + i * 3, 19, 2, 2, K.b3); D(19, 6, K.r2); D(19, 7, K.r1); D(4, 17, K.r2); D(4, 18, K.r1); },
+  cp_gunner: function (B, R, D, P) { R(1, 1, 9, 9, K.soot); R(2, 2, 7, 7, K.i4); R(2, 2, 7, 1, K.i6); R(8, 3, 4, 3, K.soot); R(8, 6, 4, 3, K.soot); R(8, 4, 4, 1, K.i6); R(8, 7, 4, 1, K.i6); R(3, 4, 3, 3, K.soot); D(4, 5, K.red); D(4, 4, K.rdh); R(4, 10, 4, 2, K.i2); R(0, 12, 12, 12, K.soot); R(1, 13, 10, 10, P.main); R(1, 13, 10, 1, P.hi); R(3, 15, 8, 5, K.soot); R(4, 16, 6, 3, K.t2); R(5, 16, 4, 1, K.cy); D(5, 16, K.cyh); for (let i = 0; i < 4; i++) R(2 + i * 2, 21, 1, 1, K.b3); },
+  cp_bridge: function (B, R, D, P) { R(0, 0, 12, 24, K.soot); R(1, 1, 10, 22, P.main); R(1, 1, 10, 1, P.hi); R(2, 3, 9, 4, K.soot); R(3, 4, 7, 2, K.cy); D(4, 4, K.cyh); D(5, 4, K.cyh); R(2, 9, 9, 4, K.soot); R(3, 10, 7, 2, K.t2); R(4, 10, 4, 1, K.cy); R(5, 0, 2, 1, K.b3); R(12, 12, 12, 12, K.soot); R(11, 13, 12, 10, P.main); R(12, 13, 11, 1, P.hi); R(14, 15, 9, 4, K.soot); R(15, 16, 7, 2, K.cy); D(16, 16, K.cyh); R(1, 18, 22, 1, P.sh); D(3, 20, K.ok); D(5, 20, K.red); D(7, 20, K.am); R(14, 21, 7, 1, P.accent); },
+  cp_dart: function (B, R, D, P) { R(0, 5, 36, 7, K.soot); R(1, 6, 34, 5, P.main); R(1, 6, 34, 1, P.hi); R(8, 0, 18, 1, K.soot); R(6, 1, 22, 5, K.soot); R(7, 2, 20, 4, K.t2); R(9, 1, 16, 1, K.cy); R(8, 2, 18, 2, K.cy); D(10, 2, K.cyh); D(11, 2, K.cyh); D(12, 2, K.wh); R(16, 1, 1, 5, K.soot); R(22, 1, 1, 5, K.soot); R(33, 7, 3, 2, K.i5); R(2, 9, 30, 1, P.accent); R(1, 10, 34, 1, P.sh); D(1, 8, K.am); },
   magnet_coil: function (B, R, D) { R(0, 0, 8, 8, K.soot); R(1, 1, 6, 2, K.red); R(1, 1, 2, 5, K.red); R(5, 1, 2, 5, K.red); R(3, 3, 2, 5, K.soot); R(1, 6, 2, 1, K.bone); R(5, 6, 2, 1, K.bone); D(1, 1, K.rdh); D(3, 1, K.b3); D(4, 2, K.b3); },
 };
-// Canonical sprite for a part (cached per paint), at native 8 px cells.
+// Canonical sprite for a part (cached per paint): 8 px cells for blocks (they sit in a cowl), the full 12 px for cockpits.
+function partCS(id) { return PARTS[id].cat === 'core' ? 12 : 8; }
+function partPad(id) { return PARTS[id].cat === 'core' ? 0 : 2; } // inset of the artwork inside each 12 px block
 function partSpr(id) {
   const d = PARTS[id], b = partBox(id, 0), P = curPaint();
-  return spr('part|' + id + '|' + (state.save.paint | 0), b[0] * 8, b[1] * 8, function (c) {
+  const cs = partCS(id);
+  return spr('part|' + id + '|' + (state.save.paint | 0), b[0] * cs, b[1] * cs, function (c) {
     const fn = PART_PX[id];
     const Bx = function (x, y, w, h, base, hi, sh, o) { pbox(c, x, y, w, h, base, hi, sh, o); }, Rx = function (x, y, w, h, col) { pr(c, x, y, w, h, col); }, Dx = function (x, y, col) { pd(c, x, y, col); };
     if (fn) fn(Bx, Rx, Dx, P, c, 0, 0); else for (const k of SHAPES[d.shape]) pbox(c, k[0] * 8, k[1] * 8, 8, 8, CAT_COL[d.cat] || K.i4, K.bone, K.i1);

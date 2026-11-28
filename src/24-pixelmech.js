@@ -1,7 +1,7 @@
 // 24-pixelmech: shared pixel-sprite helpers for parts and wheels (the rigs themselves live in 25-rigs.js).
 const CS = 8; // art px of part artwork per grid cell (a block is 12 px: the part plus its cowl)
 function drawPartPx(c, id, x, y, rot, k) { // x,y = top-left art px of the rotated artwork, k = integer scale
-  const cv = partSpr(id), bw = partBox(id, 0), r = rot & 3;
+  const cv = partSpr(id), bw = partBox(id, 0), r = rot & 3, CS = partCS(id);
   c.save(); c.translate(x, y); c.scale(k || 1, k || 1);
   if (r === 1) { c.translate(bw[1] * CS, 0); c.rotate(Math.PI / 2); } else if (r === 2) { c.translate(bw[0] * CS, bw[1] * CS); c.rotate(Math.PI); } else if (r === 3) { c.translate(0, bw[0] * CS); c.rotate(-Math.PI / 2); }
   c.drawImage(cv, 0, 0); c.restore();
@@ -9,7 +9,10 @@ function drawPartPx(c, id, x, y, rot, k) { // x,y = top-left art px of the rotat
 // Icon in a logical-px box (hangar list, market cards): the native sprite at the largest whole-number scale that fits.
 function drawPartIcon(c, id, lx, ly, lsize) {
   const cv = partSpr(id), box = A(lsize), k = Math.max(1, Math.floor(box / Math.max(cv.width, cv.height)));
-  art(c, function (cc) { cc.drawImage(cv, A(lx) + ((box - cv.width * k) >> 1), A(ly) + ((box - cv.height * k) >> 1), cv.width * k, cv.height * k); });
+  art(c, function (cc) {
+    if (cv.width > box || cv.height > box) { const w = Math.min(box, cv.width), h = Math.min(box, cv.height); cc.drawImage(cv, (cv.width - w) >> 1, (cv.height - h) >> 1, w, h, A(lx) + ((box - w) >> 1), A(ly) + ((box - h) >> 1), w, h); return; } // too long for the box (Dart Canopy): show its middle
+    cc.drawImage(cv, A(lx) + ((box - cv.width * k) >> 1), A(ly) + ((box - cv.height * k) >> 1), cv.width * k, cv.height * k);
+  });
 }
 function wheelSpr(r, f) {
   return spr('wheel|' + r + '|' + f, r * 2 + 1, r * 2 + 1, function (c) {
