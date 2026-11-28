@@ -57,28 +57,3 @@ function fxUpdate(dt) {
   }
   FX.cLive = cl; if (cl > state.debug.poolPeak.casings) state.debug.poolPeak.casings = cl;
 }
-// Draw with a world->screen mapper supplied by the renderer.
-function fxDraw(c, sxOf, syOf, sc) {
-  for (let i = 0; i < FX.p.length; i++) {
-    const p = FX.p[i]; if (!p.on) continue;
-    const x = sxOf(p.x), y = syOf(p.y);
-    if (x < -60 || x > CFG.W + 60 || y < -60 || y > CFG.H + 60) continue;
-    const f = p.life / p.max, r = p.size * sc;
-    switch (p.kind) {
-      case 0: c.globalAlpha = p.a * Math.min(1, f * 1.6); c.fillStyle = p.col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); break;
-      case 1: c.globalAlpha = Math.min(1, f * 2); c.strokeStyle = p.col; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - p.vx * sc * 0.03, y + p.vy * sc * 0.03); c.stroke(); break;
-      case 2: c.globalAlpha = f * p.a; c.strokeStyle = p.col; c.lineWidth = 2 + 4 * f; c.beginPath(); c.ellipse(x, y, r, r * 0.42, 0, 0, TAU); c.stroke(); break;
-      case 3: { c.globalAlpha = Math.min(1, f * 3); const a = p.rot + p.life * 9; c.fillStyle = p.col; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a + 2.2) * r, y + Math.sin(a + 2.2) * r); c.lineTo(x + Math.cos(a + 4.1) * r, y + Math.sin(a + 4.1) * r); c.closePath(); c.fill(); c.lineWidth = 1.5; c.strokeStyle = COL.ink; c.stroke(); break; }
-      case 4: c.globalAlpha = Math.min(1, f * 2); c.fillStyle = f > 0.5 ? '#FFF1B8' : p.col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); break;
-      case 5: c.globalAlpha = f; c.fillStyle = p.col; c.fillRect(x - 1.5, y - 1.5, 3, 4); break;
-    }
-  }
-  c.globalAlpha = 1;
-  for (let i = 0; i < FX.c.length; i++) {
-    const k = FX.c[i]; if (!k.on) continue;
-    const x = sxOf(k.x), y = syOf(k.y);
-    c.save(); c.translate(x, y); c.rotate(k.rot); c.globalAlpha = Math.min(1, k.life * 3);
-    c.fillStyle = k.col; c.fillRect(-3, -1.5, 6, 3); c.strokeStyle = COL.ink; c.lineWidth = 1; c.strokeRect(-3, -1.5, 6, 3); c.restore();
-  }
-  c.globalAlpha = 1;
-}

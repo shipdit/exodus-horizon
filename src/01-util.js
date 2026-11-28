@@ -55,40 +55,31 @@ function shade(hex, f) { // f<0 darkens toward ink-purple, f>0 lightens toward w
 function mixHex(a, b, t) { const A = hexRgb(a), B = hexRgb(b); return rgbHex(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)); }
 function rgba(hex, a) { const [r, g, b] = hexRgb(hex); return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; }
 
-// ---- path + cel helpers ----
-function rr(ctx, x, y, w, h, r) {
-  r = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
-  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
-  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
-}
+// ---- pixel UI primitives. Everything snaps to the art-pixel grid of the low-res buffer (see 06-pixel.js). ----
+function _snap(v) { return Math.round(v * PIX.s) / PIX.s; }
+// Device rect (whole art px) of a logical rect under the context's current translate/scale.
+const _ar = { x: 0, y: 0, w: 0, h: 0 };
+function artRect(ctx, x, y, w, h) { const m = ctx.getTransform(); _ar.x = Math.round(m.a * x + m.e); _ar.y = Math.round(m.d * y + m.f); _ar.w = Math.max(1, Math.round(m.a * (x + w) + m.e) - _ar.x); _ar.h = Math.max(1, Math.round(m.d * (y + h) + m.f) - _ar.y); return _ar; }
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.rect(_snap(x), _snap(y), Math.max(1.5, _snap(w)), Math.max(1.5, _snap(h))); } // square corners: this is pixel art
 function polyPath(ctx, pts) {
   ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
   for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
   ctx.closePath();
 }
-function ink(ctx, w) { ctx.lineWidth = w || 2; ctx.strokeStyle = COL.ink; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
-// Rounded box: flat fill + one hard shadow tone (bottom) + one highlight (top strip) + ink outline.
+function ink(ctx, w) { ctx.lineWidth = 2 / PIX.s; ctx.strokeStyle = COL.ink; ctx.lineJoin = 'miter'; ctx.lineCap = 'butt'; ctx.stroke(); } // 1 art px each side of a snapped edge
+// Bevelled plate: soot outline with nicked corners, flat fill, light top/left, dark bottom/right.
 function celBox(ctx, x, y, w, h, r, fill, o) {
-  o = o || {};
-  const sh = o.shadow || shade(fill, -0.28), hi = o.hi || shade(fill, 0.35);
-  ctx.save(); rr(ctx, x, y, w, h, r); ctx.fillStyle = fill; ctx.fill(); ctx.clip();
-  const sf = o.shadowFrac == null ? 0.38 : o.shadowFrac;
-  ctx.fillStyle = sh; ctx.fillRect(x, y + h * (1 - sf), w, h * sf + 1);
-  if (o.hiFrac !== 0) { ctx.fillStyle = hi; ctx.fillRect(x + 2, y + 2, w - 4, Math.max(1.5, h * (o.hiFrac || 0.1))); }
+  o = o || {}; const q = artRect(ctx, x, y, w, h), X = q.x, Y = q.y, W = q.w, H = q.h, al = ctx.globalAlpha;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = al;
+  if (o.ink === 0 || W < 4 || H < 4) pr(ctx, X, Y, W, H, fill);
+  else pbox(ctx, X, Y, W, H, fill, o.hiFrac === 0 ? null : (o.hi || shade(fill, 0.3)), o.shadowFrac === 0 ? null : (o.shadow || shade(fill, -0.3)));
   ctx.restore();
-  if (o.ink !== 0) { rr(ctx, x, y, w, h, r); ink(ctx, o.ink || 2); }
 }
 function celCircle(ctx, x, y, rad, fill, o) {
-  o = o || {};
-  ctx.save(); ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fillStyle = fill; ctx.fill(); ctx.clip();
-  ctx.fillStyle = o.shadow || shade(fill, -0.28); ctx.beginPath(); ctx.arc(x + rad * 0.25, y + rad * 0.35, rad, 0, TAU);
-  ctx.rect(x - rad * 2, y - rad * 2, rad * 4, rad * 4); ctx.fill('evenodd');
-  ctx.fillStyle = o.hi || shade(fill, 0.4); ctx.beginPath(); ctx.arc(x - rad * 0.35, y - rad * 0.4, rad * 0.22, 0, TAU); ctx.fill();
+  const q = artRect(ctx, x - rad, y - rad, rad * 2, rad * 2), R = Math.max(1, q.w >> 1), cx = q.x + R, cy = q.y + R, al = ctx.globalAlpha;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = al;
+  if (R < 2) pr(ctx, cx - 1, cy - 1, 3, 3, fill); else { pdisc(ctx, cx, cy, R, K.soot); pdisc(ctx, cx, cy, R - 1, fill); pd(ctx, cx - (R >> 1), cy - (R >> 1), '#FFF6E4'); }
   ctx.restore();
-  if (o.ink !== 0) { ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ink(ctx, o.ink || 2); }
 }
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
 

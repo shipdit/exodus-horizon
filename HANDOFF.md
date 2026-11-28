@@ -17,17 +17,20 @@
 ## Known issues
 - **Tag pushes are refused (HTTP 403) by this session's git proxy.** `main` pushes work. Phase tags (`phase-N`) exist only in the local clone; each phase is still one commit titled `Phase N: …`. For the final release the workflow accepts a manual dispatch with `tag` + `ref`, and `gh release create --target` creates the tag server-side.
 
-## Owner direction (binding) — read before touching art or chassis
-- **Art:** rugged RETRO PIXEL ART, gritty / rusted / war-torn / steam-punky. The owner rejected (1) the clean cel-vector look and (2) a post-process pixel/dither filter over vector art ("disgusting filter"). Art must be authored as real pixel art (integer painter in `06-pixel.js`, native 640×360 buffer, text crisp on top). The owner asked for it to "look like Synergon" — an unknown reference; a screenshot/description was requested. Do not start another full art pass before the owner confirms a style sample.
-- **Converted to pixel so far:** the rig (frame, parts, locomotion) in `23-partart.js` / `24-pixelmech.js`. **Not converted yet (still old vector code drawn into the low-res buffer, looks soft):** terrain, sky/backdrop, launch deck, particles, projectiles, pickups, outposts, enemies, hazards (41-hazards.js, written but NOT in build.json), UI panels/buttons, title, hangar background, pilot, vendor.
-- **Chassis:** plain rectangular frames (no square walkers), every cell usable from the start; only three edge rules (thrusters REAR edge, plows FRONT edge, fins TOP edge). Fairings stay inside their own square. Parts must never be hidden by wheels/rotors/legs (locomotion draws behind; smoke gate `p2 parts are never hidden`).
-- **Landings:** no grade words (PERFECT/GOOD/OK/ROUGH removed from the screen); physics only, with a quiet FLOW streak.
-- **Audio:** engine must be soft and non-fatiguing (rewritten: low rumble that settles on steady cruise, master limiter, rate-limited klaxons).
-- The owner is unhappy with usage spent on rejected art passes: show a small sample and get a yes before converting everything.
+## Owner direction (binding) — read before touching art or rigs
+- **Art:** rugged RETRO PIXEL ART, gritty / rusted / war-torn / steam-punky. Rejected: clean cel-vector art; a post-process pixel/dither filter; girder "fish tank" frames; plain rectangle chassis. **Approved:** the look in `qa/rig-sample.png` — hand-drawn pixel base hulls that read as real machines, hull-coloured hatch sockets, blocks whose cowl (fairing) stays inside their own 12 px square and merges with neighbours, weathered olive default paint.
+- **How art is made:** integer painter in `06-pixel.js` (pr/pd/pbox/pline/pdisc/ppoly), flat shapes finished by `pxFinish` (auto outline + bevel) via `rigPiece`/`finSpr`, native 640×360 buffer upscaled with hard pixels, text queued and drawn crisp on top. No filters, no anti-aliased vector shapes for new art.
+- **Rigs:** `25-rigs.js` `RIGS` (base art, sockets with kind i/r/t/f/b and unlock step, animated behind/front, walker legs). Grid logic reads the sockets (`chassisLayout`). Rules: any block in any socket; thrusters need ◀ rear mounts, plows ▶ front mounts, fins ▲ top mounts. The Command Core is the cockpit (part 0, no block). Parts must never be hidden by locomotion (smoke gate `p2 parts are never hidden`).
+- **Landings:** no grade words; physics only, with a quiet FLOW streak. **Audio:** soft engine, limiter, rate-limited alarms.
+- The owner is sensitive about usage spent on rejected passes: for any new visual direction, show one small sample and get a yes first.
+
+## State of the pixel conversion
+- Done: rigs, hangar editor, run scene (sky, parallax, terrain, launch deck, particles, shots, pickups, outposts, nine machines), UI primitives (`celBox`/`celCircle`/`rr`/`ink` are pixel bevels now), title backdrop, launch gauge.
+- Still old vector drawing (soft): hangar wall bake + crew bots + pilot portrait (`63-hangar.js`), market awning + vendor (`51-market.js`), resource icons (`resIcon`), `41-hazards.js` (written for the old renderer, NOT in build.json).
 
 ## In flight
-- Phase 5 (world/bosses) paused. `src/41-hazards.js` is written against the old vector drawing and is not in the build; terrain already has boss-arena flattening and chasm generation.
-- Balance drifted after the chassis change (bot reaches 2,500 m on run 19; target 8–15): retune with `tools/balance.cjs` after art is settled. The smoke check `bot reaches the Act I boss on run 8-15` currently FAILS for that reason.
+- Phase 5 (world/bosses) not started in the new style: write hazards and bosses as pixel art (`41-hazards.js` needs converting; bosses not written). Terrain already has boss-arena flattening and chasm generation.
+- Balance drifted with the new rigs (bot no longer reaches 2,500 m in 20 runs; target run 8–15): retune with `tools/balance.cjs`. The smoke check `bot reaches the Act I boss on run 8-15` currently FAILS for that reason; the other 61 pass.
 
 ## Notes for the owner
 - Commits go to `main` and are mirrored to `claude/practical-pasteur-3tpsxy`.

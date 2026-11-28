@@ -29,21 +29,6 @@ function siphonStep(r, dt) {
     hurtEnemy(r, e, rate * 2.2, 'siphon'); if (e.dead) { r.stat.dronesDrained++; S.tgt = null; }
   }
 }
-function siphonDraw(c, r) {
-  const S = r.siph; if (!S || !S.tgt || !S.active) return;
-  const e = S.tgt, x0 = SX(S.org.x), y0 = SY(S.org.y), x1 = SX(e.x), y1 = SY(e.y), sag = 18;
-  c.lineCap = 'round';
-  c.strokeStyle = COL.ink; c.lineWidth = 5; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + sag, x1, y1); c.stroke();
-  c.strokeStyle = '#B38AE8'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + sag, x1, y1); c.stroke();
-  for (let i = 0; i < 4; i++) { // flow blobs travel toward the mech
-    const u = 1 - ((state.t * 1.6 + i / 4) % 1), a = 1 - u;
-    const bx = a * a * x0 + 2 * a * u * ((x0 + x1) / 2) + u * u * x1, by = a * a * y0 + 2 * a * u * ((y0 + y1) / 2 + sag) + u * u * y1;
-    c.fillStyle = e.t === 'tanker' ? COL.amber : COL.cyan; c.beginPath(); c.arc(bx, by, 3.5, 0, TAU); c.fill(); c.lineWidth = 1; c.strokeStyle = COL.ink; c.stroke();
-  }
-  // lock reticle
-  c.strokeStyle = COL.amber; c.lineWidth = 2; const rr2 = e.r * camZ() + 8 + Math.sin(state.t * 8) * 2;
-  for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x1, y1, rr2, k * Math.PI / 2 + 0.25, k * Math.PI / 2 + 1.1); c.stroke(); }
-}
 // Mouse: click a drainable machine to lock the harpoon on it.
 function siphonClick(r) {
   if (!r.siph || !input.mouse.pressed || input.mouse.used) return;

@@ -65,23 +65,18 @@ MODES.launch = {
       txt(c, LAUNCH_SW[i], x - 6, y + 86, 70, 30, { size: 10, align: 'center', weight: 800, color: on ? COL.white : '#9A9186', wrap: true });
       if (!lch.fired && !on && clicked(x, y, 58, 110)) { lch.sw[i] = true; sfx('sw', i); }
     }
-    // manifold gauge
-    const gx = px + 344, gy = py + 116, gr = 78;
-    c.fillStyle = '#14110F'; c.beginPath(); c.arc(gx, gy, gr + 8, Math.PI, 0); c.lineTo(gx + gr + 8, gy + 14); c.lineTo(gx - gr - 8, gy + 14); c.closePath(); c.fill();
-    c.fillStyle = '#DED3BF'; c.beginPath(); c.arc(gx, gy, gr, Math.PI, 0); c.closePath(); c.fill();
-    const b = launchBand(), sb = CFG.LAUNCH.stdBand;
-    function arc(a0, a1, col, w) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt'; c.beginPath(); c.arc(gx, gy, gr - 12, Math.PI + clamp(a0, 0, 1) * Math.PI, Math.PI + clamp(a1, 0, 1) * Math.PI); c.stroke(); }
-    arc(0, 1, '#9C4E28', 14); arc(lch.sweet - b / 2 - sb / 2, lch.sweet + b / 2 + sb / 2, COL.amber, 14); arc(lch.sweet - b / 2, lch.sweet + b / 2, '#3FBF5A', 18);
-    c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath();
-    for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; c.moveTo(gx + Math.cos(a) * (gr - 2), gy + Math.sin(a) * (gr - 2)); c.lineTo(gx + Math.cos(a) * (gr - (i % 5 ? 8 : 14)), gy + Math.sin(a) * (gr - (i % 5 ? 8 : 14))); }
-    c.stroke();
-    const na = Math.PI + lch.needle * Math.PI;
-    c.strokeStyle = COL.ink; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + Math.cos(na) * (gr - 16), gy + Math.sin(na) * (gr - 16)); c.stroke();
-    c.strokeStyle = COL.red; c.lineWidth = 2.5; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx + Math.cos(na) * (gr - 16), gy + Math.sin(na) * (gr - 16)); c.stroke();
-    celCircle(c, gx, gy, 8, COL.steel);
-    c.beginPath(); c.arc(gx, gy, gr, Math.PI, 0); c.closePath(); ink(c, 2);
-    txt(c, 'MANIFOLD PSI', gx - 60, gy + 14, 120, 16, { size: 11, weight: 800, align: 'center', color: '#DED3BF' });
-    txt(c, 'PULL IN THE GREEN', gx - 80, py + 12, 160, 16, { size: 11, weight: 800, align: 'center', color: COL.green });
+    // manifold gauge: a pixel pressure bar. Red = sputter, amber = standard, green = PERFECT. The needle sweeps end to end.
+    const gx = px + 256, gy = py + 62, gw = 200, gh = 30, bnd = launchBand(), sb = CFG.LAUNCH.stdBand;
+    celBox(c, gx - 6, gy - 6, gw + 12, gh + 12, 0, '#14110F', { hiFrac: 0, shadowFrac: 0 });
+    celBox(c, gx, gy, gw, gh, 0, '#9C4E28', { ink: 0 });
+    const z0 = clamp(lch.sweet - bnd / 2 - sb / 2, 0, 1), z1 = clamp(lch.sweet + bnd / 2 + sb / 2, 0, 1), g0 = clamp(lch.sweet - bnd / 2, 0, 1), g1 = clamp(lch.sweet + bnd / 2, 0, 1);
+    celBox(c, gx + gw * z0, gy, gw * (z1 - z0), gh, 0, '#D9B24A', { ink: 0 });
+    celBox(c, gx + gw * g0, gy, gw * (g1 - g0), gh, 0, '#7BE36B', { ink: 0 });
+    for (let i = 0; i <= 10; i++) celBox(c, gx + gw * i / 10 - 1.5, gy, 1.5, i % 5 ? 6 : 12, 0, '#14110F', { ink: 0 });
+    const nx = gx + gw * lch.needle;
+    celBox(c, nx - 4.5, gy - 9, 9, gh + 18, 0, '#14110F', { ink: 0 }); celBox(c, nx - 1.5, gy - 7.5, 3, gh + 15, 0, '#FFF6E4', { ink: 0 });
+    txt(c, 'MANIFOLD PSI', gx, gy + gh + 12, gw, 16, { size: 11, weight: 800, align: 'center', color: '#DED3BF' });
+    txt(c, 'PULL IN THE GREEN', gx, py + 22, gw, 16, { size: 11, weight: 800, align: 'center', color: COL.green });
     // lever
     const lx = px + 478, ly = py + 26, lh = 104;
     celBox(c, lx + 22, ly, 20, lh + 22, 8, '#14110F', { hiFrac: 0, shadowFrac: 0 });

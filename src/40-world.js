@@ -90,19 +90,6 @@ function picksStep(r, dt) {
   }
 }
 const PICK_COL = { scrap: '#B8C4D8', crude: '#FFB13B', volt: '#39E6F0', slag: '#B4F25A', telemetry: '#FF4FA3' };
-function picksDraw(c, r, z) {
-  for (const p of r.picks) {
-    const x = SX(p.x), y = SY(p.y), s = 0.2 * z; if (x < -20 || x > CFG.W + 20) continue;
-    if (p.still && !p.home) {
-      if (p.kind === 'crude') { celBox(c, x - 0.3 * z, y - 0.5 * z, 0.6 * z, 0.85 * z, 0.1 * z, resColor('crude'), { ink: 1.5 }); c.fillStyle = COL.ink; c.fillRect(x - 0.3 * z, y - 0.2 * z, 0.6 * z, 0.08 * z); }
-      else { c.fillStyle = '#8A93A6'; polyPath(c, [x - 0.6 * z, y + 0.35 * z, x - 0.3 * z, y - 0.2 * z, x + 0.1 * z, y - 0.05 * z, x + 0.35 * z, y - 0.4 * z, x + 0.7 * z, y + 0.35 * z]); c.fill(); ink(c, 1.5); c.fillStyle = resColor('scrap'); c.fillRect(x - 0.2 * z, y - 0.02 * z, 0.3 * z, 0.14 * z); }
-      continue;
-    }
-    c.fillStyle = resColor(p.kind); c.strokeStyle = COL.ink; c.lineWidth = 1.5;
-    if (p.kind === 'scrap') { c.save(); c.translate(x, y); c.rotate(p.x * 2); c.fillRect(-s, -s * 0.7, s * 2, s * 1.4); c.strokeRect(-s, -s * 0.7, s * 2, s * 1.4); c.restore(); }
-    else { c.beginPath(); if (p.kind === 'volt') { c.moveTo(x, y - s * 1.4); c.lineTo(x + s, y); c.lineTo(x, y + s * 1.4); c.lineTo(x - s, y); c.closePath(); } else c.arc(x, y, s, 0, TAU); c.fill(); c.stroke(); }
-  }
-}
 function resColor(kind) { return (typeof RES_COL !== 'undefined' ? RES_COL()[kind] : null) || PICK_COL[kind] || '#fff'; }
 
 // ---- outposts: brake to under 2 m/s inside one for 1.5 s to refuel and repair ----
@@ -122,31 +109,6 @@ function outpostStep(r, dt) {
       fxSteam(m.x, m.y, 14, 0, 2); if (typeof onDock === 'function') onDock(r, o);
     }
   } else r.dock.t = 0;
-}
-function outpostDraw(c, r, z) {
-  for (const o of r.outposts) {
-    const x = SX(o.x); if (x < -200 || x > CFG.W + 200) continue;
-    const g = terrainH(o.x), y = SY(g), u = z / 24, W = CFG.OUTPOST.width * z;
-    c.save(); c.translate(x, y); c.scale(u, u);
-    // gantry arch + pump + flag
-    celBox(c, -150, -120, 14, 124, 3, '#5E5852'); celBox(c, 136, -120, 14, 124, 3, '#5E5852');
-    celBox(c, -160, -134, 320, 20, 5, o.used ? '#7A726A' : '#3F8FA6', { shadowFrac: 0.35 });
-    c.fillStyle = COL.amber; for (let i = 0; i < 16; i++) if (i % 2) c.fillRect(-156 + i * 19.5, -118, 19.5, 4);
-    celBox(c, -124, -60, 36, 62, 5, '#9C4E28'); celBox(c, -118, -52, 24, 16, 3, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
-    c.fillStyle = o.used ? '#5A2A2A' : COL.green; c.fillRect(-114, -48, 16, 8);
-    c.strokeStyle = COL.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(-88, -30); c.quadraticCurveTo(-60, -10, -70, 0); c.stroke();
-    c.strokeStyle = COL.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(143, -134); c.lineTo(143, -182); c.stroke();
-    c.fillStyle = o.used ? '#7A726A' : COL.cyan; polyPath(c, [143, -182, 176, -174 + Math.sin(state.t * 4) * 3, 143, -164]); c.fill(); ink(c, 1.5);
-    c.restore();
-    txt(c, 'OUTPOST ' + o.n, x - 150 * u, y - 132 * u, 300 * u, 16 * u, { size: Math.max(9, Math.round(12 * u)), align: 'center', weight: 900, color: COL.white });
-    // docking pad stripes + prompt
-    c.strokeStyle = o.used ? 'rgba(255,255,255,0.25)' : COL.amber; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(x - W / 2, y + 3); c.lineTo(x + W / 2, y + 3); c.stroke(); c.setLineDash([]);
-    if (!o.used && r.dock.at === o) {
-      const f = clamp(r.dock.t / CFG.OUTPOST.dockTime, 0, 1);
-      txt(c, f > 0 ? 'DOCKING…' : 'HOLD S TO STOP AND DOCK', x - 140, y - 170 * u, 280, 20, { size: 14, align: 'center', weight: 900, color: COL.green, stroke: COL.ink, strokeW: 4 });
-      if (f > 0) { c.strokeStyle = COL.ink; c.lineWidth = 8; c.beginPath(); c.arc(x, y - 200 * u, 14, 0, TAU); c.stroke(); c.strokeStyle = COL.green; c.lineWidth = 5; c.beginPath(); c.arc(x, y - 200 * u, 14, -Math.PI / 2, -Math.PI / 2 + f * TAU); c.stroke(); }
-    }
-  }
 }
 
 function worldStep(r, c) {

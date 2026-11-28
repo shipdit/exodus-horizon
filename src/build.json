@@ -32,6 +32,7 @@
     "63-hangar.js",
     "64-launch.js",
     "70-render.js",
+    "71-pixelworld.js",
     "80-dev.js",
     "99-main.js"
   ]

@@ -76,8 +76,8 @@ const CFG = {
   BLOWOFF: { max: 100, perMeters: 10, minSpeed: 15, perHeat: 5, perPerfect: 10, thrust: 1.3, time: 3.5, vent: 45, radius: 9 },
 
   CAM: {
-    lookAhead: 0.55, lookMax: 11, zoomSlow: 1.32, zoomFast: 0.86, speedForFast: 34,
-    zoomMin: 0.46, altZoom: 0.016, followX: 6, followY: 4, zoomRate: 1.6,
+    lookAhead: 0.55, lookMax: 11, zoomSlow: 1.0, zoomFast: 0.62, speedForFast: 34,
+    zoomMin: 0.4, altZoom: 0.016, followX: 6, followY: 4, zoomRate: 1.6,
     anchorX: 0.33, anchorY: 0.66,
   },
 
@@ -112,14 +112,14 @@ const FONT_MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","Deja
 
 // ---- combat, enemies, world pacing (Phase 3+) ----
 CFG.ENEMY = {
-  raider: { name: 'Sand-Skiff Raider', hp: 18, r: 0.95, cost: 2, chase: 5, dmg: 8, scrap: 5 },
-  tanker: { name: 'Tanker-Crawler', hp: 80, r: 1.7, cost: 3, speed: 4.5, crude: 18, scrap: 6 },
-  drone: { name: 'Supply Drone', hp: 12, r: 0.8, cost: 2, scrap: 2, volt: 1, air: true },
-  zeppelin: { name: 'Thermal Zeppelin', hp: 60, r: 2.3, cost: 4, scrap: 5, volt: 3, air: true },
+  raider: { name: 'Sand-Skiff Raider', hp: 18, r: 1.2, cost: 2, chase: 5, dmg: 8, scrap: 5 },
+  tanker: { name: 'Tanker-Crawler', hp: 80, r: 2.1, cost: 3, speed: 4.5, crude: 18, scrap: 6 },
+  drone: { name: 'Supply Drone', hp: 12, r: 0.9, cost: 2, scrap: 2, volt: 1, air: true },
+  zeppelin: { name: 'Thermal Zeppelin', hp: 60, r: 2.7, cost: 4, scrap: 5, volt: 3, air: true },
   mine: { name: 'Proximity Mine', hp: 6, r: 0.55, cost: 1, dmg: 14, trigger: 1.7, scrap: 2 },
-  mortar: { name: 'Trench Mortar', hp: 30, r: 1.05, cost: 3, dmg: 12, range: 36, cd: 3.4, tele: 0.75, flight: 1.1, aoe: 2.8, scrap: 7 },
+  mortar: { name: 'Trench Mortar', hp: 30, r: 1.1, cost: 3, dmg: 12, range: 36, cd: 3.4, tele: 0.75, flight: 1.1, aoe: 2.8, scrap: 7 },
   barricade: { name: 'Scrap Barricade', hp: 34, r: 1.2, cost: 1, dmg: 6, scrap: 5 },
-  latcher: { name: 'Latcher Truck', hp: 34, r: 1.1, cost: 4, chase: 6, chew: 6, scrap: 7, volt: 1 },
+  latcher: { name: 'Latcher Truck', hp: 34, r: 1.3, cost: 4, chase: 6, chew: 6, scrap: 7, volt: 1 },
   spire: { name: 'Storm Spire', hp: 90, r: 1.3, cost: 5, dmg: 16, cd: 5, tele: 0.9, band: 3.2, scrap: 6, volt: 2, slag: 1 },
 };
 CFG.SPAWN = { startX: 170, chunk: 100, budget: [3.2, 5, 6.5, 8, 9], growth: 0.12, actHp: [1, 1.6, 2.4, 3.4, 4.5], actDmg: [1, 1.4, 1.9, 2.5, 3.2], maxAlive: [12, 14, 16, 20, 20], ahead: 110 };

@@ -29,13 +29,13 @@ MODES.title = {
   },
   draw: function (c) {
     const t = state.t;
-    drawDuskSky(c);
-    drawStripedSun(c, 690, 250, 120);
-    // distant mesas
-    c.fillStyle = '#8A5A7A'; polyPath(c, [0, 330, 60, 300, 150, 300, 190, 322, 300, 322, 330, 286, 430, 286, 470, 326, 620, 326, 660, 304, 760, 304, 800, 330, 960, 318, 960, 400, 0, 400]); c.fill();
-    titleDune(c, 362, 16, 130, 0.4 + t * 0.02, '#D98E57', '#B9683F');
-    titleDune(c, 410, 22, 170, 2.1, COL.duneShadow, COL.duneDeep);
-    titleDune(c, 462, 26, 210, 4.0, COL.sand, COL.duneShadow);
+    art(c, function (cc) { // the Act I backdrop, parked, with a strip of desert for the rig to stand on
+      const B0 = bgEnsure(0), sc = Math.floor(t * 6);
+      cc.drawImage(B0.sky, 0, 0);
+      for (let i = 0; i < 3; i++) { const L = B0.layers[i], y = 236 + L.y + Math.round(L.h * 0.35); let off = -(Math.floor(sc * L.f * 20 + i * 130) % BG.TILE); for (let x = off; x < PIX.W; x += BG.TILE) cc.drawImage(L.cv, x, y - L.h); pr(cc, 0, y, PIX.W, PIX.H - y, L.base); }
+      pr(cc, 0, 304, PIX.W, 56, K.s3); pr(cc, 0, 304, PIX.W, 1, K.soot); pr(cc, 0, 305, PIX.W, 2, K.s5); pr(cc, 0, 316, PIX.W, 22, K.s1); pchecker(cc, 0, 314, PIX.W, 2, K.s1); pr(cc, 0, 338, PIX.W, 22, K.s0); pchecker(cc, 0, 336, PIX.W, 2, K.s0);
+      for (let i = 0; i < 60; i++) pr(cc, (Math.floor(hash2(i, 3) * 700) - sc * 3 % 700 + 1400) % 700 - 30, 307 + (i % 4) * 2, 2 + (i % 3), 1, K.s1);
+    });
     if (typeof drawTitleMech === 'function') drawTitleMech(c, t);
     // logo
     const bob = state.save.settings.reduceMotion ? 0 : Math.sin(t * 1.4) * 2;
