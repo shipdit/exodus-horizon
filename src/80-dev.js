@@ -41,7 +41,7 @@ function botGround(r, o) {
   if (op && !op.used && (m.fuel < st.fuelMax * 0.7 || m.hpDrive < st.driveHp * 0.7 || m.hpCore < st.coreHp * 0.8)) { o.throttle = Math.abs(m.x - op.x) > 6 && m.s < 3; o.down = Math.abs(m.x - op.x) < 7 || m.s > 9; o.jet = false; o.mix = 1; return; }
   const S = r.siph;
   if (S && S.tgt && S.tgt.t === 'tanker' && S.tgt.crude > 0.5) { const dx = S.tgt.x - m.x; if (dx < 5 && m.s > S.tgt.vx) { o.throttle = false; o.down = m.s > S.tgt.vx + 2.5; } o.jet = false; }
-  if (m.cap >= CFG.CAP.jetCost) for (const e of r.ents) { if (e.dead || e.t !== 'mine') continue; const dx = e.x - m.x; if (dx > 1.2 && dx < 2.2 + m.s * 0.28) { o.jet = true; break; } }
+  if (m.cap >= CFG.CAP.jetCost) for (const e of r.ents) { if (e.dead || (e.t !== 'mine' && e.t !== 'barricade') || (st.stepOver && e.t === 'mine') || (st.plowThrough && e.t === 'barricade')) continue; const dx = e.x - m.x; if (dx > 1.2 && dx < 2.4 + m.s * 0.3) { o.jet = true; break; } }
 }
 function botAir(r, o) {
   const m = r.mech; if (mechAlt(r) < 5) return;
@@ -124,3 +124,47 @@ EH.dev.grant = function (res, n) { const s = state.save; if (s.res[res] == null)
 EH.save = { write: writeSave, load: loadSave, exportText: exportSave, importText: importSave, reset: resetSave };
 EH.hangar._cellPx = function (cx, cy) { const G = gridGet(), S = hgCell(G), o = hgOrigin(G, S); return [o[0] + (cx + 0.5) * S, o[1] + (cy + 0.5) * S]; };
 EH.dev.wreck = function () { const r = state.run; if (!r) return; if (r.parts) hurtPart(r, r.parts[0], 1e9); else { r.mech.hpCore = 0; endRun(r, 'WRECKED'); } };
+
+// ---- balance bot: greedy buying by utility per cost, and a from-scratch loadout builder ----
+const BOT_W = { engine: 1.3, tanks: 1.3, susp: 1.0, aero: 0.6, cooling: 0.35, kinetic: 0.6, armor: 0.6, grid: 0.5, reactor: 0.3, rnd: 0.25, alchemy: 0.8, energy: 0.2 };
+const BOT_BP = { engine: 4, tank: 3, thruster: 1.6, fin: 1.4, turret: 1.8, armor: 0.8, cap: 1.0, cooler: 0.9, reactor: 0.8, plow: 1.0, magnet: 0.7, repair: 1.3, shield: 1.3, siphon: 1 };
+const BOT_EQ = { scrap: 1, crude: 1.2, telemetry: 0.8, volt: 6, slag: 8 };
+function botCostEq(cost) { let v = 0; for (const k in cost) v += cost[k] * BOT_EQ[k]; return Math.max(1, v); }
+function botBest(cat, score) { let best = null, bs = -1; for (const id of PART_IDS) { const d = PARTS[id]; if (d.cat !== cat || !partOwned(id)) continue; const v = score(d, id) * mkMul(partMk(id)); if (v > bs) { bs = v; best = id; } } return best; }
+function botBuild() { // rebuild the current chassis loadout from owned blueprints
+  const G = gridGet(); G.parts.length = 1;
+  const put = function (id, n) { let k = 0; if (!id) return 0; for (let i = 0; i < (n || 1); i++) if (autoPlace(G, id)) k++; else break; return k; };
+  const eng = botBest('engine', function (d) { return d.fx.needCool ? 0.1 : d.fx.tq * d.fx.sp; });
+  put(eng, 1);
+  put(botBest('thruster', function (d) { return d.fx.thrust; }), 2);
+  put('siphon_harpoon', 1);
+  const tur = botBest('turret', function (d) { return d.wpn.dmg * (d.wpn.rate || 3) / (d.w + 4); });
+  put(tur, 2);
+  put('radiator_fin', 1); if (partOwned('nanite_hive')) put('nanite_hive', 1);
+  if (partOwned('cap_bank')) put('cap_bank', 1);
+  put(botBest('fin', function (d) { return d.fx.lift; }), 2);
+  if (partOwned('ram_plow')) put('ram_plow', 1);
+  put('armor_plate', 3); if (partOwned('magnet_coil')) put('magnet_coil', 1);
+  // power: add reactors until the budget closes
+  for (let i = 0; i < 4; i++) { const A = gridAnalyze(G); if (A.draw <= A.supply) break; if (!put(botBest('reactor', function (d) { return -d.w / SHAPES[d.shape].length; }), 1)) break; }
+  // then pack the rest of the bays with fuel, densest tank first
+  const tanks = PART_IDS.filter(function (id) { return PARTS[id].cat === 'tank' && partOwned(id); }).sort(function (a, b) { return PARTS[b].fx.fuel / SHAPES[PARTS[b].shape].length - PARTS[a].fx.fuel / SHAPES[PARTS[a].shape].length; });
+  for (const id of tanks) put(id, 12);
+  put(tur, 1); put('armor_plate', 2);
+  hg.dirty = true;
+}
+function botShop() {
+  const log = []; let guard = 0; marketOnHangar();
+  while (guard++ < 80) {
+    let best = null, bv = 0;
+    for (const u of UPG) { const L = upgLevel(u.id); if (L >= 10) continue; const cost = upgCost(u); if (!canAfford(cost)) continue; const v = BOT_W[u.id] * (upgCurve(L + 1) - upgCurve(L)) * 10 / botCostEq(cost); if (v > bv) { bv = v; best = { up: u.id }; } }
+    const st = state.save.market.stock;
+    for (let i = 0; i < st.length; i++) { const it = st[i]; if (it.sold) continue; const cost = itemCost(it); if (!canAfford(cost)) continue; const v = (it.type === 'bp' ? (BOT_BP[PARTS[it.id].cat] || 1) * (PARTS[it.id].unlock === 'start' ? (PARTS[it.id].cat === 'tank' ? 1 : 0.4) : 1) : it.type === 'mk' ? 1.0 : it.type === 'boost' ? 0.1 : 0.01) / botCostEq(cost); if (v > bv) { bv = v; best = { mk: i }; } }
+    if (!best) break;
+    if (best.up) { upgBuy(best.up); log.push('up:' + best.up); } else { const it = st[best.mk]; marketBuy(best.mk); log.push(it.type + ':' + it.id); }
+  }
+  botBuild();
+  return log;
+}
+EH.econ = { shop: botShop, build: botBuild, res: function () { return Object.assign({}, state.save.res); }, upgrades: function () { return Object.assign({}, state.save.upgrades); } };
+EH.ui = { open: function (kind) { state.ui.overlay = kind ? { kind: kind } : null; }, market: function () { return JSON.parse(JSON.stringify(state.save.market)); }, buy: marketBuy, upg: upgBuy, upgList: function () { return UPG.map(function (u) { return { id: u.id, cost: u.cost }; }); }, contracts: function () { return contractsFill().slice(); } };

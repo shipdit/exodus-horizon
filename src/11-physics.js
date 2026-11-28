@@ -47,6 +47,7 @@ function physStep(r, c) {
     let a = -P.g * sn * (sn > 0 ? 1 - st.climb : 1);
     if (thr) a += st.torque * mixTorque * driveF * boost * (c.pitch < 0 && sn > 0.05 ? 1.1 : 1) * clamp(1 - m.s / vmax, 0, 1);
     a -= P.dragGround * m.s * Math.abs(m.s);
+    if (m.s > vmax) a -= P.overDrag * (m.s - vmax); // speed above what the drivetrain can hold bleeds off on the ground
     const fr = (P.rolling * st.sandFric + (m.fuel <= 0 ? P.noFuelDrag : 0) + (m.hpDrive <= 0 ? 0.8 : 0));
     if (Math.abs(m.s) < 0.08 && Math.abs(a) <= fr) { m.s = 0; a = 0; }
     else a -= Math.sign(m.s || a) * fr;

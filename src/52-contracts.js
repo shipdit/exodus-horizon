@@ -2,9 +2,9 @@
 // v(r) returns this run's progress value; cum:true accumulates across runs.
 const CONTRACTS = [
   { id: 'c01', name: 'Clean Touchdown', desc: 'Land 3 PERFECTs in one run.', goal: 3, v: function (r) { return r.stat.perfects; }, rw: { telemetry: 20 } },
-  { id: 'c02', name: 'Scrap Run', desc: 'Wreck 6 machines in one run.', goal: 6, v: function (r) { return r.stat.kills; }, rw: { scrap: 25 } },
+  { id: 'c02', name: 'Scrap Run', desc: 'Wreck 6 machines in one run.', goal: 6, v: function (r) { return r.stat.kills; }, rw: { scrap: 20 } },
   { id: 'c03', name: 'First Tap', desc: 'Siphon 15 crude in one run.', goal: 15, v: function (r) { return r.stat.siphoned; }, rw: { crude: 15 } },
-  { id: 'c04', name: 'Long Haul', desc: 'Reach 800 m.', goal: 800, v: function (r) { return r.stat.maxX; }, rw: { scrap: 30, telemetry: 10 } },
+  { id: 'c04', name: 'Long Haul', desc: 'Reach 800 m.', goal: 800, v: function (r) { return r.stat.maxX; }, rw: { scrap: 24, telemetry: 10 } },
   { id: 'c05', name: 'Featherweight', desc: 'Spend 12 s airborne in one run.', goal: 12, v: function (r) { return r.stat.airtime; }, rw: { telemetry: 25 } },
   { id: 'c06', name: 'Five Alive', desc: 'Land 5 PERFECTs in one run.', goal: 5, v: function (r) { return r.stat.perfects; }, rw: { telemetry: 35 } },
   { id: 'c07', name: 'Mine Sweeper', desc: 'Pass 600 m without tripping a mine.', goal: 600, v: function (r) { return r.stat.minesHit ? 0 : r.stat.maxX; }, rw: { scrap: 30 } },

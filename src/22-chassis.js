@@ -108,80 +108,150 @@ function drawFrame(c, L, S, hangar) {
   c.fillStyle = P.sh; c.fillRect(x0 * S + 3, (cy + 0.5) * S + S * 0.04, (x1 - x0 + 1) * S - 6, S * 0.12);
   c.fillStyle = P.accent; c.fillRect(x0 * S + 3, (cy + 0.5) * S - S * 0.15, (x1 - x0 + 1) * S - 6, Math.max(1, S * 0.06));
   rr(c, x0 * S + 1, (cy + 0.5) * S - S * 0.2, (x1 - x0 + 1) * S - 2, S * 0.4, S * 0.12); ink(c, S < 20 ? 1.25 : 2);
-  // bays: ink pass, then steel pass, so shared edges fuse into one lattice
+  // every cell (bay or hardpoint) is a girder box: ink pass, then steel pass, so shared edges fuse into one lattice
+  function has(x, y) { return y >= 0 && y < L.H && x >= 0 && x < L.W && (L.t[y][x] || L.locked[y][x]); }
   for (let pass = 0; pass < 2; pass++) {
     c.lineJoin = 'round'; c.lineCap = 'round';
     c.strokeStyle = pass ? COL.steel : COL.ink; c.lineWidth = pass ? w2 : w1;
     c.beginPath();
     for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
-      const t = L.t[y][x], lk = L.locked[y][x]; if (!t && !lk) continue;
-      const px = x * S, py = y * S, k = t || lk;
-      if (k === 'i' || k === 'C') {
-        c.rect(px + 0.5, py + 0.5, S - 1, S - 1);
-        if (lk) { c.moveTo(px + 2, py + 2); c.lineTo(px + S - 2, py + S - 2); c.moveTo(px + S - 2, py + 2); c.lineTo(px + 2, py + S - 2); } // unopened bay: cross-braced
-      } else { // hardpoint: a stub bracket reaching out from its neighbours
-        const m = S * 0.5;
-        for (let d = 0; d < 4; d++) { const nx = x + [1, -1, 0, 0][d], ny = y + [0, 0, 1, -1][d]; if (ny < 0 || ny >= L.H || nx < 0 || nx >= L.W) continue; const nt = L.t[ny][nx] || L.locked[ny][nx]; if (!nt) continue; c.moveTo(px + m, py + m); c.lineTo(px + m + (nx - x) * m, py + m + (ny - y) * m); }
-        c.rect(px + S * 0.3, py + S * 0.3, S * 0.4, S * 0.4);
-      }
+      if (!has(x, y)) continue;
+      const px = x * S, py = y * S, k = L.t[y][x] || L.locked[y][x], lk = L.locked[y][x];
+      c.rect(px + 0.5, py + 0.5, S - 1, S - 1);
+      if (lk && (k === 'i' || k === 'C')) { c.moveTo(px + 2, py + 2); c.lineTo(px + S - 2, py + S - 2); c.moveTo(px + S - 2, py + 2); c.lineTo(px + 2, py + S - 2); } // unopened bay: cross-braced
+      else if (k !== 'i' && k !== 'C') { c.moveTo(px + 2, py + S - 2); c.lineTo(px + S - 2, py + 2); } // hardpoint: one diagonal gusset
     }
     c.stroke();
   }
-  // hardpoint plates + bay backing
+  // bay backing + hardpoint mounting plates
   for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
-    const t = L.t[y][x], lk = L.locked[y][x]; if (!t && !lk) continue;
-    const px = x * S, py = y * S, k = t || lk;
+    if (!has(x, y)) continue;
+    const px = x * S, py = y * S, k = L.t[y][x] || L.locked[y][x], lk = L.locked[y][x];
     if (k === 'i' || k === 'C') { c.fillStyle = lk ? 'rgba(30,26,36,0.5)' : 'rgba(30,26,36,0.26)'; c.fillRect(px + w2, py + w2, S - w2 * 2, S - w2 * 2); }
-    else { c.fillStyle = lk ? COL.steelSh : (k === 'f' ? P.accent : k === 'r' ? '#FF7A3B' : k === 't' ? COL.steelHi : COL.steel); c.fillRect(px + S * 0.36, py + S * 0.36, S * 0.28, S * 0.28); }
+    else { c.fillStyle = 'rgba(30,26,36,0.2)'; c.fillRect(px + w2, py + w2, S - w2 * 2, S - w2 * 2); c.fillStyle = lk ? COL.steelSh : (k === 'f' ? P.accent : k === 'r' ? '#FF7A3B' : k === 't' ? COL.steelHi : COL.steel); c.fillRect(px + S * 0.34, py + S * 0.34, S * 0.32, S * 0.32); c.strokeStyle = COL.ink; c.lineWidth = Math.max(1, S * 0.04); c.strokeRect(px + S * 0.34, py + S * 0.34, S * 0.32, S * 0.32); }
+  }
+  // heavy perimeter rail around the whole frame outline: one connected structure
+  for (let pass = 0; pass < 2; pass++) {
+    c.lineCap = 'square'; c.lineJoin = 'miter';
+    c.strokeStyle = pass ? COL.steelHi : COL.ink; c.lineWidth = pass ? Math.max(1.5, S * 0.13) : Math.max(3.5, S * 0.26);
+    c.beginPath();
+    for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+      if (!has(x, y)) continue;
+      const px = x * S, py = y * S;
+      if (!has(x, y - 1)) { c.moveTo(px, py); c.lineTo(px + S, py); }
+      if (!has(x, y + 1)) { c.moveTo(px, py + S); c.lineTo(px + S, py + S); }
+      if (!has(x - 1, y)) { c.moveTo(px, py); c.lineTo(px, py + S); }
+      if (!has(x + 1, y)) { c.moveTo(px + S, py); c.lineTo(px + S, py + S); }
+    }
+    c.stroke();
   }
 }
+// Frame contour lookups for mounting locomotion: y of the lowest / highest girder at a local x (origin = hull bottom centre, y up is negative).
+function frameCol(L, S, xpx) {
+  let col = clamp(Math.floor((xpx + L.W * S / 2) / S), 0, L.W - 1);
+  for (let d = 0; d < L.W; d++) { for (const cx of [col + d, col - d]) { if (cx < 0 || cx >= L.W) continue; for (let y = 0; y < L.H; y++) if (L.t[y][cx] || L.locked[y][cx]) return cx; } }
+  return col;
+}
+function frameBot(L, S, xpx) { const cx = frameCol(L, S, xpx); for (let y = L.H - 1; y >= 0; y--) if (L.t[y][cx] || L.locked[y][cx]) return -(L.H - 1 - y) * S; return 0; }
+function frameTop(L, S, xpx) { const cx = frameCol(L, S, xpx); for (let y = 0; y < L.H; y++) if (L.t[y][cx] || L.locked[y][cx]) return -(L.H - y) * S; return -L.H * S; }
 
-// ---- locomotion. Origin = hull bottom centre; the ground is G px below; hw = hull half-width px; z = px per metre. ----
-function drawLocoBehind(c, ch, z, hw, hh, G, rot, t, air) {
-  const P = curPaint();
-  if (ch === 'skiff') { // hover pads + lift cones
-    const hov = motionOK() ? Math.sin(t * 7) * 0.05 * z : 0;
+// The body skin: bricky plating that grows wherever a cell is filled. Each filled cell becomes a square plate that
+// overlaps its neighbours; outermost hull parts add hard-edged pieces (slope-brick nose, stepped tail, cap slab, skid).
+// Rows are shaded as stacked courses with running-bond seams, so a build reads as layered bricks, never as a blob.
+const SKIN_FAIR = { engine: 1, tank: 1, reactor: 1, cooler: 1, cap: 1, repair: 1, armor: 1, shield: 1, core: 1 }; // what earns an end-piece when it is outermost
+function skinPath(c, L, F, S, g) { // g = how far each plate overlaps past its cell
+  c.beginPath();
+  for (let y = 0; y < L.H; y++) for (let x = 0; x < L.W; x++) {
+    const f = F[y][x]; if (!f) continue;
+    const X = x * S, Y = y * S;
+    c.rect(X - g, Y - g, S + g * 2, S + g * 2);
+    if (!SKIN_FAIR[f]) continue;
+    if (!(x + 1 < L.W && F[y][x + 1])) { c.moveTo(X + S, Y - g); c.lineTo(X + S + S * 0.2 + g, Y - g); c.lineTo(X + S + S * 0.62 + g, Y + S * 0.42); c.lineTo(X + S + S * 0.62 + g, Y + S * 0.8); c.lineTo(X + S + S * 0.3 + g, Y + S + g); c.lineTo(X + S, Y + S + g); c.closePath(); } // slope-brick nose
+    if (!(x > 0 && F[y][x - 1])) c.rect(X - S * 0.28 - g, Y + S * 0.14, S * 0.3, S * 0.72);                 // stepped tail block
+    if (!(y > 0 && F[y - 1][x])) c.rect(X - S * 0.1 - g, Y - S * 0.2 - g, S * 1.2 + g * 2, S * 0.22);      // overhanging cap slab
+    if (!(y + 1 < L.H && F[y + 1][x])) c.rect(X + S * 0.12, Y + S + g - 1, S * 0.76, S * 0.16);             // skid plate
+  }
+}
+function drawSkin(c, L, parts, S) {
+  const P = curPaint(), F = [];
+  for (let y = 0; y < L.H; y++) { const row = []; for (let x = 0; x < L.W; x++) row.push(null); F.push(row); }
+  let any = false;
+  for (const p of parts) { const cat = PARTS[p.id].cat; for (const k of partCells(p.id, p.rot)) { const x = p.x + k[0], y = p.y + k[1]; if (y >= 0 && y < L.H && x >= 0 && x < L.W) { F[y][x] = cat; any = true; } } }
+  if (!any) return;
+  const g = S * 0.1, ol = S < 20 ? 1.25 : 2;
+  skinPath(c, L, F, S, g + ol); c.fillStyle = COL.ink; c.fill();
+  skinPath(c, L, F, S, g); c.fillStyle = P.main; c.fill();
+  c.save(); c.clip();
+  const seam = Math.max(1, S * 0.045);
+  for (let y = 0; y < L.H; y++) { // each row is one course of bricks: a hard shadow band, a highlight, a seam, offset joints
+    let x0 = -1, x1 = -1; for (let x = 0; x < L.W; x++) if (F[y][x]) { if (x0 < 0) x0 = x; x1 = x; }
+    if (x0 < 0) continue;
+    const xa = (x0 - 1.5) * S, wa = (x1 - x0 + 4) * S, top = (y === 0 || !rowAny(F, y - 1));
+    c.fillStyle = P.sh; c.fillRect(xa, y * S + S * 0.64, wa, S * 0.36 + (y + 1 < L.H && rowAny(F, y + 1) ? 0 : S * 0.3));
+    c.fillStyle = P.hi; c.fillRect(xa, y * S - (top ? S * 0.4 : 0), wa, Math.max(1.5, S * 0.1) + (top ? S * 0.4 - S * 0.12 : 0));
+    if (top) { c.fillStyle = P.main; c.fillRect(xa, y * S - S * 0.02, wa, S * 0.06); }
+    c.fillStyle = COL.ink; c.globalAlpha = 0.55;
+    c.fillRect(xa, y * S + S - seam / 2, wa, seam);                                              // course line
+    for (let x = x0 - 1; x <= x1 + 2; x++) c.fillRect(x * S + (y % 2 ? S * 0.5 : 0) - seam / 2, y * S, seam, S);  // running-bond joints
+    c.globalAlpha = 1;
+  }
+  c.fillStyle = P.accent; const cy = L.core[1]; c.fillRect(-S * 2, cy * S + S * 0.5 - S * 0.05, (L.W + 4) * S, Math.max(1.5, S * 0.1)); // stripe along the core row
+  c.restore();
+}
+function rowAny(F, y) { for (let x = 0; x < F[y].length; x++) if (F[y][x]) return true; return false; }
+
+// ---- locomotion. Origin = hull bottom centre; the ground is G px below; hw = hull half-width px; z = px per metre.
+// Every mount reaches the real frame contour (frameBot/frameTop) so nothing hangs in the air. ----
+function drawLocoBehind(c, ch, z, hw, hh, G, rot, t, air, L) {
+  const P = curPaint(), S = CELL_M * z;
+  if (ch === 'skiff') { // hover pads on pylons + lift cones
+    const hov = motionOK() ? Math.sin(t * 7) * 0.05 * z : 0, py = 0.25 * z;
     for (let i = -1; i <= 1; i++) {
-      const x = i * hw * 0.62, pw = hw * 0.34;
-      c.fillStyle = rgba(P.glow, 0.35 + 0.15 * Math.sin(t * 20 + i)); polyPath(c, [x - pw * 0.7, 0.35 * z, x + pw * 0.7, 0.35 * z, x + pw * 1.25, G + hov, x - pw * 1.25, G + hov]); c.fill();
-      celBox(c, x - pw, -0.1 * z, pw * 2, 0.45 * z, 0.12 * z, COL.steel, { ink: 2 });
-      c.fillStyle = P.glow; c.fillRect(x - pw * 0.8, 0.27 * z, pw * 1.6, 0.06 * z);
+      const x = i * hw * 0.6, pw = hw * 0.3, fb = frameBot(L, S, x);
+      c.fillStyle = rgba(P.glow, 0.35 + 0.15 * Math.sin(t * 20 + i)); polyPath(c, [x - pw * 0.7, py + 0.42 * z, x + pw * 0.7, py + 0.42 * z, x + pw * 1.25, G + hov, x - pw * 1.25, G + hov]); c.fill();
+      tube(c, x - pw * 0.5, fb - S * 0.5, x - pw * 0.5, py, 0.14 * z, COL.steelSh); tube(c, x + pw * 0.5, fb - S * 0.5, x + pw * 0.5, py, 0.14 * z, COL.steelSh);
+      tube(c, x - pw * 0.5, fb - S * 0.4, x + pw * 0.5, py, 0.07 * z, P.accent);
+      celBox(c, x - pw, py, pw * 2, 0.42 * z, 0.06 * z, COL.steel, { ink: 2 });
+      c.fillStyle = P.glow; c.fillRect(x - pw * 0.8, py + 0.33 * z, pw * 1.6, 0.06 * z);
     }
     c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.ellipse(0, G, hw * 0.95, 0.09 * z, 0, 0, TAU); c.fill();
-  } else if (ch === 'glider') { // tricycle gear struts
-    for (const x of [-hw * 0.55, hw * 0.5]) { tube(c, x, 0, x + 0.1 * z, G - 0.3 * z, 0.09 * z, COL.steel); }
-  } else if (ch === 'gyro') { // skids
-    tube(c, -hw * 0.05, 0, -hw * 0.02, G - 0.12 * z, 0.08 * z); tube(c, hw * 0.62, 0, hw * 0.66, G - 0.12 * z, 0.08 * z);
-    tube(c, -hw * 0.25, G - 0.1 * z, hw * 0.85, G - 0.1 * z, 0.12 * z, COL.steelSh);
-    c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(hw * 0.85, G - 0.1 * z); c.quadraticCurveTo(hw * 0.98, G - 0.1 * z, hw * 1.0, G - 0.35 * z); c.stroke();
+  } else if (ch === 'glider') { // tricycle gear struts from the frame
+    for (const x of [-hw * 0.5, hw * 0.45]) { const fb = frameBot(L, S, x); tube(c, x, fb - S * 0.5, x + 0.1 * z, G - 0.34 * z, 0.12 * z, COL.steel); tube(c, x + 0.5 * z, fb - S * 0.5, x + 0.1 * z, G - 0.34 * z, 0.08 * z, COL.steelSh); }
+  } else if (ch === 'gyro') { // skids on four legs
+    for (const x of [hw * 0.0, hw * 0.62]) { const fb = frameBot(L, S, x); tube(c, x, fb - S * 0.5, x - 0.15 * z, G - 0.12 * z, 0.11 * z); tube(c, x + S, fb - S * 0.5, x + 0.3 * z, G - 0.12 * z, 0.08 * z, COL.steelSh); }
+    tube(c, -hw * 0.25, G - 0.1 * z, hw * 0.9, G - 0.1 * z, 0.14 * z, COL.steelSh);
+    c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(hw * 0.9, G - 0.1 * z); c.quadraticCurveTo(hw * 1.02, G - 0.1 * z, hw * 1.04, G - 0.35 * z); c.stroke();
   }
 }
-function drawLocoFront(c, ch, z, hw, hh, G, rot, t, air) {
-  const P = curPaint();
-  if (ch === 'buggy') { // BIG wheels on long-travel arms
+function drawLocoFront(c, ch, z, hw, hh, G, rot, t, air, L) {
+  const P = curPaint(), S = CELL_M * z;
+  if (ch === 'buggy') { // BIG wheels on long-travel arms bolted to the frame rail
     const rr2 = 1.0 * z, rf = 0.86 * z, xr = -hw * 0.6, xf = hw * 0.62, yr = G - rr2, yf = G - rf;
-    tube(c, xr + rr2 * 0.9, -hh * 0.5, xr, yr, 0.16 * z, COL.steelSh); tube(c, xf - rf * 0.9, -hh * 0.5, xf, yf, 0.16 * z, COL.steelSh);
-    tube(c, xr - rr2 * 0.2, -hh * 0.9, xr, yr, 0.1 * z, P.accent); tube(c, xf + rf * 0.2, -hh * 0.7, xf, yf, 0.1 * z, P.accent);
+    const br = frameBot(L, S, xr + rr2 * 0.9), bf = frameBot(L, S, xf - rf * 0.9);
+    tube(c, xr + rr2 * 0.9, br - S * 0.5, xr, yr, 0.18 * z, COL.steelSh); tube(c, xf - rf * 0.9, bf - S * 0.5, xf, yf, 0.18 * z, COL.steelSh);
+    tube(c, xr - rr2 * 0.25, frameBot(L, S, xr - rr2 * 0.25) - S * 0.5, xr, yr, 0.11 * z, P.accent); tube(c, xf + rf * 0.25, frameBot(L, S, xf + rf * 0.25) - S * 0.5, xf, yf, 0.11 * z, P.accent);
     drawWheel(c, xr, yr, rr2, rot); drawWheel(c, xf, yf, rf, rot * 1.16);
-  } else if (ch === 'crawler') { // full-length tank track
+  } else if (ch === 'crawler') { // full-length tank track, carried on hangers from the bottom rail
     const th = 1.25 * z, x0 = -hw * 1.04, w = hw * 2.08, y0 = G - th;
+    for (let i = 0; i < 4; i++) { const x = x0 + th * 0.8 + i * (w - th * 1.6) / 3; tube(c, x, -S * 0.4, x, y0 + th * 0.4, 0.14 * z, COL.steelSh); }
     c.beginPath(); c.moveTo(x0 + th * 0.5, y0); c.lineTo(x0 + w - th * 0.75, y0); c.lineTo(x0 + w, y0 + th * 0.45); c.lineTo(x0 + w - th * 0.5, y0 + th); c.lineTo(x0 + th * 0.5, y0 + th); c.arc(x0 + th * 0.5, y0 + th * 0.5, th * 0.5, Math.PI / 2, -Math.PI / 2); c.closePath();
     c.fillStyle = '#3A3444'; c.fill(); ink(c, 2.5);
     c.strokeStyle = '#6B6378'; c.lineWidth = Math.max(2, 0.13 * z); c.setLineDash([0.16 * z, 0.14 * z]); c.lineDashOffset = -rot * 0.5 * z; c.stroke(); c.setLineDash([]);
     drawWheel(c, x0 + th * 0.5, y0 + th * 0.5, th * 0.36, rot * 1.6); drawWheel(c, x0 + w - th * 0.5, y0 + th * 0.42, th * 0.3, rot * 1.9);
     for (let i = 0; i < 5; i++) drawWheel(c, x0 + th * 1.05 + i * (w - th * 2.1) / 4, y0 + th * 0.7, th * 0.24, rot * 2.4);
-    celBox(c, x0 + th * 0.3, y0 - 0.12 * z, w - th * 0.9, 0.2 * z, 0.06 * z, P.main, { ink: 2 });
+    celBox(c, x0 + th * 0.3, y0 - 0.12 * z, w - th * 0.9, 0.2 * z, 0.04 * z, P.main, { ink: 2 });
   } else if (ch === 'glider') {
-    for (const x of [-hw * 0.55, hw * 0.5]) drawWheel(c, x + 0.1 * z, G - 0.3 * z, 0.3 * z, rot * 2);
+    for (const x of [-hw * 0.5, hw * 0.45]) drawWheel(c, x + 0.1 * z, G - 0.34 * z, 0.34 * z, rot * 2);
   }
 }
 // Strider legs are drawn in the un-rotated frame so the feet plant on the real ground. hips/feet in px from the mech origin.
-function drawStriderLegs(c, z, hw, G, rot, ang, t, air, far, footY) {
-  const P = curPaint(), l1 = 1.95 * z, l2 = 2.05 * z, cs = Math.cos(-ang), sn = Math.sin(-ang);
+function drawStriderLegs(c, z, hw, G, rot, ang, t, air, far, footY, L) {
+  const P = curPaint(), l1 = 1.95 * z, l2 = 2.05 * z, cs = Math.cos(-ang), sn = Math.sin(-ang), S = CELL_M * z;
   for (let i = 0; i < 2; i++) {
-    const hx0 = (i ? 0.62 : -0.62) * hw, hipX = hx0 * cs, hipY = hx0 * sn; // hip rides the rotated hull bottom
+    const hx0 = (i ? 0.5 : -0.5) * hw, hy0 = frameBot(L, S, hx0) - S * 0.5; // hip is pinned into the lowest girder at that column
+    const hipX = hx0 * cs - hy0 * sn, hipY = hx0 * sn + hy0 * cs;
     const ph = rot * 0.55 + i * Math.PI + (far ? Math.PI * 0.5 : 0);
-    let fx = hx0 * 1.25 + Math.cos(ph) * 1.0 * z, fy = (footY ? footY(fx / z) * z : G) - Math.max(0, Math.sin(ph)) * 0.7 * z;
+    let fx = hx0 * 1.5 + Math.cos(ph) * 1.0 * z, fy = (footY ? footY(fx / z) * z : G) - Math.max(0, Math.sin(ph)) * 0.7 * z;
     if (air) { fx = hx0 * 0.9 - 0.5 * z; fy = G * 0.62 + Math.sin(t * 3 + i) * 0.1 * z; }
     // two-bone IK, knee bending backward
     let dx = fx - hipX, dy = fy - hipY, d = Math.hypot(dx, dy); const mx = l1 + l2 - 2; if (d > mx) { dx *= mx / d; dy *= mx / d; d = mx; fx = hipX + dx; fy = hipY + dy; }
@@ -190,71 +260,73 @@ function drawStriderLegs(c, z, hw, G, rot, ang, t, air, far, footY) {
     const col = far ? COL.steelSh : COL.steel, w = (far ? 0.26 : 0.34) * z;
     tube(c, hipX, hipY, kx, ky, w, col); tube(c, kx, ky, fx, fy - 0.12 * z, w * 0.8, col);
     tube(c, hipX + (kx - hipX) * 0.25, hipY + (ky - hipY) * 0.25 - 0.2 * z, kx - 0.1 * z, ky - 0.25 * z, w * 0.3, far ? '#8A6A2A' : P.accent); // hydraulic ram
-    celCircle(c, kx, ky, w * 0.62, far ? P.sh : P.main, { ink: 2 }); celCircle(c, hipX, hipY, w * 0.7, far ? '#5C6678' : COL.steelHi, { ink: 2 });
+    celCircle(c, kx, ky, w * 0.62, far ? P.sh : P.main, { ink: 2 }); celCircle(c, hipX, hipY, w * 0.8, far ? '#5C6678' : COL.steelHi, { ink: 2 });
     c.fillStyle = far ? '#2E2838' : '#3A3444'; polyPath(c, [fx - 0.55 * z, fy, fx - 0.3 * z, fy - 0.26 * z, fx + 0.4 * z, fy - 0.26 * z, fx + 0.7 * z, fy]); c.fill(); ink(c, 2);
   }
 }
-// Things that sit above/behind the hull: glider wing, rotor mast and blades.
-function drawLocoTop(c, ch, z, hw, hh, rot, t, spin) {
-  const P = curPaint();
-  if (ch === 'glider') { // one long swept wing over the top row, plus a tail fin
-    const y = -hh * 2 - 0.05 * z;
-    c.fillStyle = rgba(P.trim, 0.9); polyPath(c, [-hw * 1.25, y - 0.5 * z, hw * 0.55, y - 0.08 * z, hw * 0.7, y + 0.14 * z, -hw * 1.05, y + 0.14 * z]); c.fill(); ink(c, 2);
+// Things that sit above the hull: glider wing on pylons, rotor mast and blades.
+function drawLocoTop(c, ch, z, hw, hh, rot, t, spin, L) {
+  const P = curPaint(), S = CELL_M * z;
+  if (ch === 'glider') { // one long wing carried on pylons from the top rail, plus a tail fin rooted in the frame
+    const y = -hh * 2 - 0.42 * z;
+    for (const x of [-hw * 0.7, -hw * 0.15, hw * 0.35]) { const ft = frameTop(L, S, x); tube(c, x, ft + S * 0.4, x - 0.12 * z, y, 0.12 * z, COL.steelSh); tube(c, x + 0.5 * z, ft + S * 0.4, x - 0.12 * z, y, 0.07 * z, P.accent); }
+    c.fillStyle = P.accent; polyPath(c, [-hw * 0.98, frameTop(L, S, -hw * 0.9) + S * 0.5, -hw * 1.26, y - 0.75 * z, -hw * 1.02, y - 0.75 * z, -hw * 0.7, frameTop(L, S, -hw * 0.8) + S * 0.5]); c.fill(); ink(c, 2);
+    c.fillStyle = P.trim; polyPath(c, [-hw * 1.25, y - 0.5 * z, hw * 0.55, y - 0.08 * z, hw * 0.7, y + 0.14 * z, -hw * 1.05, y + 0.14 * z]); c.fill(); ink(c, 2);
     c.fillStyle = P.main; polyPath(c, [-hw * 1.25, y - 0.5 * z, hw * 0.55, y - 0.08 * z, hw * 0.5, y + 0.0 * z, -hw * 1.2, y - 0.36 * z]); c.fill(); ink(c, 1.5);
     c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 7; i++) { const u = i / 7, x = lerp(-hw * 1.1, hw * 0.45, u); c.moveTo(x, y - 0.42 * z * (1 - u) + 0.02 * z); c.lineTo(x + 0.08 * z, y + 0.12 * z); } c.stroke();
-    c.fillStyle = P.accent; polyPath(c, [-hw * 1.0, -hh * 1.2, -hw * 1.3, -hh * 2 - 0.7 * z, -hw * 1.05, -hh * 2 - 0.7 * z, -hw * 0.72, -hh * 1.2]); c.fill(); ink(c, 2);
   } else if (ch === 'gyro') {
-    const mx = hw * 0.36, my = -hh * 2, top = my - 0.75 * z, span = hw * 1.5;
-    tube(c, mx, my + 0.2 * z, mx, top, 0.14 * z, COL.steelSh);
+    const mx = hw * 0.36, ft = frameTop(L, S, mx), top = -hh * 2 - 0.8 * z, span = hw * 1.5;
+    tube(c, mx - 0.35 * z, ft + S * 0.5, mx, top + 0.3 * z, 0.1 * z, COL.steelSh); tube(c, mx + 0.35 * z, ft + S * 0.5, mx, top + 0.3 * z, 0.1 * z, COL.steelSh);
+    tube(c, mx, ft + S * 0.5, mx, top, 0.16 * z, COL.steel);
     const a = spin, sx = Math.cos(a) * span;
     c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.ellipse(mx, top, span, 0.16 * z, 0, 0, TAU); c.fill();
     c.strokeStyle = COL.ink; c.lineWidth = 0.16 * z + 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(mx - sx, top); c.lineTo(mx + sx, top); c.stroke();
     c.strokeStyle = P.trim; c.lineWidth = 0.16 * z; c.beginPath(); c.moveTo(mx - sx, top); c.lineTo(mx + sx, top); c.stroke();
     celCircle(c, mx, top, 0.16 * z, P.accent, { ink: 2 });
-    const tx = -hw * 1.02, ty = -hh; // tail rotor at the end of the boom
-    c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.arc(tx, ty, 0.55 * z, 0, TAU); c.fill();
-    tube(c, tx + Math.cos(a * 1.7) * 0.52 * z, ty + Math.sin(a * 1.7) * 0.52 * z, tx - Math.cos(a * 1.7) * 0.52 * z, ty - Math.sin(a * 1.7) * 0.52 * z, 0.09 * z, P.trim);
-    celCircle(c, tx, ty, 0.1 * z, P.accent, { ink: 1.5 });
+    const tx = -hw + S * 0.5, ty = -(L.H - L.core[1] - 0.5) * S; // tail rotor on the end cell of the boom
+    c.fillStyle = 'rgba(255,255,255,0.22)'; c.beginPath(); c.arc(tx, ty - 0.55 * z, 0.55 * z, 0, TAU); c.fill();
+    tube(c, tx, ty, tx, ty - 0.55 * z, 0.1 * z, COL.steelSh);
+    tube(c, tx + Math.cos(a * 1.7) * 0.5 * z, ty - 0.55 * z + Math.sin(a * 1.7) * 0.5 * z, tx - Math.cos(a * 1.7) * 0.5 * z, ty - 0.55 * z - Math.sin(a * 1.7) * 0.5 * z, 0.09 * z, P.trim);
+    celCircle(c, tx, ty - 0.55 * z, 0.1 * z, P.accent, { ink: 1.5 });
   }
 }
 
 function drawMech(c, r, sx, sy, z) {
   const m = r.mech, st = r.stats, ch = st.chassis, cell = CELL_M * z, w = st.cols * cell, h = st.rows * cell, G = st.rideH * z;
   m.sus = damp(m.sus, 0, 9, 1 / 60);
-  const sq = motionOK() ? m.sus : 0, air = !m.grounded, t = state.t;
+  const sq = motionOK() ? m.sus : 0, air = !m.grounded, t = state.t, L = chassisLayout(ch, gridStep());
   if (ch === 'gyro') m.rotorA = (m.rotorA || 0) + (m.thrusting ? 0.9 : air ? 0.6 : 0.35);
   c.save(); c.translate(sx, sy);
   const footY = (ch === 'strider' && !air) ? function (dxm) { return (m.y - terrainH(m.x + dxm)); } : null;
-  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, m.wheelRot, m.ang, t, air, true, footY);
+  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, m.wheelRot, m.ang, t, air, true, footY, L);
   c.rotate(-m.ang);
-  drawLocoBehind(c, ch, z, w / 2, h / 2, G, m.wheelRot, t, air);
+  drawLocoBehind(c, ch, z, w / 2, h / 2, G, m.wheelRot, t, air, L);
   c.save();
   c.translate(0, sq * 0.1 * z); c.scale(1 + sq * 0.04, 1 - sq * 0.07);
-  drawLocoTop(c, ch, z, w / 2, h / 2, m.wheelRot, t, m.rotorA || 0);
+  drawLocoTop(c, ch, z, w / 2, h / 2, m.wheelRot, t, m.rotorA || 0, L);
   c.translate(0, -h / 2);
   if (r.over === 'WRECKED') c.globalAlpha = 0.85;
   if (r.body) c.drawImage(r.body.cv, -r.body.w / 2 * z, -r.body.h / 2 * z, r.body.w * z, r.body.h * z);
   if (typeof drawMechLive === 'function') drawMechLive(c, r, z, cell, w, h);
   if (m.hurtT > 0) m.hurtT -= 1 / 60;
   c.restore(); c.globalAlpha = 1;
-  drawLocoFront(c, ch, z, w / 2, h / 2, G, m.wheelRot, t, air);
+  drawLocoFront(c, ch, z, w / 2, h / 2, G, m.wheelRot, t, air, L);
   c.rotate(m.ang);
-  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, m.wheelRot, m.ang, t, air, false, footY);
+  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, m.wheelRot, m.ang, t, air, false, footY, L);
   c.restore();
 }
 // Static preview (hangar, title): frame + parts + locomotion at S px per cell, hull bottom centre at x,y.
 function drawMechPreview(c, ch, x, y, S, body, t, clearScale, skipBody) {
   const L = chassisLayout(ch, gridStep()), z = S / CELL_M, w = L.W * S, h = L.H * S, G = CHASSIS[ch].clear * z * (clearScale || 1);
   c.save(); c.translate(x, y);
-  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, t * 2, 0, t, false, true, null);
-  drawLocoBehind(c, ch, z, w / 2, h / 2, G, t * 2, t, false);
-  drawLocoTop(c, ch, z, w / 2, h / 2, t * 2, t, t * 9);
+  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, t * 2, 0, t, false, true, null, L);
+  drawLocoBehind(c, ch, z, w / 2, h / 2, G, t * 2, t, false, L);
+  drawLocoTop(c, ch, z, w / 2, h / 2, t * 2, t, t * 9, L);
   if (body && !skipBody) c.drawImage(body.cv, -body.w / 2 * z, -h / 2 - body.h / 2 * z, body.w * z, body.h * z);
-  if (skipBody) { c.restore(); return function () { c.save(); c.translate(x, y); drawLocoFront(c, ch, z, w / 2, h / 2, G, t * 2, t, false); if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, t * 2, 0, t, false, false, null); c.restore(); }; }
-  drawLocoFront(c, ch, z, w / 2, h / 2, G, t * 2, t, false);
-  if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, t * 2, 0, t, false, false, null);
+  const front = function () { c.save(); c.translate(x, y); drawLocoFront(c, ch, z, w / 2, h / 2, G, t * 2, t, false, L); if (ch === 'strider') drawStriderLegs(c, z, w / 2, G, t * 2, 0, t, false, false, null, L); c.restore(); };
   c.restore();
-  return null;
+  if (skipBody) return front;
+  front(); return null;
 }
 // Title-screen mech riding the front dune.
 function drawTitleMech(c, t) {

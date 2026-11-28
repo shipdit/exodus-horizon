@@ -25,7 +25,7 @@ function worldInit(r, opts) {
 
 // ---- spawn director: a point budget per 100 m chunk that rises with the act ----
 const SPAWN_TABLE = [ // [type, weight per act I..V, min distance]
-  ['mine', [3, 2.5, 2, 2, 2], 0], ['raider', [3, 3, 3, 3, 3], 0], ['tanker', [1.3, 1.3, 1.2, 1.2, 1.4], 220], ['drone', [1.6, 1.6, 1.6, 1.6, 1.6], 300],
+  ['mine', [3, 2.5, 2, 2, 2], 0], ['raider', [3, 3, 3, 3, 3], 0], ['barricade', [1.6, 1.4, 1.2, 1.6, 1.4], 320], ['tanker', [1.3, 1.3, 1.2, 1.2, 1.4], 220], ['drone', [1.6, 1.6, 1.6, 1.6, 1.6], 300],
   ['mortar', [1.1, 1.4, 1.6, 1.8, 1.8], 520], ['zeppelin', [0.5, 0.8, 0.9, 1, 1], 1200], ['latcher', [0, 1.6, 1.6, 2, 2], 2500], ['spire', [0, 1.1, 0.4, 1.8, 1.4], 2700],
 ];
 function spawnChunk(r, ci) {
@@ -37,7 +37,10 @@ function spawnChunk(r, ci) {
   if (x0 < 400) budget *= 0.6; // gentle opening
   let guard = 0;
   // a tanker at least every ~450 m so the harpoon always has work
-  if (x0 - r.lastTanker > 450 * (r.tankerMul ? 0.5 : 1) && x0 >= 220) { placeEnemy(r, 'tanker', x0 + rng() * S.chunk); r.lastTanker = x0; budget -= CFG.ENEMY.tanker.cost; alive++; }
+  // roadside salvage: scrap debris and crude barrels to scoop up
+  for (let k = 0; k < 1; k++) { const x = x0 + rng() * S.chunk; if (!gapAt(x) && !nearOutpost(r, x, 20)) r.picks.push({ kind: rng() < 0.3 ? 'crude' : 'scrap', n: 0, x: x, y: terrainH(x) + 0.35, vx: 0, vy: 0, t: 999, home: false, still: true }); }
+  for (const p of r.picks) if (p.still && !p.n) p.n = p.kind === 'crude' ? CFG.PICKUP.barrel : CFG.PICKUP.debris;
+  if (x0 - r.lastTanker > (r.lastTanker <= r.startX ? 280 : 450) * (r.tankerMul ? 0.5 : 1) && x0 >= 220) { placeEnemy(r, 'tanker', x0 + rng() * S.chunk); r.lastTanker = x0; budget -= CFG.ENEMY.tanker.cost; alive++; }
   while (budget > 0.5 && alive < cap && guard++ < 30) {
     let tot = 0; for (const row of SPAWN_TABLE) if (x0 >= row[2] && CFG.ENEMY[row[0]].cost <= budget + 0.5) tot += row[1][act];
     if (tot <= 0) break;
@@ -80,9 +83,9 @@ function picksStep(r, dt) {
     if (d < 1.4) { r.stat[p.kind] += p.n * (p.kind === 'scrap' && r.scrapBoost ? r.scrapBoost : 1); r.stat.pickups++; sfx('pickup'); r.picks.splice(i, 1); continue; }
     if (d < rad) p.home = true;
     if (p.home) { const sp = 16 + Math.hypot(m.vx, m.vy) * 1.3; p.vx = dx / d * sp; p.vy = dy / d * sp; }
-    else { p.vy -= 16 * dt; p.vx *= (1 - 1.2 * dt); }
+    else if (!p.still) { p.vy -= 16 * dt; p.vx *= (1 - 1.2 * dt); }
     p.x += p.vx * dt; p.y += p.vy * dt;
-    const g = groundY(p.x); if (!p.home && g != null && p.y < g + 0.25) { p.y = g + 0.25; p.vy = Math.abs(p.vy) > 2 ? -p.vy * 0.4 : 0; p.vx *= 0.7; }
+    const g = p.still ? null : groundY(p.x); if (!p.home && g != null && p.y < g + 0.25) { p.y = g + 0.25; p.vy = Math.abs(p.vy) > 2 ? -p.vy * 0.4 : 0; p.vx *= 0.7; }
     if (p.t <= 0 || p.x < m.x - 50) r.picks.splice(i, 1);
   }
 }
@@ -90,6 +93,11 @@ const PICK_COL = { scrap: '#B8C4D8', crude: '#FFB13B', volt: '#39E6F0', slag: '#
 function picksDraw(c, r, z) {
   for (const p of r.picks) {
     const x = SX(p.x), y = SY(p.y), s = 0.2 * z; if (x < -20 || x > CFG.W + 20) continue;
+    if (p.still && !p.home) {
+      if (p.kind === 'crude') { celBox(c, x - 0.3 * z, y - 0.5 * z, 0.6 * z, 0.85 * z, 0.1 * z, resColor('crude'), { ink: 1.5 }); c.fillStyle = COL.ink; c.fillRect(x - 0.3 * z, y - 0.2 * z, 0.6 * z, 0.08 * z); }
+      else { c.fillStyle = '#8A93A6'; polyPath(c, [x - 0.6 * z, y + 0.35 * z, x - 0.3 * z, y - 0.2 * z, x + 0.1 * z, y - 0.05 * z, x + 0.35 * z, y - 0.4 * z, x + 0.7 * z, y + 0.35 * z]); c.fill(); ink(c, 1.5); c.fillStyle = resColor('scrap'); c.fillRect(x - 0.2 * z, y - 0.02 * z, 0.3 * z, 0.14 * z); }
+      continue;
+    }
     c.fillStyle = resColor(p.kind); c.strokeStyle = COL.ink; c.lineWidth = 1.5;
     if (p.kind === 'scrap') { c.save(); c.translate(x, y); c.rotate(p.x * 2); c.fillRect(-s, -s * 0.7, s * 2, s * 1.4); c.strokeRect(-s, -s * 0.7, s * 2, s * 1.4); c.restore(); }
     else { c.beginPath(); if (p.kind === 'volt') { c.moveTo(x, y - s * 1.4); c.lineTo(x + s, y); c.lineTo(x, y + s * 1.4); c.lineTo(x - s, y); c.closePath(); } else c.arc(x, y, s, 0, TAU); c.fill(); c.stroke(); }
@@ -107,7 +115,7 @@ function outpostStep(r, dt) {
     r.dock.t += dt;
     if (r.dock.t >= O.dockTime) {
       o.used = true; r.dock.t = 0; r.stat.docks++;
-      m.fuel = Math.min(r.stats.fuelMax, m.fuel + r.stats.fuelMax * O.refuel); m.heat = 0;
+      m.fuel = Math.min(r.stats.fuelMax, m.fuel + O.refuel[actAt(o.x)]); m.heat = 0;
       if (r.lastDockX != null && r.stat.dmgTaken === r.noDmgSince) r.stat.cleanLegs = (r.stat.cleanLegs || 0) + 1;
       gridFullRepair(r); r.stat.crude += O.crude * (r.rewardMul || 1); r.lastDockX = o.x; r.noDmgSince = r.stat.dmgTaken;
       sfx('unlock'); sfx('hiss'); stamp('OUTPOST ' + o.n + ': REFUELED + REPAIRED', COL.green, { size: 20, y: 130, life: 1.6, sub: '+' + O.crude + ' crude' });

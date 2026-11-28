@@ -11,12 +11,13 @@ function partPrice(id) {
   if (u === 'market2') return { scrap: 80 + n * 15, slag: 2 + n };
   if (u === 'market3') return { scrap: 140 + n * 20, slag: 5 + n * 2, volt: 4 };
   if (u === 'market') return (d.cat === 'engine' || d.cat === 'tank') ? { scrap: 22 + n * 9, crude: 8 + n * 6 } : { scrap: 30 + n * 14, telemetry: d.cat === 'turret' ? 15 : 0 };
-  return { scrap: 30 + n * 12, telemetry: 12 }; // start / milestone / boss parts (Mk pricing only)
+  if (u === 'start') return { scrap: 34 + n * 14, telemetry: 10 }; // the blueprint turns a starting-kit part into unlimited copies
+  return { scrap: 30 + n * 12, telemetry: 12 }; // milestone / boss parts (Mk pricing only)
 }
 function mkPrice(id, toMk) { const p = partPrice(id), o = {}, m = toMk === 2 ? 1.3 : 2.8; for (const k in p) if (p[k]) o[k] = Math.ceil(p[k] * m); if (toMk === 3) o.telemetry = (o.telemetry || 0) + 30; return o; }
 function partInMarket(id) {
   const u = PARTS[id].unlock, s = state.save, deep = s.deepAct | 0;
-  return u === 'market' || (u === 'volt' && (s.seen.volt || deep >= 1)) || (u === 'market2' && deep >= 1) || (u === 'market3' && deep >= 2);
+  return u === 'market' || u === 'start' || (u === 'volt' && (s.seen.volt || deep >= 1)) || (u === 'market2' && deep >= 1) || (u === 'market3' && deep >= 2);
 }
 function itemCost(it) { return it.type === 'bp' ? partPrice(it.id) : it.type === 'mk' ? mkPrice(it.id, it.mk) : it.type === 'boost' ? BOOSTS[it.id].cost : { telemetry: 25, scrap: 20 }; }
 function itemName(it) { return it.type === 'bp' ? PARTS[it.id].name : it.type === 'mk' ? PARTS[it.id].name + ' Mk ' + (it.mk === 2 ? 'II' : 'III') : it.type === 'boost' ? BOOSTS[it.id].name : PAINTS[it.id].name + ' Paint'; }
@@ -30,7 +31,7 @@ function marketStock(reroll) {
   const bps = [], mks = [], pts = [];
   const ch = s.chassis, lean = { skiff: { fin: 2, thruster: 2, cap: 1.5 }, crawler: { plow: 3, armor: 2, engine: 1.5, turret: 1.5 }, strider: { turret: 2, shield: 2 }, buggy: { engine: 1.5, tank: 1.5, thruster: 1.3 }, glider: { fin: 4, thruster: 2 }, gyro: { cap: 3, turret: 1.5 } }[ch] || {};
   for (const id of PART_IDS) {
-    const d = PARTS[id], own = !!s.blueprints[id] || d.unlock === 'start';
+    const d = PARTS[id], own = !!s.blueprints[id];
     if (!own && partInMarket(id)) bps.push([id, (lean[d.cat] || 1) * (d.unlock === 'market' ? 1.4 : 1)]);
     if (own && partMk(id) < 3) mks.push([id, (lean[d.cat] || 1) * (gridGet().parts.some(function (p) { return p.id === id; }) ? 2 : 0.6)]);
   }

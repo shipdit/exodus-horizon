@@ -129,7 +129,7 @@ function drawHangarGrid(c, t) {
   // locomotion behind the frame (tall rigs crouch), then the bare frame
   const clearScale = hgClearCells(ch) * CELL_M / CHASSIS[ch].clear;
   const front = drawMechPreview(c, ch, ox + TW * S / 2, oy + TH * S, S, null, t * 0.25, clearScale, true);
-  c.save(); c.translate(ox, oy); drawFrame(c, L, S, true); c.restore();
+  c.save(); c.translate(ox, oy); drawFrame(c, L, S, true); drawSkin(c, L, G.parts, S); c.restore();
   // slot hints while holding a part
   const m = input.mouse, mcx = Math.floor((m.x - ox) / S), mcy = Math.floor((m.y - oy) / S), over = inGrid(G, mcx, mcy) && !state.ui.overlay;
   const hs = hg.held ? PARTS[hg.held.id].slot : null;
@@ -145,7 +145,7 @@ function drawHangarGrid(c, t) {
   for (let i = 0; i < G.parts.length; i++) {
     const p = G.parts[i]; let dx = 0, dy = 0;
     if (fl > 0 && PARTS[p.id].slot !== 'int') { const cx = p.x + 0.5 - TW / 2, cy = p.y + 0.5 - TH / 2, d = Math.hypot(cx, cy) || 1; dx = cx / d * fl * S * 0.9; dy = cy / d * fl * S * 0.9; }
-    drawPart(c, p.id, ox + p.x * S + dx, oy + p.y * S + dy, S, p.rot, t);
+    drawPart.over = 1.06; drawPart(c, p.id, ox + p.x * S + dx, oy + p.y * S + dy, S, p.rot, t); drawPart.over = 0;
   }
   if (front) front();
   if (over && !hg.held && occ[mcy] && occ[mcy][mcx] >= 0) hg.hoverPart = occ[mcy][mcx];
@@ -202,8 +202,9 @@ function drawHangarInventory(c) {
     txt(c, d.name, 68, y + 3, 120, 20, { size: 12, weight: 800 });
     txt(c, CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot], 68, y + 22, 120, 16, { size: 9, color: '#B9AFC8', weight: 600 });
     const mk = partMk(id); if (mk > 1) txt(c, 'Mk ' + (mk === 2 ? 'II' : 'III'), 186, y + 3, 30, 16, { size: 9, align: 'right', color: COL.cyan });
-    if (counts[id]) txt(c, '×' + counts[id], 186, y + 22, 30, 16, { size: 11, font: 'mono', align: 'right', color: COL.amber });
-    if (hov) { hg.hoverInv = id; if (clicked(16, y, 204, 44)) { hg.held = { id: id, rot: 0, from: null }; hg.pressCell = null; sfx('tick'); } }
+    const lim = partLimit(id), used = (counts[id] || 0) + (hg.held && hg.held.id === id ? 1 : 0), spare = lim > 900 || used < lim;
+    txt(c, lim > 900 ? '×' + (counts[id] || 0) + ' ∞' : (counts[id] || 0) + '/' + lim, 180, y + 22, 36, 16, { size: 11, font: 'mono', align: 'right', color: spare ? COL.amber : '#8A8298' });
+    if (hov) { hg.hoverInv = id; if (clicked(16, y, 204, 44)) { if (spare) { hg.held = { id: id, rot: 0, from: null }; hg.pressCell = null; sfx('tick'); } else { hg.msg = 'No spare ' + d.name + '. Its blueprint in the Market gives unlimited copies.'; hg.msgT = 2.5; sfx('deny'); } } }
   }
   if (lst.length > 7) {
     if (uiButton(c, '▲', 170, 442, 24, 26, { size: 11, r: 4, disabled: hg.scroll <= 0 })) hg.scroll--;

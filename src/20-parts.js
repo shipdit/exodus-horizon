@@ -75,7 +75,10 @@ function partCells(id, rot) { // rotated + normalised cell list
 function partBox(id, rot) { let w = 0, h = 0; for (const c of partCells(id, rot)) { if (c[0] + 1 > w) w = c[0] + 1; if (c[1] + 1 > h) h = c[1] + 1; } return [w, h]; }
 function partMk(id) { return (state.save.blueprints[id] | 0) || 1; }
 function mkMul(mk) { return 1 + 0.2 * ((mk || 1) - 1); }
-function partOwned(id) { return DEV || id === 'core' || PARTS[id].unlock === 'start' || !!state.save.blueprints[id]; }
+function partOwned(id) { return DEV || id === 'core' || !!state.save.blueprints[id] || (state.save.stock[id] | 0) > 0; }
+// A blueprint means unlimited copies (the grid is the only limit); starting-kit parts without one are limited to their stock.
+function partLimit(id) { return (DEV || state.save.blueprints[id]) ? 999 : (state.save.stock[id] | 0); }
+function partPlaced(G, id) { let n = 0; for (const p of G.parts) if (p.id === id) n++; return n; }
 
 // ---- part art ----
 // PART_ART[id](c, s, P, t) draws the part in canonical orientation, origin at the top-left of its bounding box, cell size s px.
@@ -94,6 +97,7 @@ function drawPart(c, id, x, y, s, rot, t) {
   else if (r === 2) { c.translate(bw[0] * s, bw[1] * s); c.rotate(Math.PI); }
   else if (r === 3) { c.translate(0, bw[0] * s); c.rotate(-Math.PI / 2); }
   const art = (typeof PART_ART !== 'undefined') && PART_ART[id];
+  if (drawPart.over) { const k = drawPart.over, bx = bw[0] * s / 2, by = bw[1] * s / 2; c.translate(bx, by); c.scale(k, k); c.translate(-bx, -by); } // bricky: parts overlap their neighbours a little
   if (art) art(c, s, P, t || 0); else drawPartFallback(c, id, s, P);
   c.restore();
 }

@@ -14,6 +14,7 @@ function defaultSave() {
     chassis: 'buggy', chassisUnlocked: { buggy: true },
     grids: {},
     blueprints: {},
+    stock: { rust_engine: 1, jerry_can: 2, spark_coil: 1, radiator_fin: 1, pea_shooter: 1, siphon_harpoon: 1, booster_thruster: 1, armor_plate: 2 }, // starting kit: fixed copies until the blueprint is bought
     paint: 0, finish: 0, paintsOwned: { 0: true }, finishesOwned: { 0: true },
     boss: {},
     beacons: [0], dropPoint: 0,

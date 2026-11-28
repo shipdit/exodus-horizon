@@ -21,18 +21,18 @@ function resIcon(c, kind, x, y, s) { // distinct shapes so colour is never the o
 
 // ---- upgrade lines: cost(L) = base * 1.55^L, effect(L) = max * (1 - 0.82^L) / (1 - 0.82^10) ----
 const UPG = [
-  { id: 'grid', name: 'Grid Expansion', desc: 'Opens more bays and hardpoints on the frame. Even levels brace it.', cost: { scrap: 45 }, fx: {} },
-  { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 24 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
-  { id: 'aero', name: 'Aero-Fins & Jump-Jets', desc: 'Lift-to-drag, pitch response, jet impulse.', cost: { scrap: 20, telemetry: 12 }, fx: { lift: 1.4, pitch: 0.6, jet: 0.5 } },
-  { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 14, scrap: 12 }, fx: { fuel: 110, rupture: 0.8 } },
-  { id: 'engine', name: 'Engine & Carburetor', desc: 'Top speed, Eco and Nitro efficiency, launch sweet-spot width.', cost: { crude: 12, telemetry: 14 }, fx: { speed: 1.0, eco: 0.35, nitro: 0.4, band: 1.0 } },
-  { id: 'alchemy', name: 'Fuel Alchemy', desc: 'Leaner burn. Unlocks Nitro-Slurry (L3), Cryo-Diesel (L6), Bio-Scrap Converter (L9).', cost: { crude: 22, slag: 3 }, fx: { burn: 0.22 } },
-  { id: 'reactor', name: 'Reactor & Power Grid', desc: 'Wattage cap, synergy multiplier.', cost: { volt: 3 }, fx: { watts: 90, synergy: 0.6 } },
-  { id: 'cooling', name: 'Cooling Vents', desc: 'Passive venting, purge speed, shorter overheat lockout.', cost: { scrap: 18, volt: 1 }, fx: { vent: 0.9, lockout: 0.6 } },
-  { id: 'armor', name: 'Plows, Shields & Auto-Repair', desc: 'Ram damage, part HP, nanite rate.', cost: { scrap: 28, slag: 2 }, fx: { ram: 1.5, partHp: 0.8, repair: 1.6 } },
-  { id: 'kinetic', name: 'Kinetic Turrets', desc: 'Damage, fire rate, range.', cost: { scrap: 22, telemetry: 12 }, fx: { kDmg: 1.3, kRate: 0.6, kRange: 0.4 } },
-  { id: 'energy', name: 'Energy Turrets', desc: 'Damage, chain count, less beam heat.', cost: { volt: 3, slag: 2 }, fx: { eDmg: 1.3, chain: 3, beamHeat: 0.6 } },
-  { id: 'rnd', name: 'Siphons & R&D', desc: 'Siphon range and speed, Market slots (4 → 6), reroll discount, gauge tiers.', cost: { volt: 2, slag: 1, telemetry: 16 }, fx: { siphonRange: 0.8, siphonRate: 1.6, reroll: 0.5 } },
+  { id: 'grid', name: 'Grid Expansion', desc: 'Opens more bays and hardpoints on the frame. Even levels brace it.', cost: { scrap: 110 }, fx: {} },
+  { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 95 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
+  { id: 'aero', name: 'Aero-Fins & Jump-Jets', desc: 'Lift-to-drag, pitch response, jet impulse.', cost: { scrap: 55, telemetry: 65 }, fx: { lift: 1.4, pitch: 0.6, jet: 0.5 } },
+  { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 55, scrap: 60 }, fx: { fuel: 95, rupture: 0.8 } },
+  { id: 'engine', name: 'Engine & Carburetor', desc: 'Top speed, Eco and Nitro efficiency, launch sweet-spot width.', cost: { crude: 55, telemetry: 95 }, fx: { speed: 0.85, eco: 0.35, nitro: 0.4, band: 1.0 } },
+  { id: 'alchemy', name: 'Fuel Alchemy', desc: 'Leaner burn. Unlocks Nitro-Slurry (L3), Cryo-Diesel (L6), Bio-Scrap Converter (L9).', cost: { crude: 60, slag: 3 }, fx: { burn: 0.22 } },
+  { id: 'reactor', name: 'Reactor & Power Grid', desc: 'Wattage cap, synergy multiplier.', cost: { volt: 4 }, fx: { watts: 90, synergy: 0.6 } },
+  { id: 'cooling', name: 'Cooling Vents', desc: 'Passive venting, purge speed, shorter overheat lockout.', cost: { scrap: 45, volt: 1 }, fx: { vent: 0.9, lockout: 0.6 } },
+  { id: 'armor', name: 'Plows, Shields & Auto-Repair', desc: 'Ram damage, part HP, nanite rate.', cost: { scrap: 70, slag: 2 }, fx: { ram: 1.5, partHp: 0.8, repair: 1.6 } },
+  { id: 'kinetic', name: 'Kinetic Turrets', desc: 'Damage, fire rate, range.', cost: { scrap: 60, telemetry: 50 }, fx: { kDmg: 1.3, kRate: 0.6, kRange: 0.4 } },
+  { id: 'energy', name: 'Energy Turrets', desc: 'Damage, chain count, less beam heat.', cost: { volt: 4, slag: 2 }, fx: { eDmg: 1.3, chain: 3, beamHeat: 0.6 } },
+  { id: 'rnd', name: 'Siphons & R&D', desc: 'Siphon range and speed, Market slots (4 → 6), reroll discount, gauge tiers.', cost: { volt: 3, slag: 1, telemetry: 60 }, fx: { siphonRange: 0.8, siphonRate: 1.6, reroll: 0.5 } },
 ];
 const UPG_BY = {}; for (const u of UPG) UPG_BY[u.id] = u;
 const UPG_KEYS = {}; for (const u of UPG) for (const k in u.fx) UPG_KEYS[k] = u;
@@ -65,7 +65,7 @@ function gaugeTier() { const L = upgLevel('rnd'); return L >= 8 ? 2 : L >= 4 ? 1
 // ---- telemetry + settlement ----
 function runTelemetry(r) { const s = r.stat, T = CFG.TELE; return s.dist * T.perMeter + s.airtime * T.perAirSec + s.telePerfect + s.teleBonus; }
 const MILESTONE_UNLOCK = { 1500: { chassis: 'crawler' }, 2000: { part: 'glider_wing' }, 2500: { part: 'nanite_hive' }, 3000: { part: 'turbine_howler' }, 4000: { chassis: 'glider' } };
-function milestoneReward(d) { const k = d / 500; return { scrap: 15 + 10 * k, telemetry: 8 + 4 * k, crude: k >= 2 ? 6 * k : 0 }; }
+function milestoneReward(d) { const k = d / 500; return { scrap: 12 + 6 * k, telemetry: 8 + 3 * k, crude: k >= 2 ? 4 * k : 0 }; }
 
 function settleRun(r) {
   const s = state.save, st = r.stat, T = CFG.TELE, rows = [], unlocks = [];

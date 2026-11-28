@@ -1,7 +1,7 @@
 // 30-enemies: autonomous machines only (drones, robot rigs, turrets). Entities live in r.ents.
 function entSpawn(r, type, x, y, o) {
-  const E = CFG.ENEMY[type], tier = r.tierHp || 1;
-  const e = { t: type, x: x, y: y, vx: 0, vy: 0, hp: E.hp * tier, max: E.hp * tier, r: E.r, air: !!E.air, st: 0, tm: 0, hitT: 0, dead: false, born: r.time, seed: r.rng(), crude: E.crude || 0, elite: false, latched: false, noHit: false };
+  const E = CFG.ENEMY[type], act = actAt(x), tier = (r.tierHp || 1) * CFG.SPAWN.actHp[act];
+  const e = { t: type, x: x, y: y, vx: 0, vy: 0, hp: E.hp * tier, max: E.hp * tier, r: E.r, air: !!E.air, st: 0, tm: 0, hitT: 0, dead: false, born: r.time, dm: CFG.SPAWN.actDmg[act], seed: r.rng(), crude: E.crude || 0, elite: false, latched: false, noHit: false };
   if (o) for (const k in o) e[k] = o[k];
   if (e.elite) { e.max *= CFG.COMBAT.eliteHp; e.hp = e.max; }
   r.ents.push(e); return e;
@@ -19,7 +19,7 @@ function killEnemy(r, e, cause) {
   r.combo++; r.comboAt = r.time; if (r.combo > r.stat.bestCombo) r.stat.bestCombo = r.combo;
   if (cause === 'slam') r.slamKills++;
   dropPickups(r, e.x, e.y + 0.3, 'scrap', Math.round(E.scrap * mult));
-  if (E.volt) dropPickups(r, e.x, e.y + 0.3, 'volt', Math.round(E.volt * mult));
+  if (E.volt && (e.t !== 'drone' || e.x >= CFG.PICKUP.voltFrom)) dropPickups(r, e.x, e.y + 0.3, 'volt', Math.round(E.volt * mult));
   if (E.slag) dropPickups(r, e.x, e.y + 0.3, 'slag', Math.round(E.slag * mult));
   if (e.t === 'tanker' && e.crude > 0.5) dropPickups(r, e.x, e.y + 0.5, 'crude', Math.ceil(e.crude * 0.3)); // most of it burns off
   if (r.stats.bioScrap) r.mech.fuel = Math.min(r.stats.fuelMax, r.mech.fuel + r.stats.bioScrap);
@@ -47,7 +47,7 @@ function entsStep(r, dt) {
           if (touch) {
             const ramming = (m.mix === 2 && m.throttling) || st.ramDmg > 20 || st.plowThrough;
             if (ramming && Math.abs(m.s) > 6) { hurtEnemy(r, e, st.ramDmg * (m.mix === 2 ? CFG.MIX[2].ram : 1) * (1 + Math.abs(m.s) * 0.03), 'ram'); if (st.ramDmg <= 20) damageMech(r, E.dmg * C.ramSelf, dx > 0 ? 'front' : 'rear'); r.stat.rams++; }
-            else damageMech(r, E.dmg * (r.tierDmg || 1) * (e.elite ? 1.4 : 1), dx > 0 ? 'front' : 'rear');
+            else damageMech(r, E.dmg * e.dm * (r.tierDmg || 1) * (e.elite ? 1.4 : 1), dx > 0 ? 'front' : 'rear');
             e.st = 1; e.tm = e.elite ? 0.9 : 1.5; e.vx = m.vx + (dx > 0 ? 9 : -9); fxSparks(e.x, e.y, 6, 6, COL.amber);
           }
         } else { e.vx = damp(e.vx, m.vx, 1.2, dt); if (e.tm <= 0) e.st = 0; }
@@ -68,9 +68,17 @@ function entsStep(r, dt) {
         }
         break;
       }
+      case 'barricade': {
+        if (touch && m.grounded && e.tm <= 0) { // plowed (crawler, plow, Nitro) or it stops you cold
+          const smash = st.plowThrough || st.ramDmg > 20 || (m.mix === 2 && m.throttling);
+          if (smash) { hurtEnemy(r, e, 999, 'ram'); r.stat.rams++; if (!st.plowThrough) m.s *= 0.9; }
+          else { m.s *= 0.55; damageMech(r, E.dmg * e.dm, 'front'); hurtEnemy(r, e, 14 + Math.abs(m.s), 'ram'); e.tm = 0.5; addTrauma(0.2); }
+        }
+        break;
+      }
       case 'mine': {
         if (e.st === 0 && m.grounded && !st.stepOver && Math.abs(m.x - e.x) < E.trigger) { e.st = 1; e.tm = 0.12; sfx('warn'); }
-        if (e.st === 1 && e.tm <= 0) { e.dead = true; r.stat.minesHit++; enemyBlast(r, e.x, e.y, 2.6, E.dmg * (st.mineMul || 1) * (r.tierDmg || 1) * (e.elite ? 1.5 : 1)); if (e.elite) for (let k = -1; k <= 1; k += 2) { const q = projSpawn(4, e.x, e.y + 0.3, k * 5, 9, E.dmg * 0.6, 3, true); q.g = 14; q.aoe = 2.2; } }
+        if (e.st === 1 && e.tm <= 0) { e.dead = true; r.stat.minesHit++; enemyBlast(r, e.x, e.y, 2.6, E.dmg * e.dm * (st.mineMul || 1) * (r.tierDmg || 1) * (e.elite ? 1.5 : 1)); if (e.elite) for (let k = -1; k <= 1; k += 2) { const q = projSpawn(4, e.x, e.y + 0.3, k * 5, 9, E.dmg * 0.6, 3, true); q.g = 14; q.aoe = 2.2; } }
         break;
       }
       case 'mortar': {
@@ -79,7 +87,7 @@ function entsStep(r, dt) {
           e.st = 1; e.tm = E.tele; const T = E.tele + E.flight;
           e.tx = clamp(m.x + m.vx * T * 0.9, m.x - 4, e.x - 2); const g = groundY(e.tx); e.ty = g == null ? terrainH(e.tx) : g; sfx('warn');
         } else if (e.st === 1 && e.tm <= 0) {
-          const T = E.flight, q = projSpawn(4, e.x, e.y + 1, (e.tx - e.x) / T, (e.ty - e.y - 1) / T + 0.5 * 14 * T, E.dmg * (r.tierDmg || 1), T + 0.4, true); q.g = 14; q.aoe = E.aoe;
+          const T = E.flight, q = projSpawn(4, e.x, e.y + 1, (e.tx - e.x) / T, (e.ty - e.y - 1) / T + 0.5 * 14 * T, E.dmg * e.dm * (r.tierDmg || 1), T + 0.4, true); q.g = 14; q.aoe = E.aoe;
           if (e.elite) { const q2 = projSpawn(4, e.x, e.y + 1, (e.tx - 4 - e.x) / T, (e.ty - e.y - 1) / T + 0.5 * 14 * T, E.dmg, T + 0.4, true); q2.g = 14; q2.aoe = E.aoe; }
           e.st = 2; e.tm = E.cd; e.shellT = T; sfx('boomS'); fxSmoke(e.x, e.y + 1, 3, 0, 2, '#6B6070');
         } else if (e.st === 2) { e.shellT -= dt; if (e.tm <= 0) e.st = 0; }
@@ -156,6 +164,14 @@ function entDraw(c, r, e, z) {
       c.fillStyle = body; polyPath(c, [-52, -8, -68, -22, -66, -8, -68, 6]); c.fill(); ink(c, 2);
       celBox(c, -16, 14, 32, 12, 4, '#6B5A70'); drawEye(c, 8, 20, 3, COL.amber);
       c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-12, 12); c.lineTo(-14, 6); c.moveTo(12, 12); c.lineTo(14, 6); c.stroke();
+      break;
+    }
+    case 'barricade': {
+      const sl = Math.atan(terrainSlope(e.x)); c.rotate(-sl);
+      celBox(c, -22, -20, 44, 26, 3, '#8A6248', { shadowFrac: 0.3 });
+      c.fillStyle = COL.amber; for (let i = 0; i < 4; i++) polyPath(c, [-20 + i * 11, -18, -14 + i * 11, -18, -18 + i * 11, -10, -24 + i * 11, -10]), c.fill();
+      c.strokeStyle = COL.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(-18, 6); c.lineTo(-26, 12); c.moveTo(18, 6); c.lineTo(26, 12); c.moveTo(-12, -20); c.lineTo(-16, -30); c.moveTo(10, -20); c.lineTo(15, -32); c.stroke();
+      c.fillStyle = trim || '#5C6678'; c.fillRect(-20, -4, 40, 4);
       break;
     }
     case 'mine': {

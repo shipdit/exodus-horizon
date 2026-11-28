@@ -45,6 +45,7 @@ function gridCheck(G, id, x, y, rot, skip, occ) {
 function gridPlace(G, id, x, y, rot) {
   if (!PARTS[id] || PARTS[id].fixed) return { ok: false, reason: 'Unknown part' };
   if (!partOwned(id)) return { ok: false, reason: 'Blueprint not owned' };
+  if (partPlaced(G, id) >= partLimit(id)) return { ok: false, reason: 'No spare ' + PARTS[id].name + ': buy its blueprint in the Market for unlimited copies' };
   const chk = gridCheck(G, id, x, y, rot | 0);
   if (chk.ok) G.parts.push({ id: id, x: x, y: y, rot: (rot | 0) & 3 });
   return chk;
@@ -53,6 +54,7 @@ function gridPartAt(G, x, y) { if (!inGrid(G, x, y)) return -1; return gridOcc(G
 function gridRemove(G, idx) { if (idx <= 0 || idx >= G.parts.length) return null; return G.parts.splice(idx, 1)[0]; }
 // First valid spot, scanning the cells that suit the slot first. Used for the default kit, tests and the balance bot.
 function autoPlace(G, id) {
+  if (!partOwned(id) || partPlaced(G, id) >= partLimit(id)) return false;
   const d = PARTS[id], occ = gridOcc(G), L = gridL(G), TW = L.W, TH = L.H, cp = L.core;
   let best = null, bestScore = 1e9;
   const nrot = (d.shape === '1x1' || d.shape === '2x2') ? 1 : (d.shape === 'L' || d.shape === 'T') ? 4 : 2;
@@ -163,7 +165,7 @@ function computeStats(chOverride) {
   st.vent = vent + U('vent'); st.lockoutMul = 1 - U('lockout');
   st.nitroMul = 1 + nitro + U('nitro'); st.nitroHeatMul = (1 + nheat) * nitroHeatF; st.heatMul = 1 + eheat; st.heatAmb = heatAmb;
   st.nitroBurn = (1 / (1 + 0.25 * synK * Math.min(2, tankEng))) * (alch >= 3 ? 0.75 : 1); st.ecoMul = 1 - U('eco'); st.burnMul = 1 - U('burn');
-  st.cryoDiesel = alch >= 6; st.bioScrap = alch >= 9 ? 1.5 : 0; st.pitchMul = 1 + U('pitch');
+  st.cryoDiesel = alch >= 6; st.bioScrap = alch >= 9 ? 0.4 : 0; st.pitchMul = 1 + U('pitch');
   st.powerF = A.draw > A.supply ? Math.max(0.3, A.supply / A.draw) : 1; st.supply = A.supply; st.draw = A.draw;
   st.thrustUnits = thrust;
   st.thrust = B.thrust * thrust * (1 + U('jet')) * st.powerF; st.thrustLift = thrust > 0 ? B.thrustLift * Math.min(1.5, 0.75 + 0.25 * thrust) : 0;
@@ -300,10 +302,12 @@ function gridFullRepair(r) { // outposts
 
 // ---- baked body sprite: the bare frame + every part, once per run ----
 function bakeBody(st, cellPx) {
-  const G = gridGet(st.chassis), L = gridL(G), cell = cellPx || 26, pad = 1;
+  const G = gridGet(st.chassis), L = gridL(G), cell = cellPx || 26, pad = 1.5;
   const w = (L.W + pad * 2) * cell, h = (L.H + pad * 2) * cell, sc = Math.min(2, view.px || 1);
   const cv = makeCanvas(w * sc, h * sc), c = cv.getContext('2d'); c.scale(sc, sc);
-  c.save(); c.translate(pad * cell, pad * cell); drawFrame(c, L, cell, false); c.restore();
-  for (const p of G.parts) drawPart(c, p.id, (pad + p.x) * cell, (pad + p.y) * cell, cell, p.rot, 0);
+  c.save(); c.translate(pad * cell, pad * cell); drawFrame(c, L, cell, false); drawSkin(c, L, G.parts, cell); c.restore();
+  drawPart.over = 1.07;
+  for (const p of G.parts.slice().sort(function (a, b) { return a.y - b.y; })) drawPart(c, p.id, (pad + p.x) * cell, (pad + p.y) * cell, cell, p.rot, 0); // lower rows overlap upper ones
+  drawPart.over = 0;
   return { cv: cv, w: w / cell * CELL_M, h: h / cell * CELL_M };
 }
