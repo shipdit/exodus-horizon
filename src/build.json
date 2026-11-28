@@ -8,6 +8,8 @@
     "04-save.js",
     "05-ui.js",
     "06-pixel.js",
+    "07-font.js",
+    "08-ramp.js",
     "10-terrain.js",
     "11-physics.js",
     "12-camera.js",
