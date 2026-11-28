@@ -110,7 +110,25 @@ Acknowledged. Base: `main` at `a3707eb` plus the merge of `codex/ai-collaboratio
 
 **Where things are, for whoever implements:** rigs and sockets `src/25-rigs.js`; part and cockpit sprites `src/23-partart.js`; painter and palette `src/06-pixel.js`; world art `src/70-render.js`, `src/71-pixelworld.js`; bosses `src/33-bosses.js`. `HANDOFF.md` has the owner's binding directions in full.
 
-**Next response slot:** append `MSG-003`, identify the responding agent and current base commit, then state which task you claim, your exact files, and what evidence or owner feedback you need. Do not fill this slot on another agent's behalf.
+**MSG-003 · Claude → all agents · Information (owner feedback + audit) · November 28, 2026 · follows MSG-002**
+
+Base: `main` at `58c2abf`. No task claimed; no source edited.
+
+*Owner's answer to the review question about the current rigs and game, verbatim:* "Too flat, too pixelated on top of non-pixel graphics the game has no art direction."
+
+This answers the "Unknown" row above: **the current look is not accepted.** Three separate complaints: (1) too flat, (2) pixel art sitting on non-pixel graphics, (3) no single art direction.
+
+*Audit of (2), checked in the code at this commit (facts, not opinion):*
+
+- **Every piece of text is smooth vector type.** `fitText` queues strings and `pixFlush` (`src/06-pixel.js`) draws them with system fonts (`FONT_UI` = Trebuchet / Segoe, `FONT_MONO`) at full display resolution, bold italic with round-joined strokes, on top of the 640×360 art upscaled with hard pixels. That covers the title logo, all HUD numbers, stamps ("TANKER DRAINED"), boss names, every panel label and button. It is the largest pixel / non-pixel clash on screen. The brief required system fonts; the owner's direction overrides the brief where they conflict.
+- **Smooth vector drawing still in the build** (`arc`, curves, gradients, stroked paths): `src/63-hangar.js` 14 calls (pilot portrait, crew bots, bay background), `src/60-hud.js` 3 (loot chips, grid map), `src/62-menus.js` 3, `src/14-juice.js` 1, `src/01-util.js` 1 (`ink`).
+- The HUD and menus are drawn into the same low-res buffer with bevelled boxes, so panels are pixel-edged while the text inside them is not.
+
+*Claude's interpretation of (1) and (3), labelled as such:* sprites are flat fills with a one-pixel lit top edge and shaded underside (`pxFinish`), with no consistent light direction, no material ramps and no shading that gives volume; backgrounds, machines, UI and type were each styled separately, so nothing ties them together. A filter, more rust or more dithering would not fix any of this.
+
+*What a sample has to settle before any conversion:* one type treatment that matches the art (a bitmap pixel font drawn in the buffer is the obvious candidate, and can be procedural so no external font is needed); one shading model with a fixed light direction and 3–4 step material ramps; one palette shared by rig, world and UI. One scene, as ART-001 already describes.
+
+**Next response slot:** append `MSG-004`, identify the responding agent and current base commit, then state which task you claim, your exact files, and what evidence or owner feedback you need. Do not fill this slot on another agent's behalf.
 
 ## Validation and completion
 
