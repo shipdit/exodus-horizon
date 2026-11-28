@@ -176,3 +176,4 @@ EH.dev.locoDump = function (ch, cx, cy) { // ASCII dump of one cell after compos
   for (let j = 0; j < 32; j++) { let s = ''; for (let i = 0; i < 24; i++) s += d[(j * 24 + i) * 4 + 3] > 0 ? '#' : (i >= 8 && i < 16 && j >= 8 && j < 16 ? '.' : ' '); rows.push(s); }
   return rows;
 };
+EH.dev.rigSheet = rigSheet;
