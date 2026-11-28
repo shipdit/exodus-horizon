@@ -1,0 +1,107 @@
+// 00-config: every tunable number, grouped by system.
+const BUILD = { version: '__VERSION__', commit: '__COMMIT__', built: '__BUILT__' };
+const URLP = new URLSearchParams(location.search);
+const DEV = URLP.get('dev') === '1';
+const URL_SEED = URLP.has('seed') ? (parseInt(URLP.get('seed'), 10) || 0) : null;
+
+const CFG = {
+  W: 960, H: 540,            // logical canvas
+  DT: 1 / 120,               // fixed sim step
+  MAX_STEPS: 5,              // per frame, then drop backlog
+  PPM: 24,                   // px per metre at zoom 1
+  DPR_CAP: 2,
+  SAVE_KEY: 'exodusHorizon.v1',
+  SCHEMA: 1,
+
+  POOL: { particles: 600, casings: 120, projectiles: 400 },
+
+  PHYS: {
+    g: 11,                   // m/s^2
+    diveAccel: 21,           // extra downward accel while diving
+    diveFwd: 2.5,            // slight forward pull in a dive
+    rolling: 0.55,           // rolling resistance m/s^2
+    dragGround: 0.0016,      // * v^2
+    dragAir: 0.0009,         // * v^2
+    brake: 20,
+    detachBias: 0.82,        // crest launch when v^2*k > g*cos * bias
+    popTrim: 1.6,            // m/s of extra pop when trimmed back on a crest
+    stickTrim: 1.5,          // detach threshold multiplier when trimmed forward
+    pitchRate: 2.6,          // rad/s air pitch
+    pitchReturn: 2.2,        // weathervane toward velocity
+    minAirLanding: 0.35,     // s of airtime before a landing is graded
+    perfectDeg: 10, goodDeg: 20, okDeg: 35,
+    perfectBoost: 1.08, perfectCap: 25,
+    roughKeep: 0.6, roughBounce: 0.32, roughDmgBase: 12, roughDmgMul: 2,
+    slamMinVy: 9,            // downward m/s for a dive impact to count as a Meteor Slam
+    slamRadius: 6,
+    stallSpeed: 0.5, stallTime: 2.5,
+    noFuelDrag: 1.4,
+    reverseMax: 4,
+  },
+
+  MIX: [ // burn at full throttle (units/s), heat per s, speed mult, torque mult, ram mult
+    { name: 'ECO', burn: 0.6, heat: -6, speed: 0.8, torque: 0.9, ram: 1 },
+    { name: 'STD', burn: 1.0, heat: 4, speed: 1.0, torque: 1.0, ram: 1 },
+    { name: 'NITRO', burn: 1.8, heat: 18, speed: 1.45, torque: 1.45, ram: 1.45 },
+  ],
+  HEAT: { coast: -12, passive: -1.5, max: 100, lockout: 2.5, purgeTo: 45, klaxonAt: 90, glassFlats: 3 },
+  CAP: { max: 100, regen: 8, jetCost: 20, thrustDrain: 30, perfect: 25 },
+  CRUISE_TAP_MS: 180,
+
+  // Base (pre-part, pre-upgrade) vehicle numbers. Chassis multiply these.
+  BASE: {
+    torque: 8.5,             // m/s^2 at standstill
+    topSpeed: 12.5,          // m/s flat, Standard
+    fuel: 30,                // + parts (starting kit: 2 Jerry Cans = 60 total)
+    jetImpulse: 7.2,         // m/s
+    thrust: 6,               // m/s^2 forward in air per thruster-ish
+    thrustLift: 9.5,         // m/s^2 up
+    lift: 0.010,             // lift coefficient * v^2 * sin(2 aoa)
+    driveHp: 100, coreHp: 120,
+    launchSpeed: 15,
+    wheelbase: 3.2, rideH: 1.05,
+  },
+
+  LAUNCH: {
+    period: 1.2, band: 0.12, stdBand: 0.42, pullTime: 0.38, fullMax: 4, quickMax: 1.5,
+    perfect: { speed: 1.35, cap: 2.0, overdrive: 5, telemetry: 15 },
+    standard: { speed: 1.0, cap: 1.0 },
+    sputter: { speed: 0.75, cap: 0.5 },
+    deckLen: 26, rampLen: 16, rampH: 3.2,
+  },
+
+  BLOWOFF: { max: 100, perMeters: 10, minSpeed: 15, perHeat: 5, perPerfect: 10, thrust: 1.3, time: 3.5, vent: 45, radius: 9 },
+
+  CAM: {
+    lookAhead: 0.55, lookMax: 11, zoomSlow: 1.12, zoomFast: 0.72, speedForFast: 34,
+    zoomMin: 0.46, altZoom: 0.016, followX: 6, followY: 4, zoomRate: 1.6,
+    anchorX: 0.33, anchorY: 0.66,
+  },
+
+  JUICE: {
+    shakeMaxPx: 16, shakeMaxRot: 3 * Math.PI / 180, traumaDecay: 1.5,
+    hitstopWindow: 60, hitstopBudget: 22,
+    slamStop: 5,             // 45 ms in ticks
+    breachStop: 11,          // 90 ms
+    breachSlow: 0.35, breachSlowTime: 0.35,
+  },
+
+  AUDIO: { maxVoices: 24, minRepeat: 0.03 },
+
+  TELE: { perMeter: 0.02, perAirSec: 0.6, perfectBase: 5, chainStep: 0.25, chainCap: 3 },
+};
+
+// Art-direction palette tokens.
+const COL = {
+  ink: '#1E1A24',
+  sand: '#E8B96A', sandHi: '#F6D58E', duneShadow: '#C98A4B', duneDeep: '#A8683A',
+  sky0: '#F7C77E', sky1: '#E9785A', sky2: '#5B4B8A',
+  cyan: '#39E6F0', amber: '#FFB13B', magenta: '#FF4FA3',
+  white: '#FFF6E4', red: '#F0503C', green: '#7BE36B',
+  steel: '#8FA3B8', steelHi: '#C9D8E4', steelSh: '#5C6E84',
+  hull: '#3F8FA6', hullHi: '#7FD0DC', hullSh: '#2A5F78',
+  panel: '#2A2433', panelHi: '#3B3348', panelLine: '#544A66',
+};
+
+const FONT_UI = '"Trebuchet MS","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif';
+const FONT_MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono","DejaVu Sans Mono",monospace';

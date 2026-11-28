@@ -1,0 +1,6 @@
+dist/
+node_modules/
+*.mp4
+*.webm
+*.zip
+*.tar.gz

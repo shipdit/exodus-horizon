@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "modules": [
+    "00-config.js",
+    "01-util.js",
+    "02-input.js",
+    "03-audio.js",
+    "04-save.js",
+    "05-ui.js",
+    "62-menus.js",
+    "80-dev.js",
+    "99-main.js"
+  ]
+}
