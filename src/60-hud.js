@@ -105,6 +105,7 @@ function drawHud(c, r) {
   if (preset === 'minimal') drawHudMinimal(c, r); else if (preset === 'cockpit') drawHudCockpit(c, r); else drawHudClassic(c, r);
   if (preset !== 'minimal') drawPullHandle(c, r, fdt); // hidden in MINIMAL
   motionProbe(r); state.debug.hudPreset = preset || 'classic';
+  if (typeof drawCutIn === 'function') drawCutIn(c);
   drawRunHints(c, r);
   if (r.over) {
     const a = clamp(r.overT * 3, 0, 1);

@@ -155,6 +155,7 @@ function rigBake(ch, parts, step, skipKinds) {
     const s0 = slots[at[p.x + ',' + p.y]], bw = partBox(p.id, p.rot); if (!s0 && !rigPartPx(ch, step, p)) continue;
     const o = rigPartPx(ch, step, p); drawPartPx(c, p.id, o[0] + bw[0] * 2, o[1] + bw[1] * 2, p.rot, 1);
   }
+  if (typeof finishPass === 'function') finishPass(cv, state.save.finish | 0, P);
   return { cv: cv, ch: ch, w: R.w, h: R.h };
 }
 // Top-left px of a part's bounding box on the rig canvas (from the socket under its minimum cell).
@@ -252,7 +253,7 @@ function drawMechPreview(c, ch, x, y, k, body, t) {
   c.drawImage(cv, x - MECH.OX * k, y - MECH.OY * k, MECH.W * k, MECH.H * k);
 }
 function drawTitleMech(c, t) {
-  const ch = state.save.chassis, st = computeStats(), key = ch + '|' + (state.save.paint | 0) + '|' + JSON.stringify(gridGet(ch).parts).length;
+  const ch = state.save.chassis, st = computeStats(), key = ch + '|' + (state.save.paint | 0) + '|' + (state.save.finish | 0) + '|' + JSON.stringify(gridGet(ch).parts).length;
   if (!state.ui.titleBody || state.ui.titleKey !== key) { state.ui.titleBody = bakeBody(st); state.ui.titleKey = key; }
   const R = RIGS[ch], bob = motionOK() ? Math.round(Math.sin(t * 9)) : 0;
   art(c, function (cc) { drawMechPreview(cc, ch, 468, 304 + bob - (R.ground - R.oy) * 2, 2, state.ui.titleBody, t); });

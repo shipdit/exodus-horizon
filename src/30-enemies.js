@@ -39,6 +39,7 @@ function entsStep(r, dt) {
     const e = ents[i];
     if (e.dead || e.x < m.x - 70 || e.x > m.x + 260) { if (r.siph && r.siph.tgt === e) r.siph.tgt = null; ents.splice(i, 1); continue; }
     const E = CFG.ENEMY[e.t]; if (e.hitT > 0) e.hitT -= dt; e.tm -= dt;
+    if (e.elite && !e.boss) eliteStep(r, e, dt);
     const dx = e.x - hx, dy = e.y - hy, dist = Math.hypot(dx, dy), touch = dist < hr + e.r;
     switch (e.t) {
       case 'raider': {

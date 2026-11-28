@@ -20,7 +20,7 @@ function defaultSave() {
     beacons: [0], dropPoint: 0,
     records: { best: 0, runs: [], glide: 0, chain: 0 },
     contracts: { active: [], done: {}, cursor: 0 },
-    feats: {}, milestones: {},
+    feats: {}, milestones: {}, eggs: {},
     market: { stock: [], lock: -1, rerolls: 0, forRun: -1 },
     boosts: {},
     runCount: 0,

@@ -127,7 +127,7 @@ function worldStep(r, c) {
   gridRepairStep(r, dt);
   if (typeof progressStep === 'function') progressStep(r, dt);
 }
-function worldDrawBack(c, r) { outpostDraw(c, r, camZ()); if (typeof hazardsDrawBack === 'function') hazardsDrawBack(c, r); }
+function worldDrawBack(c, r) { if (typeof contentDrawBack === 'function') contentDrawBack(c, r); outpostDraw(c, r, camZ()); if (typeof hazardsDrawBack === 'function') hazardsDrawBack(c, r); }
 function worldDraw(c, r) {
   const z = camZ();
   if (typeof hazardsDraw === 'function') hazardsDraw(c, r);

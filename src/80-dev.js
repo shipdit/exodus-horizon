@@ -140,6 +140,47 @@ EH.dev.toBossKeep = function (i) { setMode('run', { launch: 'standard', startX: 
 EH.dev.gap = function (x) { for (const g of terrain.gaps) if (g[1] > x) return g; return null; };
 EH.dev.groundAt = function (x) { return terrainH(x); };
 EH.dev.bossRig = function () { EH.dev.maxAll(); botBuild(['twin_autocannon', 'railgun', 'twin_autocannon', 'lance_laser']); return gridGet().parts.map(function (q) { return q.id; }); };
+// ---- Phase 7 audits: every part has an unlock path, fits somewhere and changes the rig; every market item can be bought ----
+function devFingerprint(G) { const st = computeStats(); let f = '', hp = 0; for (const k of Object.keys(st).sort()) if (typeof st[k] === 'number' || typeof st[k] === 'boolean') f += k + ':' + st[k] + ','; for (const q of G.parts) hp += PARTS[q.id].hp || 0; return f + 'w' + st.weapons.length + 'hp' + hp + 'syn' + st.an.syn.length; }
+EH.dev.partAudit = function () {
+  const s = state.save, bad = [], keep = s.chassis; let n = 0;
+  for (const id of PART_IDS) {
+    if (id === 'core') continue; n++;
+    const u = PARTS[id].unlock; let path = false;
+    if (u === 'start') path = START_KIT.indexOf(id) >= 0 || partInMarket(id);
+    else if (u.indexOf('market') === 0 || u === 'volt') { const d0 = s.deepAct, v0 = s.seen.volt; s.deepAct = 4; s.seen.volt = true; path = partInMarket(id); s.deepAct = d0; s.seen.volt = v0; }
+    else if (u[0] === 'm') path = !!(MILESTONE_UNLOCK[+u.slice(1)] && MILESTONE_UNLOCK[+u.slice(1)].part === id);
+    else if (u.indexOf('boss') === 0) path = !!(BOSSES[+u.slice(4) - 1] && BOSSES[+u.slice(4) - 1].part === id);
+    let placed = false, effect = false;
+    for (const ch of CHASSIS_ORDER) {
+      s.chassis = ch; const G = gridGet(ch), saved = G.parts.slice(); G.parts.length = 1;
+      const a = devFingerprint(G);
+      if (autoPlace(G, id)) { placed = true; if (devFingerprint(G) !== a) effect = true; }
+      G.parts.length = 0; for (const q of saved) G.parts.push(q);
+      if (placed && effect) break;
+    }
+    if (!path || !placed || !effect) bad.push(id + (path ? '' : ' no-unlock') + (placed ? '' : ' no-fit') + (effect ? '' : ' no-effect'));
+  }
+  s.chassis = keep; hg.dirty = true; return { n: n, bad: bad };
+};
+EH.dev.marketAudit = function () {
+  const s = state.save, bad = []; let n = 0; marketOnHangar();
+  const buy = function (it, okFn, tag) { n++; for (const k of RES) s.res[k] = 1e6; s.market.stock = [it]; const ok = marketBuy(0) && okFn(); if (!ok) bad.push(tag); };
+  for (const id of PART_IDS) {
+    if (id === 'core') continue;
+    const u = PARTS[id].unlock;
+    if (u === 'start' || u.indexOf('market') === 0 || u === 'volt') { delete s.blueprints[id]; buy({ type: 'bp', id: id }, function () { return s.blueprints[id] === 1; }, 'bp:' + id); }
+    buy({ type: 'mk', id: id, mk: 2 }, function () { return s.blueprints[id] === 2; }, 'mk2:' + id);
+    buy({ type: 'mk', id: id, mk: 3 }, function () { return s.blueprints[id] === 3; }, 'mk3:' + id);
+  }
+  for (const b in BOOSTS) buy({ type: 'boost', id: b }, function () { return s.boosts[b] === true; }, 'boost:' + b);
+  for (let i = 1; i < PAINTS.length; i++) if (!PAINTS[i].secret) buy({ type: 'paint', id: i }, function () { return !!s.paintsOwned[i] && s.paint === i; }, 'paint:' + i);
+  return { n: n, bad: bad };
+};
+EH.dev.bodyHash = function (paint, finish) { const s = state.save; s.paint = paint; s.finish = finish; sprClear(); const b = bakeBody(computeStats()), d = b.cv.getContext('2d').getImageData(0, 0, b.w, b.h).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (Math.imul(h, 31) + d[i] * 3 + d[i + 1] * 5 + d[i + 2] * 7) | 0; return h; };
+EH.dev.content = function () { return { feats: FEATS.length, featNames: FEATS.map(function (f) { return f.name; }), paints: PAINTS.filter(function (p) { return !p.secret; }).length, finishes: FINISHES.length, contracts: (typeof CONTRACTS !== 'undefined') ? CONTRACTS.length : -1, egg: { cut: egg.cut, giant: egg.giant, still: egg.still }, billboard: !!state.debug.billboard }; };
+EH.dev.egg = function (k, v) { egg[k] = v; };
+EH.dev.elite = function (type, dx) { const r = state.run, x = r.mech.x + (dx || 14), E = CFG.ENEMY[type]; return !!entSpawn(r, type, x, terrainH(x) + (E.air ? 8 : 0.7), { elite: true, baseY: terrainH(x) + 8 }); };
 EH.dev.unlockAll = function () {
   const s = state.save; for (const id of PART_IDS) if (!s.blueprints[id]) s.blueprints[id] = 1;
   for (const ch of CHASSIS_ORDER) s.chassisUnlocked[ch] = true;

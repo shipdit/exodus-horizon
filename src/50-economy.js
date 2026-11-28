@@ -91,8 +91,8 @@ function settleRun(r) {
   // contracts
   let conRows = [];
   if (typeof contractsSettle === 'function') conRows = contractsSettle(r, row, unlocks);
-  if (typeof featsSettle === 'function') featsSettle(r, unlocks);
   if (typeof bossSettle === 'function') bossSettle(r, row, unlocks);
+  if (typeof featsSettle === 'function') featsSettle(r, unlocks);
   for (const q of rows) { s.res[q.res] += q.n; s.seen[q.res] = true; }
   // records
   r.prevBest = s.records.best; r.newBest = st.maxX > s.records.best;

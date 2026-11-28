@@ -106,7 +106,7 @@ function entStepExtra(r, e, E, dt, touch, dx, dy) {
     const d = Math.abs(e.x - m.x);
     if (e.st === 0 && e.tm <= 0 && d < 46) { e.st = 1; e.tm = E.tele; e.band = r.rng() < 0.55 ? 0 : 1; sfx('warn'); }
     else if (e.st === 1 && e.tm <= 0) {
-      const alt = mechAlt(r), inBand = e.band === 0 ? alt < E.band : (alt > 4 && alt < 4 + E.band * 2);
+      const alt = mechAlt(r), lo = alt < E.band, hi = alt > 4 && alt < 4 + E.band * 2, inBand = e.elite ? (lo || hi) : (e.band === 0 ? lo : hi); // elites fire both bands: hop into the gap
       if (Math.abs(e.x - m.x) < 30 && inBand) damageMech(r, E.dmg * e.dm * (e.elite ? 1.4 : 1), m.x < e.x ? 'front' : 'rear');
       e.st = 2; e.tm = E.cd / oc; e.zap = 0.25; sfx('zap'); addTrauma(0.15); flash(0.25, COL.cyan);
     } else if (e.st === 2) { if (e.zap > 0) e.zap -= dt; if (e.tm <= 0) e.st = 0; }

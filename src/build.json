@@ -1,5 +1,5 @@
 {
-  "version": "0.7.0",
+  "version": "0.8.0",
   "modules": [
     "00-config.js",
     "01-util.js",
@@ -29,6 +29,7 @@
     "50-economy.js",
     "51-market.js",
     "52-contracts.js",
+    "53-content.js",
     "60-hud.js",
     "61-cockpit.js",
     "62-menus.js",

@@ -38,6 +38,7 @@ function frame(now) {
   const pc = PIX.c; pixBegin();
   const m2 = MODES[state.mode];
   if (m2 && m2.draw) m2.draw(pc, dt);
+  if (typeof contentFrame === 'function') contentFrame(pc, dt);
   if (state.paused && typeof drawPause === 'function') { pixFlush(); drawPause(pc, dt); }
   input.block = false;
   if (modal && state.ui.overlay && typeof drawOverlay === 'function') { pixFlush(); drawOverlay(pc, dt); }

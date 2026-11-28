@@ -338,6 +338,55 @@ gate('p6 pull-cord fires Steam Blowoff, gauge tiers, Hall of Fame', async (page)
   await page.evaluate(() => { window.__EH.ui.open(null); });
 });
 
+// ---------- Phase 7 ----------
+gate('p7 parts and market: everything unlocks, fits, matters and can be bought', async (page) => {
+  const d = await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('hangar'); const a = E.dev.partAudit(); const m = E.dev.marketAudit(); E.save.reset(); return { a, m, c: E.dev.content() }; });
+  check('every part has an unlock path, can be placed and changes the rig', d.a.n >= 37 && d.a.bad.length === 0, d.a.n + ' parts; ' + d.a.bad.join(', '));
+  check('every market item can be bought', d.m.n > 100 && d.m.bad.length === 0, d.m.n + ' items; ' + d.m.bad.slice(0, 8).join(', '));
+  check('10 paints, 3 finishes, 24 contracts, 20 feats with unique names', d.c.paints >= 10 && d.c.finishes === 3 && d.c.contracts === 24 && d.c.feats === 20 && new Set(d.c.featNames).size === 20, JSON.stringify({ p: d.c.paints, f: d.c.finishes, c: d.c.contracts, n: d.c.feats }));
+});
+gate('p7 paint shop, finishes, feats', async (page) => {
+  const h = await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('hangar'); const o = [E.dev.bodyHash(0, 0), E.dev.bodyHash(0, 1), E.dev.bodyHash(0, 2), E.dev.bodyHash(3, 0), E.dev.bodyHash(11, 0)]; E.dev.bodyHash(3, 1); E.ui.open('paint'); return o; });
+  check('each finish and paint changes the baked rig', new Set(h).size === 5, h.join(' '));
+  await page.waitForTimeout(250); await page.screenshot({ path: path.join(QA, 'paint.png') });
+  const f = await page.evaluate(() => {
+    const E = window.__EH; E.ui.open(null); E.save.reset(); E.launch('standard'); E.auto('idle'); E.step(60);
+    const r = E.state.run; r.stat.kills = 12; r.stat.maxX = r.startX + 1200; r.stat.slams = 5; r.stat.bestChain = 10; E.dev.wreck(); E.step(10);
+    const s = E.state.save; return { feats: Object.keys(s.feats).sort().join(','), dated: Object.values(s.feats).every(t => t > 1e12), tele: s.res.telemetry };
+  });
+  check('feats are granted with a date at the end of a run', f.feats === 'f01,f02,f06,f07,f12' && f.dated, JSON.stringify(f));
+  await page.evaluate(() => { const E = window.__EH; E.goto('hangar'); E.ui.open('fame'); }); await page.waitForTimeout(200); await page.screenshot({ path: path.join(QA, 'fame.png') });
+  await page.evaluate(() => window.__EH.ui.open(null));
+});
+gate('p7 elites and easter eggs', async (page) => {
+  const e = await page.evaluate(() => {
+    const E = window.__EH; E.save.reset(); E.launch('standard', { startX: 1890 }); E.auto('bot');
+    const types = ['raider', 'tanker', 'drone', 'zeppelin', 'mine', 'mortar', 'barricade', 'latcher', 'spire']; let n = 0;
+    for (let i = 0; i < types.length; i++) { if (E.dev.elite(types[i], 16 + i * 9)) n++; }
+    const mines0 = E.state.run.ents.filter(q => q.t === 'mine').length; E.step(120 * 8);
+    const r = E.state.run; return { n, mines0, mines: r.ents.filter(q => q.t === 'mine').length + (r.stat.minesHit || 0), x: Math.round(r.mech.x), over: r.over };
+  });
+  check('every elite type spawns and runs 8 s', e.n === 9, JSON.stringify(e));
+  await page.waitForTimeout(300);
+  const b = await page.evaluate(() => { const E = window.__EH, r = E.state.run; r.stat.chain = 10; return E.dev.content().billboard; });
+  check('the faded billboard stands at 1,985 m', b === true, b);
+  await page.waitForTimeout(250);
+  const c = await page.evaluate(() => window.__EH.dev.content().egg.cut);
+  check('FLOW ×10 triggers the pilot cut-in', c > 0, c);
+  await page.screenshot({ path: path.join(QA, 'cutin.png') });
+  await page.evaluate(() => { const E = window.__EH; E.launch('standard', { startX: 400 }); E.auto(null); E.input({ throttle: false, down: true }); E.step(120 * 10); E.dev.egg('still', 9.9); });
+  await page.waitForTimeout(700);
+  const g = await page.evaluate(() => { const E = window.__EH; return { done: !!(E.state.save.eggs && E.state.save.eggs.giant), t: E.dev.content().egg.giant, s: Math.abs(E.state.run.mech.s) }; });
+  check('standing still 10 s wakes the giant, once ever', g.done && g.t > 0, JSON.stringify(g));
+  await page.screenshot({ path: path.join(QA, 'giant.png') }); await page.evaluate(() => window.__EH.input(null));
+  await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('title'); });
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'KeyB', 'KeyA']) await page.keyboard.press(k);
+  await page.waitForTimeout(200);
+  const k = await page.evaluate(() => { const s = window.__EH.state.save; return { own: !!s.paintsOwned[11], paint: s.paint, feat: !!s.feats.f20 }; });
+  check("the Konami code unlocks SUNSET '85", k.own && k.paint === 11 && k.feat, JSON.stringify(k));
+  await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('title'); });
+});
+
 // GATES-INSERT (later phases append above the final checks)
 
 // ---------- always last ----------

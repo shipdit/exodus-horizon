@@ -143,8 +143,8 @@ function entDraw(c, r, e) {
       for (let i = 0; i <= 16; i++) { if ((i + on) & 1) continue; const u = i / 16, a = 1 - u; pr(cc, Math.round(a * a * x + 2 * a * u * ((x + tx) / 2) + u * u * tx), Math.round(a * a * (top + 4) + 2 * a * u * apex + u * u * ty), 2, 2, K.red); }
       const rx = Math.round(CFG.ENEMY.mortar.aoe * AZ()); for (let i = 0; i < 16; i++) { if ((i + on) & 1) continue; const a = i * TAU / 16; pr(cc, tx + Math.round(Math.cos(a) * rx), ty + Math.round(Math.sin(a) * rx * 0.3), 2, 1, K.rdh); }
     }
-    if (e.t === 'spire' && (e.st === 1 || e.zap > 0)) { // lightning band: dashed warning box, then a solid discharge
-      const E = CFG.ENEMY.spire, g = terrainH(e.x), x0 = AXw(e.x - 30), x1 = AXw(e.x + 30), y0 = e.band === 0 ? AYw(g + E.band) : AYw(g + 4 + E.band * 2), y1 = e.band === 0 ? AYw(g - 0.3) : AYw(g + 4);
+    if (e.t === 'spire' && (e.st === 1 || e.zap > 0)) for (const bd of (e.elite ? [0, 1] : [e.band])) { // lightning band: dashed warning box, then a solid discharge (elites: both)
+      const E = CFG.ENEMY.spire, g = terrainH(e.x), x0 = AXw(e.x - 30), x1 = AXw(e.x + 30), y0 = bd === 0 ? AYw(g + E.band) : AYw(g + 4 + E.band * 2), y1 = bd === 0 ? AYw(g - 0.3) : AYw(g + 4);
       if (e.zap > 0) { pr(cc, x0, y0, x1 - x0, y1 - y0, K.cy); pchecker(cc, x0, y0, x1 - x0, y1 - y0, K.wh); pr(cc, x0, (y0 + y1) >> 1, x1 - x0, 2, K.wh); }
       else { const on = (state.frame >> 2) & 1; for (let xx = x0 + on * 4; xx < x1; xx += 8) { pr(cc, xx, y0, 4, 1, K.red); pr(cc, xx, y1, 4, 1, K.red); } pchecker(cc, x0, y0 + 1, x1 - x0, y1 - y0 - 1, K.r1); }
     }

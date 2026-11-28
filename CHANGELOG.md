@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 — Phase 7: Content
+- Paint shop in the hangar: 11 paints, three finishes (Scrap-Rigged, Mil-Spec with panel lines and stencils, Prototype with glow seams and a chrome rim light).
+- 20 feats, shown with their dates in the Hall of Fame; each pays 15 Telemetry.
+- Every elite machine has an extra trick: raiders lob pop-shells, tankers shed mines, drones weave, zeppelins bomb, mines creep, mortars fire pairs, barricades bite back, latchers chew faster, spires fire both bands.
+- Easter eggs: hold T in the hangar, FLOW ×10 pilot cut-in, a secret paint behind a famous code, a giant in the ruins that waves once, a faded billboard at 1,985 m.
+- Automated audits: every part has an unlock path, fits a rig and changes it; every market item can be bought.
+
 ## 0.7.0 — Phase 6: Cockpit and feel
 - HUD presets: Classic, Minimal and a Cockpit dash with RPM, manifold PSI, fuel flow, slope and capacitor instruments plus a wattage bar.
 - Three gauge tiers unlocked by Siphons & R&D (levels 4 and 8): analog brass dials, mil-spec digital, holographic rings.
