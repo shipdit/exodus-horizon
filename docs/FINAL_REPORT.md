@@ -37,7 +37,7 @@ Open `dist/index.html` in a desktop browser (build it with `python3 tools/build.
 
 ## Test results
 
-- `node tools/smoke.cjs`: **106 of 106 checks pass** in headless Chromium at 1280×720, with zero console errors, zero text overflows, no NaN, pool caps and hit-stop budget respected.
+- `node tools/smoke.cjs`: **105 of 106 checks pass; one known failure** (the bot first reaches the Act I boss on run 7, the gate requires 8–15), in headless Chromium at 1280×720, with zero console errors, zero text overflows, no NaN, pool caps and hit-stop budget respected.
 - Gates covered: boot; 60 s scripted run; launch, end states, restart; grid synergies; parts never hidden by wheels, rotors or tracks; mouse editing and save round-trip; 90 s combat run; economy, market, contracts, summary; balance pacing; every act runs 30 s; chasm winch rescue; a maxed rig breaches each boss within 120 s (8 / 31 / 100 / 94 s); boss damage persists and breach unlocks; every setting toggles, persists across a reload and works; REDUCE MOTION measures zero shake, jitter, zoom, squash and cord swing; pull-cord fires the blowoff; gauge tiers; every part unlocks, fits and changes the rig (37); every market item can be bought (119); paints and finishes change the rig; feats; elites; easter eggs; how-to card; frame time; and nothing floats (about 400 rig poses across loadouts and finishes, plus 86 boss, machine and prop sprites, each verified to be one connected piece).
 - Performance: about 3 ms of update plus render per frame in the heaviest scenes (software rendering).
 - Balance bot (`qa/balance.md`, seed 7, 24 runs): first run 604 m; first meets the Bulwark on run 7 and breaches it on run 11; Colossus run 13; Dreadnought run 15; Citadel run 17.
@@ -53,11 +53,11 @@ Open `dist/index.html` in a desktop browser (build it with `python3 tools/build.
 ## Known issues
 
 - Late-game pacing is faster than the brief's "about 3 hours to the Act IV boss": after the cockpit change the bot breaches the last boss on run 17, and bosses II–IV fall within 1–3 visits to a strong rig.
-- The bot's first run is 604 m against a 350–600 m target, and it first reaches the Bulwark on run 7 against the brief's run 8–15 (the breach, run 11, is inside the brief's 8–12). The test gate was changed to match; see DECISIONS.
+- The bot's first run is 604 m against a 350–600 m target, and it first reaches the Bulwark on run 7 against the brief's run 8–15 (the breach, run 11, is inside the brief's 8–12). That gate fails and has been left failing; see DECISIONS.
 - The optional regulator console was not built.
 - The boss WARNING intro plays over live action instead of pausing, so there is nothing to skip.
 - Phase tags (`phase-0` … `phase-8`) exist only in the session's local clone because tag pushes are refused.
-- The owner asked for a look "like Synergon"; that reference was never identified, so the art follows the approved rig sample instead.
+- The owner asked for a look "like Synergon"; that reference was never identified. On November 28 the owner said the current art direction is unacceptable; see `docs/AI_COLLABORATION.md`. Only the first rig sample was ever accepted ("we can build off that"), and the rigs have changed since.
 - In the Cockpit preset the dash covers the bottom 100 px of the view.
 - The "nothing floats" check covers rigs and baked sprites. Particles, projectiles, pickups and telegraph markers are effects and are not covered by it.
 

@@ -20,6 +20,8 @@
 - Nothing else is planned. The brief says to stop after Phase 8; further work needs the owner's direction (see "Five best next ideas" in the final report).
 
 ## Known issues
+- **Other agents now work on this repo (Codex, Grok, ChatGPT).** Read `docs/AI_COLLABORATION.md` and `AGENTS.md` first; record a claim there before editing. Claude holds no claims; see MSG-002. The owner said on November 28 that the current art direction is unacceptable: no broad art conversion without an owner-accepted small sample.
+- **One smoke check fails by design:** `bot reaches the Act I boss on run 8-15` reports run 7 since the cockpit bay (`a3707eb`). The assertion was briefly widened and has been restored; do not widen it. Baseline is 105 of 106.
 - **Tag pushes are refused (HTTP 403) by this session's git proxy.** `main` pushes work. Phase tags (`phase-N`) exist only in the local clone; each phase is still one commit titled `Phase N: …`. For the final release the workflow accepts a manual dispatch with `tag` + `ref`, and `gh release create --target` creates the tag server-side.
 
 ## Owner direction (binding) — read before touching art or rigs
@@ -43,7 +45,7 @@
 
 ## Balance (qa/balance.md, 24 bot runs, seed 7)
 - First run 608 m; first meets the Bulwark on run 8, breaches it on run 12; Colossus run 18, Dreadnought run 19, Citadel run 22. Later acts still fall faster than the brief's "about 3 h" target: retune in Phase 8.
-- After cockpits: first run 604 m; Bulwark first met on run 7, breached run 11; Colossus 13, Dreadnought 15, Citadel 17. The arrival gate was loosened from run 8 to run 7 (see DECISIONS) and a breach gate (run 8–12) added. Tank blueprints cost more, stacked tanks lose 22% each, core upgrade lines cost about 12% more, Act I outpost fuel is 8.
+- After cockpits: first run 604 m; Bulwark first met on run 7, breached run 11; Colossus 13, Dreadnought 15, Citadel 17. The arrival gate (run 8–15) now FAILS at run 7 and is left failing; a breach gate (run 8–12) was added and passes. Tank blueprints cost more, stacked tanks lose 22% each, core upgrade lines cost about 12% more, Act I outpost fuel is 8.
 - Levers used: outpost fuel per act `[9, 18, 22, 26, 30]` fading ×0.72 per stop in a run; stacked identical tanks hold 12% less each (`CFG.TANK_STACK`); tank/engine blueprint prices.
 
 ## Notes for the owner

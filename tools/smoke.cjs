@@ -239,9 +239,8 @@ gate('p4 balance bot pacing (reads qa/balance.json from tools/balance.cjs)', asy
   const b = JSON.parse(fs.readFileSync(f, 'utf8'));
   check('bot first run is 350-650 m', b.first >= 350 && b.first <= 650, b.first + ' m');
   check('bot cannot reach the Act I boss on run 3', b.run3 < 2500, b.run3 + ' m');
-  // The brief's Phase 4 gate says run 8-15. With the cockpit bay adding sockets the bot now arrives on run 7 (see DECISIONS, "Cockpits");
-  // the breach, which is what a player feels, is still held to the brief's run 8-12.
-  check('bot first reaches the Act I boss on run 7-15', b.reached['2500'] >= 7 && b.reached['2500'] <= 15, 'run ' + b.reached['2500']);
+  // The brief's Phase 4 gate. KNOWN FAILURE since the cockpit bay (a3707eb): the bot arrives on run 7. Not widened; see docs/AI_COLLABORATION.md MSG-002.
+  check('bot reaches the Act I boss on run 8-15', b.reached['2500'] >= 8 && b.reached['2500'] <= 15, 'run ' + b.reached['2500']);
   check('bot breaches the Act I boss on run 8-12', b.breached && b.breached.bulwark >= 8 && b.breached.bulwark <= 12, 'run ' + (b.breached && b.breached.bulwark));
 });
 
