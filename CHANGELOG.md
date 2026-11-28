@@ -22,3 +22,11 @@
 - Adjacency synergies, power budget, per-part HP, lane damage, nanite repair, tank ruptures.
 - The mech in the run is baked from the actual grid build.
 - Save/load round-trip, `__EH.hangar` test API.
+
+## Phase 3 — Combat
+- Auto turrets with lead targeting, pooled projectiles and brass casings; tesla chains, beams, plasma cones, mortars, flak, rail.
+- Act I machines: Sand-Skiff Raider, Tanker-Crawler, Supply Drone, Thermal Zeppelin, Proximity Mine, Trench Mortar (telegraphed arcs).
+- Siphon Harpoon with click-to-lock and auto-lock; outposts (brake to dock: refuel + repair).
+- Loot pickups with magnet radius; kill combos; ram and Meteor Slam damage.
+- Per-part damage in the run, degradation, nanite repair with click priority on the mini grid map.
+- Distress effects: steam, sputter, klaxons, bleeding crude, electric arcs, smoking wrecks.

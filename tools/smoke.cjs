@@ -131,6 +131,36 @@ gate('p2 editor mouse + save round-trip', async (page) => {
   await page.evaluate(() => { const E = window.__EH; E.state.save.settings.hudScale = 1; E.save.write(); });
 });
 
+// ---------- Phase 3: combat ----------
+gate('p3 combat 90 s scripted run', async (page) => {
+  const r = await page.evaluate(() => { const r = window.__EH.sim.runHeadless('bot', 90); const s = r.stat || {}; return { err: r.error, kills: s.kills, drained: s.tankersDrained, nan: r.nan, pool: window.__EH.state.debug.poolPeak, shots: s.shots, picks: s.pickups, dist: r.dist }; });
+  check('combat run has no error', !r.err, r.err);
+  check('kills at least 5 enemies', r.kills >= 5, r.kills);
+  check('drains at least 1 tanker', r.drained >= 1, r.drained);
+  check('turrets fired and loot was collected', r.shots > 0 && r.picks > 0, r.shots + ' shots, ' + r.picks + ' pickups');
+  check('projectile pool cap respected', r.pool.projectiles <= 400, r.pool.projectiles);
+  check('no NaN in combat run', r.nan === 0, r.nan);
+  const d = await page.evaluate(() => {
+    const E = window.__EH; E.launch('standard'); const r = E.state.run, o = r.outposts[0];
+    // teleport next to the first outpost, damage a part, then brake to dock
+    r.mech.x = o.x - 3; r.mech.gy = 0; r.mech.s = 3; r.mech.fuel = 5; E.dev.damage(20, 'front');
+    E.input({ throttle: false, down: true }); E.step(120 * 4); E.input(null);
+    const hurt = r.parts.some(p => p.hp < p.max);
+    return { used: o.used, fuel: r.mech.fuel, max: r.stats.fuelMax, hurt: hurt };
+  });
+  check('outpost docking refuels and repairs', d.used && d.fuel > d.max * 0.5 && !d.hurt, JSON.stringify(d));
+  const dm = await page.evaluate(() => {
+    const E = window.__EH; E.launch('standard'); const r = E.state.run;
+    const before = r.parts.map(p => p.hp).join(); E.dev.damage(25, 'front'); const after = r.parts.map(p => p.hp).join();
+    const tgt = r.parts.find(p => p.hp < p.max); const hp0 = tgt ? tgt.hp : -1;
+    E.input({ throttle: false }); E.step(120 * 3); E.input(null);
+    return { changed: before !== after, exterior: tgt ? tgt.def.slot !== 'int' : false, healed: tgt ? tgt.hp > hp0 : false };
+  });
+  check('a front hit damages an exterior part first', dm.changed && dm.exterior, JSON.stringify(dm));
+  check('nanites repair damaged parts', dm.healed, JSON.stringify(dm));
+  await page.evaluate(() => window.__EH.goto('title'));
+});
+
 // GATES-INSERT (later phases append above the final checks)
 
 // ---------- always last ----------

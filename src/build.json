@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "modules": [
     "00-config.js",
     "01-util.js",
@@ -17,6 +17,10 @@
     "21-grid.js",
     "22-chassis.js",
     "23-partart.js",
+    "30-enemies.js",
+    "31-weapons.js",
+    "32-siphon.js",
+    "40-world.js",
     "60-hud.js",
     "62-menus.js",
     "63-hangar.js",

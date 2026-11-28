@@ -142,6 +142,7 @@ function drawTitleMech(c, t) {
 // Live overlays on the mech body: damage scorch, hit flashes, shield arc. (Turret barrels are added by 31-weapons.)
 function drawMechLive(c, r, z, cell, w, h) {
   if (!r.parts) return;
+  if (typeof drawTurretsLive === 'function') drawTurretsLive(c, r, z, cell, w, h);
   const x0 = -w / 2, y0 = -h / 2;
   for (const p of r.parts) {
     if (p.flash > 0) p.flash -= 1 / 60;

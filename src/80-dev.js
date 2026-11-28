@@ -34,6 +34,19 @@ function botPredictFrom(x, y, vx, vy, st, g, dive) {
   return th < -0.04 ? d : d + 0.5;
 }
 function botPredict(m, st, g, dive) { return botPredictFrom(m.x, m.y, m.vx, m.vy, st, g, dive); }
+// Bot extras: dock when low, hold station on a tanker being drained, vault mines, slam ground machines from height.
+function botGround(r, o) {
+  const m = r.mech, st = r.stats;
+  const op = nearOutpost(r, m.x + 5, 13);
+  if (op && !op.used && (m.fuel < st.fuelMax * 0.7 || m.hpDrive < st.driveHp * 0.7 || m.hpCore < st.coreHp * 0.8)) { o.throttle = Math.abs(m.x - op.x) > 6 && m.s < 3; o.down = Math.abs(m.x - op.x) < 7 || m.s > 9; o.jet = false; o.mix = 1; return; }
+  const S = r.siph;
+  if (S && S.tgt && S.tgt.t === 'tanker' && S.tgt.crude > 0.5) { const dx = S.tgt.x - m.x; if (dx < 5 && m.s > S.tgt.vx) { o.throttle = false; o.down = m.s > S.tgt.vx + 2.5; } o.jet = false; }
+  if (m.cap >= CFG.CAP.jetCost) for (const e of r.ents) { if (e.dead || e.t !== 'mine') continue; const dx = e.x - m.x; if (dx > 1.2 && dx < 2.2 + m.s * 0.28) { o.jet = true; break; } }
+}
+function botAir(r, o) {
+  const m = r.mech; if (mechAlt(r) < 5) return;
+  for (const e of r.ents) { if (e.dead || e.air || e.t === 'mine' || e.t === 'tanker') continue; const dx = e.x - m.x; if (dx > 1 && dx < 3 + m.vx * 0.5) { o.down = true; o.pitch = 0; break; } }
+}
 // ---- scripted policies (used by smoke, balance, and attract/auto modes) ----
 const _po = { throttle: true, down: false, pitch: 0, jet: false, mix: 1, blowoff: false };
 const POLICIES = {

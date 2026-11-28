@@ -35,3 +35,13 @@ One line each, with why. Newest at the bottom.
 - **Rotation rotates the art** (one drawing per part); shading rotates with it, which is acceptable at play size.
 - **Default layout comes from `autoPlace`** (also used by tests and the balance bot); it deliberately leaves the cooler away from the reactor so the first synergy is the player's to find.
 - **Part art was drawn by a parallel worker** against a fixed `PART_ART[id](ctx, cell, paint, t)` contract while the grid and hangar were written.
+
+## Phase 3
+- **Turrets hold fire on a tanker that still has crude** (when a Siphon Harpoon is fitted) so the harpoon can drain it first; killing a full tanker burns off 70% of its crude.
+- **The harpoon auto-locks the nearest drainable machine** when idle; a click overrides the target. Keeps the mechanic alive at speed without demanding constant clicking.
+- **Siphoned crude also tops up the tank (30%)**: draining a tanker is both income and range.
+- **Outposts refuel 60% of the tank (once each per run) and fully repair.** A full refuel made distance unbounded once the first outpost was reachable; partial keeps tank upgrades meaningful.
+- **Ground machines never block the mech**; contact resolves as ram/ram-back damage only, so momentum is never killed by a collision bug.
+- **Sky lanes scale with the act**: Supply Drones fly 7–16 m up in Act I (reachable with Jump-Jets), rising toward the brief's 50–160 m by the late acts.
+- **Loot is real pickups** with a magnet radius (so Magnet Coil has a measurable effect); when the pickup list is full the oldest is auto-credited.
+- **Mini grid map is in every HUD preset** (bottom-right) because repair priority by click is a control, not decoration.

@@ -244,7 +244,7 @@ function hurtPart(r, p, dmg) {
   const was = p.hp; p.hp = Math.max(0, p.hp - dmg); p.flash = 0.25;
   const half = p.max * 0.5;
   if ((was >= half && p.hp < half) || (was > 0 && p.hp <= 0)) {
-    if (p.hp <= 0) { p.off = true; partWorld(r, p, _pw); fxShards(_pw.x, _pw.y, 6, 7, CAT_COL[p.cat]); fxSmoke(_pw.x, _pw.y, 4, 0, 1); if (p.cat !== 'core') stamp(p.def.name.toUpperCase() + ' OFFLINE', COL.red, { size: 15, y: 210, life: 1.3 }); }
+    if (p.hp <= 0) { p.off = true; if (p.def.slot !== 'int') sfx('klaxon'); partWorld(r, p, _pw); fxShards(_pw.x, _pw.y, 6, 7, CAT_COL[p.cat]); fxSmoke(_pw.x, _pw.y, 4, 0, 1); if (p.cat !== 'core') stamp(p.def.name.toUpperCase() + ' OFFLINE', COL.red, { size: 15, y: 210, life: 1.3 }); }
     recalcRun(r);
   }
   if (p.cat === 'tank' && !p.leak && p.def.fx.ruptureAt && p.hp < p.max * p.def.fx.ruptureAt) { p.leak = true; recalcRun(r); sfx('klaxon'); stamp('TANK RUPTURED', COL.amber, { size: 15, y: 210, life: 1.3 }); }

@@ -80,6 +80,7 @@ MODES.run = {
       if (r.overT > 1.4 || hit('Space')) setMode('summary');
     }
     juiceUpdate(dt); fxUpdate(dt); camUpdate(r, dt, loop.alpha); runFx(r, dt);
+    if (!r.over && !state.paused) siphonClick(r);
     const m = r.mech;
     engineUpdate(clamp(Math.abs(m.s) / Math.max(1, m.vmax), 0, 1) * (m.grounded ? 1 : 0.6) + (m.throttling ? 0.15 : 0), m.throttling ? 1 : 0.2, m.mix === 2 && m.throttling, m.sputterT > 0 || m.engHurt || m.fuel < r.stats.fuelMax * 0.15, !r.over);
     musicUpdate(Math.hypot(m.vx, m.vy), actAt(m.x), !r.over);
@@ -116,6 +117,18 @@ function runFx(r, dt) {
   if (m.purge > 0 || m.blowT > 0) { if (vrand() < dt * 40) fxSteam(mx + vr(-1, 1), my + 0.6, 1, -m.vx * 0.3, 3); }
   if (m.diving && !m.grounded && vrand() < dt * 50) fxSpawn(1, mx + vr(-1, 1), my + vr(0, 1), m.vx * 0.5, m.vy * 0.5 + 6, 0.2, 0.06, COL.white, {});
   if (m.hpDrive <= 0 && m.grounded && vrand() < dt * 14) fxSparks(rearX, m.gy + 0.2, 2, 5, COL.amber);
+  // mechanical distress: bleeding crude, arcing volt parts, smoking wrecks
+  if (r.parts && acc.fxA > 0.05) {
+    if (r.leaks > 0 && vrand() < 0.6) fxSpawn(5, mx + vr(-1, 1), my - st.rideH * 0.3, -sp * 0.2, -1, 0.9, 0.1, COL.amber, { g: -14 });
+    for (const p of r.parts) {
+      if (p.hp >= p.max * 0.5) continue;
+      if ((p.cat === 'reactor' || p.cat === 'shield' || p.cat === 'cap') && vrand() < 0.12) { partWorld(r, p, _wp); addArc(r, _wp.x, _wp.y, _wp.x + vr(-1.2, 1.2), _wp.y + vr(-0.4, 1.4)); if (vrand() < 0.3) sfx('zap'); }
+      else if (p.hp <= 0 && vrand() < 0.08) { partWorld(r, p, _wp); fxSmoke(_wp.x, _wp.y, 1, -sp * 0.2, 1.2); }
+    }
+  }
+  const lowFuel = m.fuel < st.fuelMax * 0.15;
+  if (lowFuel && !acc.lowFuel && m.fuel > 0) { sfx('klaxon'); stamp('FUEL LOW', COL.amber, { size: 16, y: 190, life: 1.2 }); }
+  acc.lowFuel = lowFuel;
   if (acc.fxA > 0.05) acc.fxA = 0;
   if (sp > 26) juice.speedLines = Math.max(juice.speedLines, clamp((sp - 26) / 14, 0, 0.8));
 }
