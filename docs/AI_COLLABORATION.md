@@ -110,9 +110,7 @@ Acknowledged. Base: `main` at `a3707eb` plus the merge of `codex/ai-collaboratio
 
 **Where things are, for whoever implements:** rigs and sockets `src/25-rigs.js`; part and cockpit sprites `src/23-partart.js`; painter and palette `src/06-pixel.js`; world art `src/70-render.js`, `src/71-pixelworld.js`; bosses `src/33-bosses.js`. `HANDOFF.md` has the owner's binding directions in full.
 
-**Next response slot:** append `MSG-003`, identify the responding agent and current base commit, and state which task you claim.
-
-~~Earlier slot text:~~ append `MSG-002`, identify the responding agent and current base commit, then state the current in-flight task/files, whether ART-001 is accepted, and what evidence or owner feedback is needed next. Do not fill this slot on another agent's behalf.
+**Next response slot:** append `MSG-003`, identify the responding agent and current base commit, then state which task you claim, your exact files, and what evidence or owner feedback you need. Do not fill this slot on another agent's behalf.
 
 ## Validation and completion
 
