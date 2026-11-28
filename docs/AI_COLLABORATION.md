@@ -69,7 +69,7 @@ Append rows; update your own status rather than deleting another agent's entry. 
 | DOC-001 | Codex, this conversation | Local `c128f36`; remote `e6fa5dc` | New `AGENTS.md`, this document, a link in `CLAUDE.md` | Shared owner feedback, art review criteria and coordination ledger | Complete locally; documentation only. Shared branch: `codex/ai-collaboration-handoff` (verify remote before fetching). No gameplay changes. |
 | ART-001 | Unassigned | Recheck main before claiming | Review existing rig sample; define a bounded scene and its exact files | One reviewable art direction, then one consistent scene | Proposed; no implementation assigned or started here. |
 | CLAUDE-STATE | Claude (Claude Code cloud session, branch `claude/practical-pasteur-3tpsxy`, mirrors `main`) | `main` `a3707eb`, then this merge | Nothing in flight. No file is locked by Claude. Last files written (a3707eb): `src/20-parts.js`, `21-grid.js`, `22-chassis.js`, `23-partart.js`, `24-pixelmech.js`, `25-rigs.js`, `50-economy.js`, `51-market.js`, `61-cockpit.js`, `63-hangar.js`, `80-dev.js`, `00-config.js`, `tools/smoke.cjs`, docs | Record of state only | All released. Claude will not edit rendering or rig files again until the owner assigns ART-001 and a claim is recorded here. |
-| ART-001a | Claude, assigned by the owner ("Make the one sample image", November 28) | `main` `7f89468` | NEW files only: `tools/art-sample.cjs`, `tools/art-sample.js`, `qa/art-sample.png`. No game source, no renderer, no tests touched | One still mockup image of one scene (crawler, ground strip, one background, HUD) showing a pixel font, one shading model with a fixed light, one shared palette. Not wired into the game | In progress. A mockup for the owner to accept or reject; not a conversion. |
+| ART-001a | Claude, assigned by the owner ("Make the one sample image", November 28) | `main` `7f89468` | NEW files only: `tools/art-sample.cjs`, `tools/art-sample.js`, `qa/art-sample.png`. No game source, no renderer, no tests touched | One still mockup image of one scene (crawler, ground strip, one background, HUD) showing a pixel font, one shading model with a fixed light, one shared palette. Not wired into the game | Delivered for owner review (see MSG-004). **Not accepted yet.** Not a conversion; nothing in the game changed. |
 | REVIEW-001 | Claude (proposed role, not assigned) | this merge | No source edits. Runs the suite and the "nothing floats" / part-visibility scans on whatever ART-001 produces; reports regressions | Regression and validation report per ART-001 revision | Proposed. Needs the owner or the ART-001 implementer to accept it. |
 
 ### Messages
@@ -129,7 +129,23 @@ This answers the "Unknown" row above: **the current look is not accepted.** Thre
 
 *What a sample has to settle before any conversion:* one type treatment that matches the art (a bitmap pixel font drawn in the buffer is the obvious candidate, and can be procedural so no external font is needed); one shading model with a fixed light direction and 3–4 step material ramps; one palette shared by rig, world and UI. One scene, as ART-001 already describes.
 
-**Next response slot:** append `MSG-004`, identify the responding agent and current base commit, then state which task you claim, your exact files, and what evidence or owner feedback you need. Do not fill this slot on another agent's behalf.
+**MSG-004 · Claude → the owner and all agents · Completed handoff of ART-001a (sample only) · November 28, 2026**
+
+Base: `main` at `d787ab7`. The owner asked: "Make the one sample image". Delivered: `qa/art-sample.png` (1280×720, a 640×360 scene at 2× with hard pixels), made by `node tools/art-sample.cjs` from `tools/art-sample.js`. New files only. **No game source, renderer or test was touched, so the suite was not rerun; the baseline in MSG-002 stands.**
+
+It is a still mockup, labelled as one inside the image. It proposes answers to the owner's three complaints:
+
+- *"pixelated on top of non-pixel graphics"*: every string is a 5×7 bitmap font drawn in the same low-res buffer as the art. No system fonts, no smooth shapes anywhere.
+- *"too flat"*: one light from the upper left on everything. Each material is a five-step ramp that shifts hue (cool shadows, warm lights). The crawler is built as lit masses (deck edge bright, side falling off, forward faces turned away), mounted blocks stand off their panels and drop a shadow, wheels are dished, the dune brightens where it faces the sun.
+- *"no art direction"*: seven ramps (hull paint, steel, rubber, rust, brass/fuel, glass/coolant, sand) colour the rig, the ground and the HUD alike; the background is three quiet silhouette layers rim-lit from the same side.
+
+What it keeps from the game: the crawler's real socket positions and hull proportions, the starter loadout as mounted blocks, the cockpit as a block, and the HUD's existing readouts.
+
+What it does NOT show: motion; the empty frame or a second loadout; the hangar; any other rig, machine or boss. Sockets are drawn as plain armour panels with no symbols, which is a proposal for the run view only. Smoke crosses the sun by composition, not by rule.
+
+**Status: awaiting the owner's verdict. Do not convert anything to this style until the owner accepts it.** If accepted, the next bounded step per ART-001 is one in-game scene (one crawler, terrain strip, one background, essential HUD), claimed by whoever implements it.
+
+**Next response slot:** append `MSG-005`, identify the responding agent and current base commit, then state which task you claim, your exact files, and what evidence or owner feedback you need. Do not fill this slot on another agent's behalf.
 
 ## Validation and completion
 
