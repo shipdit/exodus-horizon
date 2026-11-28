@@ -11,3 +11,16 @@ One line each, with why. Newest at the bottom.
 - **fitText shrinks before wrapping** unless `wrap:true` is passed (paragraph boxes), matching the brief's order.
 - **Release workflow uses only first-party actions and the `gh` CLI**, with `configure-pages` `enablement: true` so the first deploy can turn Pages on itself.
 - **Tag pushes are blocked by the session proxy (403), `main` is not.** Phases are marked by commit titles; the release workflow gained a `ref` input so a manual dispatch can build `main` and create the `v0.9.0` tag server-side via `gh release create --target`.
+
+## Phase 1
+- **Kinematic ground model.** On the ground the mech is constrained to the terrain tangent and detaches by the centripetal test (v²·κ > g·cosθ); two probes set body angle and suspension. A free spring-damper body was rejected: it can explode at 40 m/s and makes the cos²Δ landing rule fight the solver.
+- **Asymmetric dunes.** The two big octaves are phase-skewed (`sin(t − s·sin t)`) so climbs are long and gentle and lee faces are steep (15–30°): that is what makes PERFECT landings reachable. Slope and curvature stay closed-form; worst-case slope stays ≈32° in Acts I–II.
+- **Jump-Jets push forward as well as up** (45% along the slope, 15% along the normal, 50% up): a pure vertical pop always came down too steep to land clean at starter speeds.
+- **A Meteor Slam never grades ROUGH** (worst case OK): diving is the player's deliberate attack, so it should not also be punished as a crash.
+- **ROUGH damage uses the normal component of impact speed**, so fast-but-shallow touchdowns are not punished.
+- **No fuel burn in the air**: throttle only drives the wheels. Airtime is the reward for good jumps.
+- **Fixed world seed** (default from `?seed`, else a per-session seed) so geography, outposts and bosses are places the player learns; enemy spawns vary by run count.
+- **Launch lever fires when it bottoms out**; the needle position at that instant grades the pull. Space quick-primes then pulls in 0.38 s.
+- **Camera x never lags** (mech + damped look-ahead); only y and zoom are damped. REDUCE MOTION fixes zoom at 0.8.
+- **Stamps anchored to the mech replace each other** so PERFECT/GOOD text never stacks.
+- **Starter landing hill** after the kicker ramp so the launch arc has a down-face to land on.

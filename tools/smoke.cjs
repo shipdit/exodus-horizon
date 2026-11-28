@@ -30,6 +30,46 @@ gate('p0 boot', async (page) => {
   check('build stamp present', stamp && stamp.version && stamp.commit && stamp.built, JSON.stringify(stamp));
 });
 
+// ---------- Phase 1: the toy ----------
+gate('p1 scripted 60 s run', async (page) => {
+  const r = await page.evaluate(() => { const r = window.__EH.sim.runHeadless('bot', 60); return { dist: r.dist, perfects: r.perfects, nan: r.nan, hs: r.hitstopMax, err: r.error }; });
+  check('headless run has no error', !r.err, r.err);
+  check('60 s run passes 300 m', r.dist > 300, Math.round(r.dist) + ' m');
+  check('lands at least one PERFECT', r.perfects >= 1, r.perfects);
+  check('no NaN in run', r.nan === 0, r.nan);
+  check('hit-stop inside budget', r.hs <= 22, r.hs);
+});
+gate('p1 launch, perf, end states, restart', async (page) => {
+  await page.evaluate(() => window.__EH.goto('launch'));
+  await page.waitForTimeout(150);
+  const t0 = Date.now();
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => window.__EH.state.mode === 'run', null, { timeout: 4000 }).catch(() => {});
+  const dtMs = Date.now() - t0;
+  await page.keyboard.up('Space');
+  check('quick-primed launch reaches run in <= 1.5 s', (await page.evaluate(() => window.__EH.state.mode)) === 'run' && dtMs <= 1600, dtMs + ' ms');
+  await page.evaluate(() => { window.__EH.auto('bot'); });
+  await page.waitForTimeout(4000);
+  const perf = await page.evaluate(() => ({ ms: window.__EH.state.debug.frameMsAvg, x: window.__EH.state.run.mech.x }));
+  check('update+render averages under 6 ms', perf.ms < 6, perf.ms.toFixed(2) + ' ms');
+  check('real-time run is moving', perf.x > 20, perf.x.toFixed(0) + ' m');
+  await page.screenshot({ path: path.join(QA, 'run.png') });
+  // WRECKED
+  const wreck = await page.evaluate(() => { window.__EH.dev.damage(99999); return window.__EH.state.run.over; });
+  check('Command Core at 0 HP => WRECKED', wreck === 'WRECKED', wreck);
+  await page.waitForFunction(() => window.__EH.state.mode === 'summary', null, { timeout: 4000 }).catch(() => {});
+  check('WRECKED goes to the run summary', (await page.evaluate(() => window.__EH.state.mode)) === 'summary');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: path.join(QA, 'summary.png') });
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(100);
+  check('Space on summary relaunches', (await page.evaluate(() => window.__EH.state.mode)) === 'launch');
+  // STALLED
+  const stall = await page.evaluate(() => { const E = window.__EH; E.auto(null); E.launch('standard'); E.input({ throttle: false }); E.dev.setFuel(0); E.step(120 * 40); const o = E.state.run.over; E.input(null); return o; });
+  check('fuel 0 + stopped => STALLED', stall === 'STALLED', stall);
+  await page.evaluate(() => window.__EH.goto('title'));
+});
+
 // GATES-INSERT (later phases append above the final checks)
 
 // ---------- always last ----------

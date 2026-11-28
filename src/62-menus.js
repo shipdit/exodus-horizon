@@ -54,3 +54,69 @@ MODES.title = {
 function titleStart() {
   if (MODES.hangar) setMode('hangar'); else if (MODES.launch) setMode('launch');
 }
+
+// ---- run summary (Phase 1 basics; the reward breakdown joins in Phase 4) ----
+function sumRow(c, y, label, val, col) {
+  txt(c, label, 300, y, 200, 22, { size: 14, color: '#D9CFE6' });
+  txt(c, val, 500, y, 160, 22, { size: 15, font: 'mono', align: 'right', color: col || COL.white });
+}
+function summaryGo(kind) {
+  const s = state.save;
+  if (kind === 'relaunch') setMode('launch', { startX: 0 });
+  else if (kind === 'restart') setMode('launch', { startX: s.dropPoint || 0 });
+  else setMode(MODES.hangar ? 'hangar' : 'title');
+}
+MODES.summary = {
+  enter: function () { state.ui.hideHud = true; state.ui.sumT = 0; if (typeof summaryEnter === 'function') summaryEnter(); },
+  exit: function () { state.ui.hideHud = false; },
+  update: function (dt) {
+    state.ui.sumT += dt; juiceUpdate(dt); fxUpdate(dt);
+    if (typeof summaryUpdate === 'function' && summaryUpdate(dt)) return;
+    if (hit('Space')) summaryGo('relaunch'); else if (hit('KeyR')) summaryGo('restart'); else if (hit('KeyH')) summaryGo('hangar');
+  },
+  draw: function (c) {
+    const r = state.run; if (!r) return;
+    renderRun(c, r, 1);
+    c.fillStyle = 'rgba(30,26,36,0.62)'; c.fillRect(0, 0, CFG.W, CFG.H);
+    if (typeof summaryDraw === 'function') { summaryDraw(c, r); return; }
+    uiPanel(c, 270, 60, 420, 400);
+    txt(c, r.over || 'RUN OVER', 280, 70, 400, 44, { size: 34, italic: true, weight: 900, align: 'center', color: r.over === 'WRECKED' ? COL.red : COL.amber });
+    txt(c, Math.floor(r.stat.dist) + ' m', 280, 112, 400, 50, { size: 44, font: 'mono', weight: 800, align: 'center' });
+    // distance bar against the best-run ghost
+    const best = Math.max(r.prevBest || 0, r.stat.maxX, 1), bx = 300, bw = 360, by = 170;
+    celBox(c, bx, by, bw, 12, 6, '#1E1A24', { hiFrac: 0, shadowFrac: 0 });
+    celBox(c, bx, by, Math.max(10, bw * clamp(r.stat.maxX / best, 0, 1) * clamp(state.ui.sumT * 1.5, 0, 1)), 12, 6, COL.cyan);
+    if (r.prevBest > 0) { const gx = bx + bw * clamp(r.prevBest / best, 0, 1); c.fillStyle = COL.amber; c.fillRect(gx - 1.5, by - 5, 3, 22); txt(c, 'BEST', gx - 30, by + 16, 60, 14, { size: 10, align: 'center', color: COL.amber }); }
+    if (r.newBest) txt(c, 'NEW BEST!', 280, 196, 400, 22, { size: 16, weight: 900, italic: true, align: 'center', color: COL.cyan });
+    sumRow(c, 226, 'Airtime', r.stat.airtime.toFixed(1) + ' s');
+    sumRow(c, 250, 'PERFECT landings', r.stat.perfects + '  (best ×' + r.stat.bestChain + ')', COL.cyan);
+    sumRow(c, 274, 'Longest glide', r.stat.bestGlide.toFixed(0) + ' m');
+    sumRow(c, 298, 'Meteor Slams', String(r.stat.slams));
+    sumRow(c, 322, 'Rough landings', String(r.stat.roughs), r.stat.roughs ? COL.red : COL.white);
+    txt(c, summaryTip(r), 290, 350, 380, 38, { size: 12, align: 'center', color: COL.amber, wrap: true });
+    if (uiButton(c, 'SPACE  RELAUNCH', 290, 400, 150, 40, { size: 14, fill: '#C9552F' })) summaryGo('relaunch');
+    if (uiButton(c, 'R  DROP POINT', 448, 400, 116, 40, { size: 13 })) summaryGo('restart');
+    if (uiButton(c, 'H  HANGAR', 572, 400, 98, 40, { size: 13 })) summaryGo('hangar');
+  },
+};
+function summaryTip(r) {
+  const s = r.stat;
+  if (s.perfects === 0) return 'TIP: hold S in the air to dive, and touch down along a downslope for a PERFECT.';
+  if (s.roughs > 2) return 'TIP: ROUGH landings come from hitting uphill faces. Dive early or jet over them.';
+  if (s.overheats > 0) return 'TIP: coasting (release W) vents 12 heat per second. Eco mix cools too.';
+  if (r.over === 'STALLED' && s.airtime < 6) return 'TIP: airtime burns no fuel. Jump-jets (SPACE) off a crest stretch every tank.';
+  if (s.bestChain >= 3) return 'TIP: every PERFECT in a chain pays more Telemetry and charges Steam Blowoff.';
+  return 'TIP: Nitro (3) on climbs, Eco (1) on descents. Tap W to toggle Auto-Cruise.';
+}
+
+// ---- pause overlay ----
+function drawPause(c) {
+  c.fillStyle = 'rgba(30,26,36,0.7)'; c.fillRect(0, 0, CFG.W, CFG.H);
+  if (state.ui.overlay) return;
+  uiPanel(c, 340, 130, 280, 280);
+  txt(c, 'PAUSED', 350, 140, 260, 44, { size: 30, italic: true, weight: 900, align: 'center', color: COL.amber });
+  if (uiButton(c, 'RESUME  (Esc)', 370, 196, 220, 38, { fill: '#C9552F' })) setPaused(false);
+  if (uiButton(c, 'SETTINGS', 370, 242, 220, 38, { disabled: typeof openSettings !== 'function' })) openSettings();
+  if (uiButton(c, 'END RUN', 370, 288, 220, 38)) { state.paused = false; endRun(state.run, 'STALLED'); setMode('summary'); }
+  if (uiButton(c, 'QUIT TO TITLE', 370, 334, 220, 38)) { state.paused = false; endRun(state.run, 'STALLED'); setMode('title'); }
+}

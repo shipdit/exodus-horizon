@@ -26,6 +26,7 @@ const CFG = {
     detachBias: 0.82,        // crest launch when v^2*k > g*cos * bias
     popTrim: 1.6,            // m/s of extra pop when trimmed back on a crest
     stickTrim: 1.5,          // detach threshold multiplier when trimmed forward
+    jetFwd: 0.45, jetNorm: 0.15, jetUp: 0.5, // jump-jet impulse split: along the slope, along the normal, straight up
     pitchRate: 2.6,          // rad/s air pitch
     pitchReturn: 2.2,        // weathervane toward velocity
     minAirLanding: 0.35,     // s of airtime before a landing is graded
@@ -50,13 +51,13 @@ const CFG = {
 
   // Base (pre-part, pre-upgrade) vehicle numbers. Chassis multiply these.
   BASE: {
-    torque: 8.5,             // m/s^2 at standstill
-    topSpeed: 12.5,          // m/s flat, Standard
+    torque: 7.6,             // m/s^2 at standstill
+    topSpeed: 9.8,          // m/s flat, Standard
     fuel: 30,                // + parts (starting kit: 2 Jerry Cans = 60 total)
-    jetImpulse: 7.2,         // m/s
-    thrust: 6,               // m/s^2 forward in air per thruster-ish
-    thrustLift: 9.5,         // m/s^2 up
-    lift: 0.010,             // lift coefficient * v^2 * sin(2 aoa)
+    jetImpulse: 6.6,         // m/s
+    thrust: 2.2,             // m/s^2 forward in air
+    thrustLift: 7.5,         // m/s^2 up
+    lift: 0.014,             // lift coefficient * v^2 * sin(2 aoa)
     driveHp: 100, coreHp: 120,
     launchSpeed: 15,
     wheelbase: 3.2, rideH: 1.05,

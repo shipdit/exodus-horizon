@@ -23,3 +23,71 @@ const EH = {
   sim: {},
 };
 window.__EH = EH;
+
+// Landing-quality score for a ballistic prediction: |velocity angle - slope|, penalised when not a downslope.
+const _bp = { va: 0, th: 0, t: 0 };
+function botPredictFrom(x, y, vx, vy, st, g, dive) {
+  const h = 0.03, P = CFG.PHYS; let i = 0;
+  for (; i < 130; i++) { vy -= (g + (dive ? P.diveAccel : 0)) * h; if (dive) vx += P.diveFwd * h; x += vx * h; y += vy * h; if (y - st.rideH <= terrainH(x)) break; }
+  const th = Math.atan(terrainSlope(x)), va = Math.atan2(vy, vx), d = Math.abs(va - th);
+  _bp.va = va; _bp.th = th; _bp.t = i * h;
+  return th < -0.04 ? d : d + 0.5;
+}
+function botPredict(m, st, g, dive) { return botPredictFrom(m.x, m.y, m.vx, m.vy, st, g, dive); }
+// ---- scripted policies (used by smoke, balance, and attract/auto modes) ----
+const _po = { throttle: true, down: false, pitch: 0, jet: false, mix: 1, blowoff: false };
+const POLICIES = {
+  idle: function () { _po.throttle = false; _po.down = false; _po.pitch = 0; _po.jet = false; _po.mix = 1; _po.blowoff = false; return _po; },
+  // Cruise on Standard, Nitro on climbs, plan hops that land clean, pitch/dive to match the downslope.
+  bot: function (r) {
+    const m = r.mech, st = r.stats, o = _po, P = CFG.PHYS;
+    o.throttle = true; o.down = false; o.pitch = 0; o.jet = false; o.mix = 1; o.blowoff = m.blow >= 100;
+    const g = P.g * (r.gMul || 1);
+    if (m.grounded) {
+      const sl = m.slope;
+      if (sl > 0.12 && m.heat < 70 && m.fuel > st.fuelMax * 0.15) o.mix = 2;
+      if (m.heat > 86) o.mix = 0;
+      if (m.cap >= CFG.CAP.jetCost + 5 && m.s > 4 && r.tick % 3 === 0 && m.hpDrive > 0) { // would a hop right now land clean?
+        const cs = Math.cos(sl), sn = Math.sin(sl), J = st.jetImpulse;
+        const vx = m.s * cs + cs * J * P.jetFwd - sn * J * P.jetNorm, vy = m.s * sn + sn * J * P.jetFwd + cs * J * P.jetNorm + J * P.jetUp;
+        const a = botPredictFrom(m.x, m.y, vx, vy, st, g, false), ta = _bp.t;
+        if (a < 0.14 && ta > 0.45) o.jet = true;
+      }
+      if (typeof botGround === 'function') botGround(r, o);
+    } else {
+      // compare the no-dive and full-dive touchdowns; re-evaluated every tick this acts as bang-bang control
+      const A = botPredict(m, st, g, false), steep = _bp.va < _bp.th, B = botPredict(m, st, g, true);
+      if (B < A - 0.01) o.down = true;
+      else if (steep && A > 0.06) o.pitch = -1; // too steep for the slope: flare to flatten the arc
+      if (A > 0.3 && B > 0.3 && m.cap > 15 && m.y - st.rideH - terrainH(m.x) > 1.2) o.jet = true; // carry past an uphill face
+      if (typeof botAir === 'function') botAir(r, o);
+    }
+    return o;
+  },
+};
+
+EH.sim.runHeadless = function (policy, seconds, opts) {
+  opts = opts || {};
+  const pol = typeof policy === 'function' ? policy : (POLICIES[policy || 'bot'] || POLICIES.bot);
+  const prevRun = state.run, snap = opts.keep ? null : JSON.stringify(state.save);
+  state.headless = true;
+  let r, err = null;
+  try {
+    r = newRun(opts); state.policy = pol;
+    const n = Math.floor((seconds || 60) * 120);
+    for (let i = 0; i < n && !r.over; i++) simTick();
+    if (!r.over && opts.finish) endRun(r, 'STALLED');
+  } catch (e) { err = String(e && e.stack || e); }
+  state.policy = null; state.headless = false;
+  if (snap) state.save = JSON.parse(snap);
+  state.run = prevRun;
+  if (err) return { error: err };
+  const out = { dist: r.stat.dist, time: r.time, over: r.over, perfects: r.stat.perfects, landings: r.stat.landings, roughs: r.stat.roughs, kills: r.stat.kills, stat: r.stat, fuel: r.mech.fuel, nan: state.debug.nan, hitstopMax: state.debug.hitstopWindowMax };
+  if (opts.detail) out.detail = opts.detail(r);
+  return out;
+};
+EH.policies = POLICIES;
+EH.launch = function (q, opts) { setMode('run', Object.assign({ launch: q || 'standard' }, opts || {})); };
+EH.auto = function (name) { state.policy = name ? POLICIES[name] : null; };
+EH.dev.damage = function (n, side) { if (state.run) damageMech(state.run, n, side || 'front'); };
+EH.dev.setFuel = function (n) { if (state.run) state.run.mech.fuel = n; };

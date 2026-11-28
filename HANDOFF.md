@@ -5,9 +5,11 @@
 
 ## Done
 - Phase 0: scaffold. Boots to title, zero console errors.
+- Phase 1: the toy. Drive, jump, dive, land PERFECTs, launch lever, summary, restart. Smoke gate p1 passes (bot: ~1,000 m / 60 s, 7 PERFECTs, 1 ms frames).
 
 ## Next
-- Phase 1: the toy (terrain, Dune Buggy physics, controls, landings, camera, juice, launch lever, STALLED/WRECKED, summary, restart).
+- Phase 2: hangar and grid (hangar scene, 4 chassis, grid editor, 10-part kit, synergies, per-part HP, save/load).
+- Pacing note for Phase 4: the bot currently drives ~1,300 m on run 1 (target 350–600 m). Tune base speed/fuel/lift with `tools/balance.cjs`.
 
 ## Known issues
 - **Tag pushes are refused (HTTP 403) by this session's git proxy.** `main` pushes work. Phase tags (`phase-N`) exist only in the local clone; each phase is still one commit titled `Phase N: …`. For the final release the workflow accepts a manual dispatch with `tag` + `ref`, and `gh release create --target` creates the tag server-side.

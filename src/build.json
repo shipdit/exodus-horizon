@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "modules": [
     "00-config.js",
     "01-util.js",
@@ -7,7 +7,17 @@
     "03-audio.js",
     "04-save.js",
     "05-ui.js",
+    "10-terrain.js",
+    "11-physics.js",
+    "12-camera.js",
+    "13-fx.js",
+    "14-juice.js",
+    "15-run.js",
+    "22-chassis.js",
+    "60-hud.js",
     "62-menus.js",
+    "64-launch.js",
+    "70-render.js",
     "80-dev.js",
     "99-main.js"
   ]
