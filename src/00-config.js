@@ -127,3 +127,16 @@ CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [14,
 CFG.SIPHON = { range: 16, rate: 6, fuelShare: 0.15, capPerSec: 14 };
 CFG.PICKUP = { radius: 5, life: 16, max: 80, debris: 2, barrel: 3, voltFrom: 1500 };
 CFG.COMBAT = { comboTime: 2.5, ramSelf: 0.3, contactR: 1.5, eliteHp: 1.8 };
+
+// ---- world hazards, bosses, Act V (Phase 5) ----
+CFG.HAZ = {
+  gapFrom: 5150, gapEvery: [260, 420], gapW: [9, 17], winchDrive: 0.2, winchSpeed: 0.6,
+  thermalLift: 10, geyserLift: 24, geyserOn: 2.0, geyserOff: 2.6, geyserPop: 9,
+  stormLen: 160, stormEvery: 520,
+};
+CFG.BOSS = {
+  armor: 0.4, arena: 95, introDist: 105, introTime: 1.5, wallShove: 6,
+  hp: { bulwark: 5200, colossus: 11000, dreadnought: 17000, citadel: 26000 },
+  ramMult: 9, slamMult: 7, ventMult: 3, shieldPool: 2600, shieldRegenDelay: 6,
+};
+CFG.ACT5 = { hp: 1.18, dmg: 1.10, density: 0.08, densityCap: 2, reward: 1.15, tierLen: 2500 };

@@ -3,7 +3,7 @@ function defaultSave() {
   return {
     schemaVersion: CFG.SCHEMA,
     settings: {
-      master: 0.8, sfx: 0.8, music: 0.5, musicOn: true, mute: false,
+      master: 0.7, sfx: 0.8, music: 0.4, engine: 0.6, musicOn: true, mute: false,
       hud: 'classic', hudScale: 1, shake: 1,
       reduceMotion: false, reduceFlashes: false, colorblind: 0, lowGfx: false,
       seenHow: false, regulator: false,

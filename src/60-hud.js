@@ -87,7 +87,7 @@ function drawHudClassic(c, r) {
   c.save(); c.translate(CFG.W - 12, CFG.H - 12); c.scale(sc, sc); drawGridMapAt(c, r); c.restore();
   if (r.combo > 1 && r.time - r.comboAt < CFG.COMBAT.comboTime) txt(c, 'KILL ×' + r.combo, CFG.W / 2 - 100, 36, 200, 20, { size: 15, italic: true, weight: 900, align: 'center', color: COL.amber, stroke: COL.ink, strokeW: 4 });
   // chain
-  if (r.stat.chain > 1) txt(c, 'CHAIN ×' + r.stat.chain, CFG.W / 2 - 100, 12, 200, 26, { size: 20, italic: true, weight: 900, align: 'center', color: COL.cyan, stroke: COL.ink, strokeW: 5 });
+  if (r.stat.chain > 1) txt(c, 'FLOW ×' + r.stat.chain, CFG.W / 2 - 100, 12, 200, 26, { size: 20, italic: true, weight: 900, align: 'center', color: COL.cyan, stroke: COL.ink, strokeW: 5 });
   // altitude tag when the ground has left the screen
   const alt = m.y - st.rideH - terrainH(m.x);
   if (!m.grounded && alt > 14) txt(c, 'ALT ' + alt.toFixed(0) + ' m', SX(cam.mx) - 50, clamp(SY(cam.my) + 34, 40, CFG.H - 60), 100, 16, { size: 12, font: 'mono', align: 'center', color: COL.white, stroke: COL.ink, strokeW: 3 });
@@ -95,7 +95,7 @@ function drawHudClassic(c, r) {
 function drawRunHints(c, r) {
   if (state.save.runCount > 2 || r.time > 14) return;
   const a = clamp(Math.min(r.time * 2, 14 - r.time), 0, 1);
-  const lines = ['W throttle (tap = cruise)  ·  SPACE jump-jets  ·  S dive in the air', 'Land along a DOWNSLOPE for a PERFECT  ·  1/2/3 fuel mix'];
+  const lines = ['W throttle (tap = cruise)  ·  SPACE jump-jets  ·  S dive in the air', 'Land ALONG a downslope to keep your speed  ·  1/2/3 fuel mix'];
   for (let i = 0; i < 2; i++) txt(c, lines[i], CFG.W / 2 - 300, 64 + i * 20, 600, 18, { size: 13, align: 'center', weight: 700, color: COL.white, stroke: COL.ink, strokeW: 4, alpha: a });
 }
 function drawHud(c, r) {

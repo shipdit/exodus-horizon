@@ -1,482 +1,60 @@
-// 23-partart: bespoke cel-shaded art for every part. PART_ART[id](c, s, P, t): canonical orientation,
-// origin at the top-left of the part's bounding box, s = cell size in px, P = paint tokens, t = seconds (for idle motion).
-// Fixed material colours carry the category identity; painted housings use P so paint schemes re-colour them.
-const PA = {
-  brass: '#D9A441', copper: '#C97A3F', rust: '#B0563A', iron: '#7D7488', dark: '#5C5470', pit: '#3A3444', gun: '#6E7C91',
-  eng: '#C9552F', cool: '#6FC3E8', frost: '#C8F4FA', volt: '#F2D24B', green: '#7BE36B', rubber: '#E08A3A',
-  mag: '#E0527A', plasma: '#FF4FA3', lens: '#F0503C', cable: '#B38AE8', nos: '#5FA8FF', hot: '#FF7A3B',
+// 23-partart: hand-placed pixel sprites for every part, 8 art px per grid cell, canonical orientation.
+// PART_PX[id](B, R, D, P): B = bevelled plate (x,y,w,h,base,hi,sh,opts), R = rect, D = single pixel, P = paint tokens.
+// Mounts: the rig faces RIGHT. Thruster bells open LEFT, plow blades face RIGHT, fins sweep back to the LEFT.
+const PART_PX = {
+  core: function (B, R, D, P) { B(0, 0, 16, 8, P.main, P.hi, P.sh, { rivets: true }); R(3, 2, 10, 4, K.soot); R(4, 3, 8, 2, K.cy); D(5, 3, K.cyh); D(6, 3, K.cyh); D(11, 4, K.t2); R(1, 6, 14, 1, P.accent); },
+
+  rust_engine: function (B, R, D) { B(0, 2, 16, 6, K.r2, K.r4, K.r0); for (const x of [2, 7, 12]) { R(x, 0, 3, 3, K.soot); R(x, 0, 3, 2, K.i5); D(x, 0, K.bone); } R(1, 5, 14, 1, K.r0); D(3, 4, K.b3); D(8, 4, K.b3); D(13, 4, K.b3); R(0, 6, 1, 1, K.i5); D(5, 6, K.r1); D(10, 3, K.r1); },
+  twin_cam: function (B, R, D) { B(0, 0, 16, 16, K.i3, K.i5, K.i1, { rivets: true }); B(1, 2, 12, 5, K.r2, K.r4, K.r0); B(1, 9, 12, 5, K.r2, K.r4, K.r0); for (const x of [3, 6, 9]) { D(x, 4, K.b3); D(x, 11, K.b3); } R(13, 1, 2, 14, K.soot); D(13, 3, K.b3); D(13, 12, K.b3); D(14, 7, K.i4); D(14, 8, K.i4); },
+  nitro_screamer: function (B, R, D) { B(0, 3, 24, 5, K.i3, K.i5, K.i1); for (const x of [2, 10, 18]) { R(x, 0, 4, 4, K.soot); R(x + 1, 0, 2, 3, K.u3); D(x + 1, 0, K.u4); D(x + 2, 3, K.b3); } R(1, 6, 22, 1, K.red); D(7, 4, K.b3); D(15, 4, K.b3); D(22, 4, K.i6); },
+  turbine_howler: function (B, R, D) { B(0, 0, 8, 9, K.i3, K.i5, K.i1); R(2, 2, 4, 4, K.soot); R(3, 1, 2, 6, K.soot); R(1, 3, 6, 2, K.soot); D(3, 3, K.i5); D(4, 4, K.i5); D(4, 2, K.i5); D(3, 5, K.i5); D(2, 4, K.i5); D(5, 3, K.i5); D(3, 4, K.b3); B(0, 8, 16, 8, K.i4, K.i6, K.i2); R(6, 9, 1, 6, K.b2); R(11, 10, 4, 4, K.soot); R(12, 11, 2, 2, K.am); D(13, 11, K.b4); D(3, 12, K.r2); },
+  isotope_heart: function (B, R, D) { B(0, 0, 16, 16, K.i2, K.i4, K.i0, { rivets: K.b3 }); R(4, 3, 8, 10, K.soot); R(3, 4, 10, 8, K.soot); R(5, 4, 6, 8, K.g1); R(4, 5, 8, 6, K.g1); R(6, 5, 4, 6, K.g3); R(5, 6, 6, 4, K.g3); R(7, 7, 2, 2, K.g4); D(7, 7, K.wh); R(1, 7, 2, 2, K.b2); R(13, 7, 2, 2, K.b2); },
+
+  jerry_can: function (B, R, D) { B(1, 1, 6, 7, K.b2, K.b4, K.b0); R(2, 0, 3, 1, K.i5); D(6, 0, K.red); D(2, 3, K.b0); D(3, 4, K.b0); D(4, 5, K.b0); D(4, 3, K.b0); D(2, 5, K.b0); D(5, 6, K.r2); },
+  drum_tank: function (B, R, D) { B(0, 1, 16, 7, K.b2, K.b4, K.b0); R(4, 2, 1, 5, K.b0); R(11, 2, 1, 5, K.b0); R(7, 0, 2, 2, K.i5); D(7, 0, K.bone); R(6, 4, 4, 1, K.soot); D(13, 5, K.r2); D(2, 6, K.r2); },
+  saddle_tank: function (B, R, D) { B(0, 0, 8, 9, K.b2, K.b4, K.b0); B(0, 8, 16, 8, K.b2, K.b4, K.b0); R(1, 8, 6, 1, K.b2); R(3, 1, 1, 14, K.i2); R(11, 9, 1, 6, K.i2); D(5, 0, K.red); D(3, 4, K.b3); D(11, 12, K.b3); D(14, 13, K.r2); D(6, 6, K.r2); },
+  armored_cell: function (B, R, D) { B(0, 0, 16, 16, K.i4, K.i6, K.i2, { rivets: true }); B(3, 3, 10, 10, K.b2, K.b4, K.b0); R(7, 1, 2, 14, K.i2); R(1, 7, 14, 2, K.i2); R(7, 7, 2, 2, K.b3); D(7, 7, K.b4); },
+  bladder_tank: function (B, R, D) { B(0, 0, 24, 9, K.r3, K.r4, K.r1); B(8, 8, 8, 8, K.r3, K.r4, K.r1); R(9, 8, 6, 1, K.r3); R(3, 2, 4, 1, K.v6); R(14, 2, 5, 1, K.v6); R(7, 1, 1, 7, K.i2); R(16, 1, 1, 7, K.i2); R(11, 13, 2, 3, K.i5); D(11, 13, K.bone); D(20, 6, K.r1); },
+
+  spark_coil: function (B, R, D) { B(1, 5, 6, 3, K.i3, K.i5, K.i1); R(3, 1, 2, 4, K.r4); R(2, 2, 4, 1, K.r2); R(2, 4, 4, 1, K.r2); D(4, 0, K.cyh); D(3, 0, K.cy); D(5, 1, K.cy); D(2, 0, K.cy); },
+  volt_stack: function (B, R, D) { for (const x of [0, 5, 10]) { B(x, 1, x === 10 ? 6 : 6, 7, K.u2, K.u4, K.u1); D(x + 2, 0, K.b3); D(x + 3, 0, K.b3); D(x + 3, 3, K.cy); D(x + 2, 4, K.cy); D(x + 3, 5, K.cy); } },
+  fusion_puck: function (B, R, D) { B(0, 0, 16, 16, K.i2, K.i4, K.i0, { rivets: true }); R(4, 2, 8, 12, K.u2); R(2, 4, 12, 8, K.u2); R(5, 4, 6, 8, K.soot); R(4, 5, 8, 6, K.soot); R(6, 5, 4, 6, K.cy); R(5, 6, 6, 4, K.cy); R(7, 7, 2, 2, K.wh); R(7, 0, 2, 2, K.i5); R(7, 14, 2, 2, K.i5); R(0, 7, 2, 2, K.i5); R(14, 7, 2, 2, K.i5); },
+
+  radiator_fin: function (B, R, D) { B(0, 0, 8, 8, K.i2, K.i4, K.i0); for (const x of [2, 4, 6]) { R(x - 1, 1, 1, 6, K.u4); } R(1, 1, 6, 1, K.u3); D(6, 6, K.u2); },
+  coolant_loop: function (B, R, D) { B(0, 1, 24, 6, K.i2, K.i3, K.i0); R(2, 2, 20, 1, K.t3); R(2, 5, 20, 1, K.t3); R(2, 2, 1, 4, K.t3); R(21, 2, 1, 4, K.t3); R(8, 2, 2, 1, K.b3); R(14, 5, 2, 1, K.b3); D(5, 2, K.cyh); D(18, 5, K.cyh); },
+  cryo_core: function (B, R, D) { B(0, 0, 16, 16, K.u2, K.u4, K.u1, { rivets: K.cyh }); R(5, 4, 6, 8, K.u3); R(4, 5, 8, 6, K.u3); R(7, 3, 2, 10, K.cyh); R(3, 7, 10, 2, K.cyh); R(7, 7, 2, 2, K.wh); D(5, 5, K.wh); D(10, 5, K.wh); D(5, 10, K.wh); D(10, 10, K.wh); },
+
+  cap_bank: function (B, R, D) { B(0, 1, 4, 7, K.t1, K.t3, K.t0); B(4, 1, 4, 7, K.t1, K.t3, K.t0); D(1, 0, K.b3); D(2, 0, K.b3); D(5, 0, K.b3); D(6, 0, K.b3); R(1, 4, 2, 1, K.cy); R(5, 4, 2, 1, K.cy); },
+  supercap_rail: function (B, R, D) { B(0, 2, 24, 6, K.i2, K.i4, K.i0); for (let i = 0; i < 5; i++) { R(2 + i * 4, 1, 3, 6, K.soot); R(2 + i * 4, 1, 3, 5, K.t2); D(2 + i * 4, 1, K.t3); D(3 + i * 4, 3, K.cy); } D(0, 4, K.b3); D(23, 4, K.b3); },
+
+  nanite_hive: function (B, R, D) { B(0, 0, 8, 8, K.g1, K.g3, K.g0); for (const q of [[2, 2], [5, 2], [3, 4], [6, 4], [2, 6], [5, 6]]) D(q[0], q[1], K.g4); D(4, 3, K.ok); },
+  weld_bay: function (B, R, D) { B(0, 0, 16, 16, K.i3, K.i5, K.i1, { rivets: true }); R(2, 2, 12, 9, K.soot); R(6, 5, 4, 3, K.b3); R(6, 5, 4, 1, K.b4); D(7, 6, K.cy); D(5, 6, K.i5); D(10, 6, K.i5); D(4, 4, K.i5); D(11, 4, K.i5); D(8, 9, K.cyh); for (let i = 0; i < 6; i++) R(2 + i * 2, 12, 1, 2, i % 2 ? K.soot : K.am); },
+
+  pea_shooter: function (B, R, D) { B(1, 3, 5, 5, K.i3, K.i5, K.i1); R(4, 4, 4, 1, K.i6); R(4, 5, 4, 1, K.i2); D(7, 4, K.soot); D(2, 5, K.b3); D(3, 2, K.i4); },
+  twin_autocannon: function (B, R, D) { B(0, 2, 9, 6, K.i3, K.i5, K.i1); R(1, 0, 5, 3, K.soot); R(1, 0, 5, 2, K.b1); D(2, 0, K.b3); R(8, 2, 8, 1, K.i6); R(8, 3, 8, 1, K.i2); R(8, 5, 8, 1, K.i6); R(8, 6, 8, 1, K.i2); D(15, 2, K.soot); D(15, 5, K.soot); D(3, 5, K.b3); },
+  flak_burster: function (B, R, D) { B(1, 8, 14, 8, K.i3, K.i5, K.i1, { rivets: true }); B(3, 3, 9, 7, K.g2, K.g3, K.g1); for (const q of [[9, 0], [12, 1], [6, 0]]) { R(q[0], q[1], 2, 4, K.soot); R(q[0], q[1] + 1, 2, 3, K.i6); } D(5, 6, K.b3); D(8, 12, K.am); D(4, 12, K.am); },
+  railgun: function (B, R, D) { B(0, 1, 10, 7, K.u2, K.u4, K.u1); R(9, 2, 15, 1, K.i6); R(9, 6, 15, 1, K.i6); R(9, 3, 15, 3, K.soot); for (const x of [11, 15, 19]) { R(x, 3, 2, 3, K.cy); D(x, 3, K.cyh); } D(2, 3, K.b3); D(2, 5, K.b3); D(23, 4, K.cyh); },
+  tesla_coil: function (B, R, D) { B(1, 5, 6, 3, K.i3, K.i5, K.i1); R(3, 2, 2, 3, K.r3); R(2, 3, 4, 1, K.r2); R(3, 0, 2, 2, K.cyh); D(2, 0, K.cy); D(5, 1, K.cy); D(1, 1, K.cy); D(6, 0, K.cy); },
+  lance_laser: function (B, R, D) { B(0, 1, 12, 7, K.i2, K.i4, K.i0); R(11, 3, 13, 3, K.soot); R(11, 3, 13, 1, K.i5); R(11, 4, 13, 1, K.mg); D(23, 4, K.wh); R(2, 0, 1, 2, K.i5); R(5, 0, 1, 2, K.i5); R(8, 0, 1, 2, K.i5); D(3, 4, K.mg); D(15, 3, K.b3); D(19, 3, K.b3); },
+  mortar_pod: function (B, R, D, P, c, ox, oy) { B(0, 9, 16, 7, K.i3, K.i5, K.i1, { rivets: true }); pline(c, ox + 5, oy + 10, ox + 11, oy + 2, K.soot, 5); pline(c, ox + 5, oy + 10, ox + 11, oy + 2, K.i4, 3); pline(c, ox + 4, oy + 9, ox + 10, oy + 1, K.i6, 1); R(10, 0, 3, 3, K.soot); D(8, 6, K.b2); D(7, 7, K.b2); },
+  plasma_thrower: function (B, R, D) { B(0, 0, 8, 9, K.v2, K.v3, K.v1); R(2, 2, 4, 4, K.soot); R(3, 3, 2, 2, K.mg); D(3, 3, K.wh); B(0, 8, 12, 8, K.i3, K.i5, K.i1); R(11, 10, 5, 4, K.soot); R(11, 10, 5, 1, K.i5); R(11, 13, 5, 1, K.i2); D(15, 11, K.mg); D(15, 12, K.cy); D(4, 12, K.b3); },
+
+  siphon_harpoon: function (B, R, D) { B(0, 4, 8, 4, K.i3, K.i5, K.i1); R(2, 1, 4, 4, K.soot); R(2, 1, 4, 3, K.v3); D(3, 2, K.v6); D(4, 3, K.b3); R(6, 4, 8, 1, K.i6); D(14, 3, K.i6); D(15, 4, K.bone); D(14, 5, K.i6); D(13, 3, K.i5); D(13, 5, K.i5); },
+  ram_plow: function (B, R, D) { B(0, 0, 4, 16, K.i4, K.i6, K.i2); for (let i = 0; i < 7; i++) R(1, 1 + i * 2, 2, 1, i % 2 ? K.soot : K.am); R(4, 1, 2, 14, K.soot); R(4, 1, 1, 14, K.b2); for (const y of [1, 7, 13]) { R(5, y, 3, 2, K.soot); R(5, y, 2, 1, K.i6); } D(5, 4, K.r2); D(5, 10, K.r2); },
+  booster_thruster: function (B, R, D) { B(3, 1, 5, 6, K.i3, K.i5, K.i1); R(4, 1, 1, 6, K.b3); R(0, 2, 3, 4, K.soot); R(1, 2, 2, 4, K.r2); R(0, 3, 1, 2, K.am); D(1, 3, K.b4); },
+  afterburner_pod: function (B, R, D) { B(3, 0, 5, 16, K.i3, K.i5, K.i1, { rivets: true }); R(5, 2, 1, 12, K.b3); for (const y of [1, 10]) { R(0, y, 3, 5, K.soot); R(1, y, 2, 5, K.r2); R(0, y + 1, 1, 3, K.am); D(1, y + 2, K.b4); } },
+  aero_fin: function (B, R, D, P) { for (let y = 1; y < 8; y++) { const x0 = Math.max(0, 1 + Math.floor((y - 1) * 0.5)), x1 = 6 + Math.floor((y - 1) * 1.5); R(x0 - 1 < 0 ? 0 : x0 - 1, y, x1 - x0 + 2, 1, K.soot); R(x0, y, x1 - x0, 1, y === 1 ? K.bone : K.i6); } R(1, 0, 6, 1, K.soot); R(3, 4, 6, 1, K.r2); R(3, 7, 12, 1, K.i2); D(5, 3, K.i4); },
+  glider_wing: function (B, R, D, P) { for (let y = 1; y < 8; y++) { const x1 = Math.min(24, 9 + Math.floor((y - 1) * 2.6)), x0 = Math.floor((y - 1) * 0.4); R(x0, y, x1 - x0, 1, y === 1 ? K.bone : K.i6); D(x1 - 1, y, K.soot); } R(0, 0, 9, 1, K.soot); for (const x of [4, 9, 14, 19]) R(x, 3 + Math.floor(x / 6), 1, 5 - Math.floor(x / 6), K.i4); R(2, 5, 18, 1, K.r2); R(0, 7, 24, 1, K.i2); },
+  armor_plate: function (B, R, D) { B(0, 0, 8, 8, K.i4, K.i6, K.i2, { rivets: true }); R(3, 3, 2, 2, K.i5); D(3, 3, K.bone); D(5, 5, K.r2); D(2, 5, K.r1); },
+  shield_projector: function (B, R, D) { B(0, 9, 16, 7, K.i3, K.i5, K.i1, { rivets: true }); R(7, 4, 2, 6, K.u4); R(5, 8, 6, 2, K.u2); for (const q of [[2, 7], [3, 5], [4, 3], [6, 2], [9, 2], [11, 3], [12, 5], [13, 7]]) D(q[0], q[1], K.cy); D(7, 1, K.cyh); D(8, 1, K.cyh); D(7, 4, K.wh); D(4, 12, K.cy); D(11, 12, K.cy); },
+  magnet_coil: function (B, R, D) { R(0, 0, 8, 8, K.soot); R(1, 1, 6, 2, K.red); R(1, 1, 2, 5, K.red); R(5, 1, 2, 5, K.red); R(3, 3, 2, 5, K.soot); R(1, 6, 2, 1, K.bone); R(5, 6, 2, 1, K.bone); D(1, 1, K.rdh); D(3, 1, K.b3); D(4, 2, K.b3); },
 };
-function paO(s) { return s < 20 ? 1.25 : 2; }                 // ink outline width
-function paL(s) { return Math.max(1, s * 0.055); }             // inner detail line width
-function paBox(c, x, y, w, h, r, fill, s, o) {
-  o = o || {};
-  celBox(c, x, y, w, h, r, fill, { ink: o.ink == null ? paO(s) : o.ink, shadowFrac: o.sf == null ? 0.34 : o.sf, hiFrac: o.hf == null ? 0.1 : o.hf, shadow: o.sh, hi: o.hi });
+// Canonical sprite for a part (cached per paint), at native 8 px cells.
+function partSpr(id) {
+  const d = PARTS[id], b = partBox(id, 0), P = curPaint();
+  return spr('part|' + id + '|' + (state.save.paint | 0), b[0] * 8, b[1] * 8, function (c) {
+    const fn = PART_PX[id];
+    const Bx = function (x, y, w, h, base, hi, sh, o) { pbox(c, x, y, w, h, base, hi, sh, o); }, Rx = function (x, y, w, h, col) { pr(c, x, y, w, h, col); }, Dx = function (x, y, col) { pd(c, x, y, col); };
+    if (fn) fn(Bx, Rx, Dx, P, c, 0, 0); else for (const k of SHAPES[d.shape]) pbox(c, k[0] * 8, k[1] * 8, 8, 8, CAT_COL[d.cat] || K.i4, K.bone, K.i1);
+  });
 }
-function paDot(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, Math.max(0.6, r), 0, TAU); c.fill(); }
-function paLine(c, pts, col, lw, cap) {
-  c.strokeStyle = col; c.lineWidth = lw; c.lineCap = cap || 'round'; c.lineJoin = 'round';
-  c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke();
-}
-// Pipe / thick stroke with an ink edge.
-function paPipe(c, pts, col, w, s, cap) { paLine(c, pts, COL.ink, w + paO(s) * 2, cap || 'butt'); paLine(c, pts, col, w, cap || 'butt'); }
-// Polygon surface: flat fill + hard shadow below shY + optional highlight rects + ink.
-function paPoly(c, pts, fill, s, o) {
-  o = o || {};
-  c.save(); polyPath(c, pts); c.fillStyle = fill; c.fill(); c.clip();
-  if (o.shY != null) { c.fillStyle = o.sh || shade(fill, -0.28); c.fillRect(-s, o.shY, s * 6, s * 6); }
-  if (o.hi) { c.fillStyle = o.hiCol || shade(fill, 0.35); for (const r of o.hi) c.fillRect(r[0], r[1], r[2], r[3]); }
-  c.restore();
-  polyPath(c, pts); ink(c, o.ink == null ? paO(s) : o.ink);
-}
-function paEllipse(c, cx, cy, rx, ry, fill, s, o) {
-  o = o || {};
-  c.save(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.fillStyle = fill; c.fill(); c.clip();
-  c.fillStyle = o.sh || shade(fill, -0.28); c.fillRect(cx - rx - 1, cy + ry * 0.3, rx * 2 + 2, ry);
-  c.fillStyle = o.hi || shade(fill, 0.4); c.beginPath(); c.ellipse(cx - rx * 0.35, cy - ry * 0.5, rx * 0.3, Math.max(0.8, ry * 0.14), 0, 0, TAU); c.fill();
-  c.restore();
-  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); ink(c, paO(s));
-}
-function paCirc(c, x, y, r, fill, s, k) { celCircle(c, x, y, r, fill, { ink: paO(s) * (k || 1) }); }
-function paHex(c, x, y, r) { c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + TAU / 12; if (i) c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.closePath(); }
-function paSpokes(c, x, y, r, n, rot, col, lw) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'butt'; c.beginPath(); for (let i = 0; i < n; i++) { const a = rot + i * Math.PI / n; c.moveTo(x - Math.cos(a) * r, y - Math.sin(a) * r); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.stroke(); }
-// Chamfered outlines for the L (cells 0,0 0,1 1,1) and T (0,0 1,0 2,0 1,1) shapes, 1 px inset.
-function paLPts(s, k) { return [1 + k, 1, s - 1 - k, 1, s - 1, 1 + k, s - 1, s + 1, 2 * s - 1 - k, s + 1, 2 * s - 1, s + 1 + k, 2 * s - 1, 2 * s - 1 - k, 2 * s - 1 - k, 2 * s - 1, 1 + k, 2 * s - 1, 1, 2 * s - 1 - k, 1, 1 + k]; }
-function paTPts(s, k) { return [1 + k, 1, 3 * s - 1 - k, 1, 3 * s - 1, 1 + k, 3 * s - 1, s - 1 - k, 3 * s - 1 - k, s - 1, 2 * s - 1, s - 1, 2 * s - 1, 2 * s - 1 - k, 2 * s - 1 - k, 2 * s - 1, s + 1 + k, 2 * s - 1, s + 1, 2 * s - 1 - k, s + 1, s - 1, 1 + k, s - 1, 1, s - 1 - k, 1, 1 + k]; }
-// Thruster bell pointing LEFT, mouth at x0, throat at x1, centred on cy.
-function paBell(c, x0, x1, cy, rMouth, rThroat, s, t, ph) {
-  paPoly(c, [x1, cy - rThroat, x0, cy - rMouth, x0, cy + rMouth, x1, cy + rThroat], PA.gun, s, { shY: cy + rMouth * 0.25 });
-  const f = 0.82 + 0.12 * Math.sin(t * 14 + (ph || 0)), d = (x1 - x0) * 0.3;
-  c.fillStyle = PA.hot; polyPath(c, [x1 - d, cy - rThroat * 0.7, x0 + 1, cy - rMouth * 0.68 * f, x0 + 1, cy + rMouth * 0.68 * f, x1 - d, cy + rThroat * 0.7]); c.fill();
-  c.fillStyle = '#FFE9A8'; polyPath(c, [x1 - d, cy - rThroat * 0.3, x0 + 1, cy - rMouth * 0.3 * f, x0 + 1, cy + rMouth * 0.3 * f, x1 - d, cy + rThroat * 0.3]); c.fill();
-}
-// Gun barrel pointing right from x0 to x1 with a dark muzzle.
-function paBarrel(c, x0, x1, cy, th, s, col) {
-  paBox(c, x0, cy - th / 2, x1 - x0, th, th * 0.25, col || COL.steelHi, s, { sf: 0.4, hf: 0.2, ink: paO(s) * 0.85 });
-  const mw = Math.max(1.5, (x1 - x0) * 0.16); c.fillStyle = PA.pit; c.fillRect(x1 - mw - 0.5, cy - th / 2 + 0.5, mw, th - 1);
-}
-
-const PART_ART = {
-  // ---------------- core ----------------
-  core: function (c, s, P, t) {
-    const o = paO(s), W = 2 * s;
-    paBox(c, 1, 1, W - 2, s - 2, s * 0.3, P.trim, s, { sf: 0.3 });
-    rr(c, W * 0.14, s * 0.2, W * 0.72, s * 0.58, s * 0.24); c.fillStyle = P.glow; c.fill();
-    c.save(); c.clip(); c.fillStyle = shade(P.glow, -0.22); c.fillRect(0, s * 0.58, W, s); c.restore();
-    rr(c, W * 0.14, s * 0.2, W * 0.72, s * 0.58, s * 0.24); ink(c, o * 0.8);
-    c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(W * 0.22, s * 0.29, W * 0.28, Math.max(1.5, s * 0.1));
-    if (s >= 20) { paDot(c, W * 0.07, s * 0.5, s * 0.05, P.accent); paDot(c, W * 0.93, s * 0.5, s * 0.05, P.accent); c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(W * 0.54, s * 0.29, W * 0.06, s * 0.1); }
-  },
-
-  // ---------------- engines ----------------
-  rust_engine: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    for (let i = 0; i < 3; i++) { // piston heads bob above the block
-      const ph = s * (0.22 + 0.05 * Math.sin(t * 9 + i * 2.1)), x = W * (0.1 + i * 0.22);
-      paBox(c, x, s * 0.4 - ph, W * 0.15, ph + s * 0.08, s * 0.05, COL.steelHi, s, { ink: o * 0.85, sf: 0.3, hf: 0.2 });
-    }
-    paBox(c, W * 0.8, s * 0.1, W * 0.12, s * 0.4, s * 0.06, PA.dark, s, { ink: o * 0.85 }); // exhaust stack
-    paBox(c, 1, s * 0.38, W - 2, s * 0.62 - 1, s * 0.12, PA.rust, s, { sf: 0.4 });
-    c.fillStyle = shade(PA.rust, -0.22); c.fillRect(W * 0.1, s * 0.56, W * 0.14, s * 0.1); c.fillRect(W * 0.66, s * 0.68, W * 0.2, s * 0.09);
-    c.fillStyle = COL.steel; c.fillRect(W * 0.36, s * 0.54, W * 0.2, s * 0.24);
-    if (big) { c.lineWidth = l; c.strokeStyle = COL.ink; c.strokeRect(W * 0.36, s * 0.54, W * 0.2, s * 0.24); paDot(c, W * 0.39, s * 0.6, s * 0.03, COL.ink); paDot(c, W * 0.53, s * 0.72, s * 0.03, COL.ink); }
-  },
-  twin_cam: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, H = 2 * s, big = s >= 20;
-    paBox(c, 1, 1, W - 2, H - 2, s * 0.16, PA.eng, s, { sf: 0.22, hf: 0.05 });
-    paLine(c, [W * 0.84, H * 0.28, W * 0.84, H * 0.72], COL.ink, s * 0.36 + o * 2, 'butt'); paLine(c, [W * 0.84, H * 0.28, W * 0.84, H * 0.72], PA.pit, s * 0.36, 'butt'); // belt
-    for (let i = 0; i < 2; i++) {
-      const y = H * (0.13 + i * 0.42);
-      paBox(c, W * 0.08, y, W * 0.58, H * 0.3, s * 0.16, COL.steelHi, s, { sf: 0.36, hf: 0.14 });
-      c.fillStyle = COL.steelSh; c.fillRect(W * 0.16, y + H * 0.135, W * 0.42, Math.max(1, H * 0.03));
-      if (big) for (let b = 0; b < 3; b++) paDot(c, W * (0.16 + b * 0.21), y + H * 0.07, s * 0.035, COL.ink);
-      paCirc(c, W * 0.84, y + H * 0.15, s * 0.2, COL.steel, s, 0.85);
-      paSpokes(c, W * 0.84, y + H * 0.15, s * 0.14, 2, t * 5 + i, COL.ink, l);
-      paDot(c, W * 0.84, y + H * 0.15, s * 0.06, P.accent);
-    }
-  },
-  nitro_screamer: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 3 * s, big = s >= 20;
-    for (let i = 0; i < 4; i++) paBox(c, W * (0.05 + i * 0.1), s * 0.12, W * 0.06, s * 0.3, s * 0.05, COL.steelHi, s, { ink: o * 0.8, sf: 0.3, hf: 0.2 }); // header pipes
-    for (let i = 0; i < 2; i++) { // injector bottles
-      const x = W * (0.55 + i * 0.2);
-      paBox(c, x, s * 0.06, W * 0.16, s * 0.4, s * 0.12, PA.nos, s, { sf: 0.3, hf: 0.16 });
-      c.fillStyle = COL.white; c.fillRect(x + W * 0.1, s * 0.09, W * 0.025, s * 0.34);
-    }
-    paBox(c, 1, s * 0.36, W - 2, s * 0.64 - 1, s * 0.12, PA.eng, s, { sf: 0.36 });
-    for (let i = 0; i < 3; i++) { const x = W * (0.2 + i * 0.22); paLine(c, [x, s * 0.52, x + W * 0.05, s * 0.67, x, s * 0.82], COL.amber, Math.max(1.2, s * 0.09), 'butt'); } // >>> chevrons
-    if (big) { paDot(c, W * 0.06, s * 0.5, s * 0.04, COL.ink); paDot(c, W * 0.94, s * 0.5, s * 0.04, COL.ink); }
-  },
-  turbine_howler: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, k = s * 0.14;
-    paPoly(c, paLPts(s, k), PA.eng, s, { shY: s * 1.68, hi: [[3, 3, s - 6, Math.max(1.5, s * 0.08)], [s, s + 3, s - 4, Math.max(1.5, s * 0.08)]] });
-    // compressor casing along the foot with an amber outlet
-    paBox(c, s * 0.2, s * 1.2, s * 1.62, s * 0.58, s * 0.2, COL.steelHi, s, { sf: 0.36, hf: 0.14 });
-    for (let i = 0; i < 3; i++) { c.fillStyle = COL.steelSh; c.fillRect(s * (0.9 + i * 0.24), s * 1.24, Math.max(1, s * 0.07), s * 0.5); }
-    paDot(c, s * 1.68, s * 1.49, s * 0.11, COL.amber); if (big) { c.beginPath(); c.arc(s * 1.68, s * 1.49, s * 0.11, 0, TAU); ink(c, l); }
-    // intake fan
-    paCirc(c, s * 0.5, s * 0.56, s * 0.38, COL.steel, s);
-    paDot(c, s * 0.5, s * 0.56, s * 0.28, PA.pit);
-    paSpokes(c, s * 0.5, s * 0.56, s * 0.27, 3, t * 7, COL.steelHi, Math.max(1.2, s * 0.09));
-    paDot(c, s * 0.5, s * 0.56, s * 0.09, P.accent);
-  },
-  isotope_heart: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 3);
-    paBox(c, 1, 1, W - 2, W - 2, s * 0.18, PA.iron, s, { sf: 0.22, hf: 0.05 });
-    c.fillStyle = COL.amber; // hazard corners
-    polyPath(c, [s * 0.12, s * 0.12, s * 0.46, s * 0.12, s * 0.12, s * 0.46]); c.fill(); polyPath(c, [W - s * 0.12, W - s * 0.12, W - s * 0.46, W - s * 0.12, W - s * 0.12, W - s * 0.46]); c.fill();
-    polyPath(c, [W - s * 0.12, s * 0.12, W - s * 0.46, s * 0.12, W - s * 0.12, s * 0.46]); c.fill(); polyPath(c, [s * 0.12, W - s * 0.12, s * 0.46, W - s * 0.12, s * 0.12, W - s * 0.46]); c.fill();
-    paCirc(c, s, s, s * 0.68, COL.steel, s);
-    for (let i = 0; i < 4; i++) { const a = i * TAU / 4; paBox(c, s + Math.cos(a) * s * 0.6 - s * 0.11, s + Math.sin(a) * s * 0.6 - s * 0.11, s * 0.22, s * 0.22, s * 0.04, COL.steelHi, s, { ink: o * 0.8, hf: 0.2 }); }
-    paDot(c, s, s, s * 0.46, COL.ink); paDot(c, s, s, s * 0.46 - o, '#9BF06A');
-    paDot(c, s, s, s * (0.27 + 0.05 * pul), '#D8FFB0'); paDot(c, s, s, s * (0.12 + 0.03 * pul), '#FFFFFF');
-  },
-
-  // ---------------- fuel tanks ----------------
-  jerry_can: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20;
-    paBox(c, s * 0.18, s * 0.06, s * 0.34, s * 0.24, s * 0.06, COL.steel, s, { ink: o * 0.85 }); // handle
-    paBox(c, s * 0.62, s * 0.1, s * 0.18, s * 0.2, s * 0.04, PA.eng, s, { ink: o * 0.85 });      // cap
-    paPoly(c, [s * 0.12, s * 0.24, s * 0.62, s * 0.24, s * 0.88, s * 0.42, s * 0.88, s * 0.94, s * 0.12, s * 0.94], PA.brass, s, { shY: s * 0.72, hi: [[s * 0.18, s * 0.28, s * 0.4, Math.max(1.2, s * 0.07)]] });
-    paLine(c, [s * 0.26, s * 0.44, s * 0.74, s * 0.84], shade(PA.brass, -0.34), l * 1.2, 'butt'); paLine(c, [s * 0.74, s * 0.44, s * 0.26, s * 0.84], shade(PA.brass, -0.34), l * 1.2, 'butt');
-  },
-  drum_tank: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    c.fillStyle = PA.pit; c.fillRect(W * 0.16, s * 0.84, W * 0.14, s * 0.12); c.fillRect(W * 0.7, s * 0.84, W * 0.14, s * 0.12); // feet
-    paBox(c, W * 0.42, s * 0.04, W * 0.16, s * 0.2, s * 0.05, PA.eng, s, { ink: o * 0.85 });                                   // cap
-    paBox(c, 1, s * 0.16, W - 2, s * 0.72, s * 0.34, PA.brass, s, { sf: 0.36, hf: 0.1 });
-    c.fillStyle = shade(PA.brass, -0.34); c.fillRect(W * 0.3, s * 0.18, Math.max(1, s * 0.07), s * 0.68); c.fillRect(W * 0.62, s * 0.18, Math.max(1, s * 0.07), s * 0.68);
-    rr(c, W * 0.72, s * 0.34, W * 0.13, s * 0.36, s * 0.05); c.fillStyle = PA.pit; c.fill();
-    c.fillStyle = COL.amber; c.fillRect(W * 0.72 + 1, s * 0.5, W * 0.13 - 2, s * 0.2 - 1);
-    if (big) { rr(c, W * 0.72, s * 0.34, W * 0.13, s * 0.36, s * 0.05); ink(c, l); }
-  },
-  saddle_tank: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, k = s * 0.26;
-    paPoly(c, paLPts(s, k), PA.brass, s, { shY: s * 1.64, hi: [[s * 0.26, 3, s * 0.5, Math.max(1.5, s * 0.08)], [s, s + 3, s * 0.72, Math.max(1.5, s * 0.08)]] });
-    // steel straps
-    c.fillStyle = COL.steel; c.fillRect(2, s * 0.56, s - 4, s * 0.16); c.fillRect(s * 1.36, s + 2, s * 0.16, s - 4);
-    c.fillStyle = COL.steelSh; c.fillRect(2, s * 0.67, s - 4, s * 0.05); c.fillRect(s * 1.36, s * 1.7, s * 0.16, s * 0.3 - 2);
-    c.lineWidth = Math.max(1, o * 0.7); c.strokeStyle = COL.ink; c.beginPath();
-    c.moveTo(1, s * 0.56); c.lineTo(s - 1, s * 0.56); c.moveTo(1, s * 0.72); c.lineTo(s - 1, s * 0.72);
-    c.moveTo(s * 1.36, s + 1); c.lineTo(s * 1.36, 2 * s - 1); c.moveTo(s * 1.52, s + 1); c.lineTo(s * 1.52, 2 * s - 1); c.stroke();
-    paCirc(c, s * 0.5, s * 0.3, s * 0.15, PA.eng, s, 0.85);                         // filler cap
-    rr(c, s * 0.3, s * 1.3, s * 0.72, s * 0.3, s * 0.06); c.fillStyle = PA.pit; c.fill(); // gauge
-    c.fillStyle = COL.amber; c.fillRect(s * 0.3 + 1, s * 1.3 + 1, s * 0.46, s * 0.3 - 2);
-  },
-  armored_cell: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    paBox(c, 1, 1, W - 2, W - 2, s * 0.14, PA.gun, s, { sf: 0.2, hf: 0.05 });
-    paPoly(c, [s * 0.44, s * 0.24, W - s * 0.44, s * 0.24, W - s * 0.24, s * 0.44, W - s * 0.24, W - s * 0.44, W - s * 0.44, W - s * 0.24, s * 0.44, W - s * 0.24, s * 0.24, W - s * 0.44, s * 0.24, s * 0.44], COL.steelHi, s, { shY: s * 1.4, ink: o * 0.85, hi: [[s * 0.46, s * 0.28, s * 1.08, Math.max(1.2, s * 0.07)]] });
-    rr(c, s * 0.5, s * 0.8, s, s * 0.4, s * 0.1); c.fillStyle = PA.pit; c.fill();
-    c.fillStyle = COL.amber; c.fillRect(s * 0.5 + 1.5, s * 0.8 + 1.5, s * 0.74, s * 0.4 - 3);
-    c.fillStyle = '#FFE9A8'; c.fillRect(s * 0.5 + 1.5, s * 0.8 + 1.5, s * 0.74, Math.max(1, s * 0.07));
-    rr(c, s * 0.5, s * 0.8, s, s * 0.4, s * 0.1); ink(c, o * 0.8);
-    for (let i = 0; i < 4; i++) paDot(c, i % 2 ? W - s * 0.2 : s * 0.2, i < 2 ? s * 0.2 : W - s * 0.2, s * 0.07, COL.ink); // rivets
-    if (big) for (let i = 0; i < 4; i++) paDot(c, i % 2 ? W - s * 0.2 : s * 0.2, i < 2 ? s * 0.2 : W - s * 0.2, s * 0.035, COL.steelHi);
-  },
-  bladder_tank: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, br = 1 + 0.015 * Math.sin(t * 2);
-    paEllipse(c, s * 1.5, s * 1.38, (s * 0.5 - 1.5) * br, s * 0.6 - 1.5, PA.rubber, s);
-    paEllipse(c, s * 1.5, s * 0.5, s * 1.5 - 1.5, (s * 0.5 - 1.5) * br, PA.rubber, s);
-    for (let i = 0; i < 2; i++) { // strap bands
-      const x = s * (0.86 + i * 1.28);
-      paLine(c, [x, s * 0.13, x, s * 0.87], COL.ink, s * 0.12 + o * 1.4, 'butt'); paLine(c, [x, s * 0.14, x, s * 0.86], COL.steelHi, s * 0.12, 'butt');
-    }
-    paBox(c, s * 1.38, s * 0.06, s * 0.24, s * 0.2, s * 0.05, COL.steel, s, { ink: o * 0.85 }); // valve
-    paDot(c, s * 1.5, s * 1.62, s * 0.08, PA.eng);
-  },
-
-  // ---------------- reactors ----------------
-  spark_coil: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, fl = Math.sin(t * 17) * 0.5 + 0.5;
-    paBox(c, s * 0.06, s * 0.76, s * 0.88, s * 0.2, s * 0.06, PA.dark, s);
-    c.fillStyle = COL.steel; c.fillRect(s * 0.44, s * 0.26, s * 0.12, s * 0.5);
-    for (let i = 0; i < 3; i++) paBox(c, s * 0.14, s * (0.38 + i * 0.13), s * 0.72, s * 0.13, s * 0.06, PA.copper, s, { ink: o * 0.75, sf: 0.4, hf: 0.3 });
-    // spark
-    const r = s * (0.2 + 0.04 * fl);
-    paSpokes(c, s * 0.5, s * 0.22, r, 2, 0, PA.volt, Math.max(1.3, s * 0.08));
-    paSpokes(c, s * 0.5, s * 0.22, r * 0.7, 2, TAU / 8, PA.volt, Math.max(1, s * 0.06));
-    paDot(c, s * 0.5, s * 0.22, s * 0.11, COL.ink); paDot(c, s * 0.5, s * 0.22, s * 0.11 - o * 0.6, '#FFFFFF');
-  },
-  volt_stack: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    paBox(c, 1, s * 0.12, W - 2, s * 0.84, s * 0.12, PA.dark, s, { sf: 0.2, hf: 0.06 });
-    paLine(c, [W * 0.1, s * 0.2, W * 0.9, s * 0.2], PA.copper, Math.max(1.2, s * 0.08), 'butt'); // bus bar
-    for (let i = 0; i < 4; i++) {
-      const x = W * (0.07 + i * 0.22), on = Math.floor(t * 3) % 4 === i;
-      paBox(c, x, s * 0.28, W * 0.18, s * 0.58, s * 0.06, PA.volt, s, { ink: o * 0.85, sf: 0.3, hf: 0.14 });
-      c.fillStyle = PA.pit; c.fillRect(x + 1, s * 0.5, W * 0.18 - 2, s * 0.12);
-      c.fillStyle = on ? '#FFFFFF' : COL.steelHi; c.fillRect(x + W * 0.06, s * 0.2, W * 0.06, s * 0.09);
-    }
-  },
-  fusion_puck: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 4);
-    paBox(c, 1, 1, W - 2, W - 2, s * 0.2, PA.dark, s, { sf: 0.22, hf: 0.05 });
-    paCirc(c, s, s, s * 0.8, COL.steelHi, s);
-    for (let i = 0; i < 6; i++) { const a = t * 0.6 + i * TAU / 6; paDot(c, s + Math.cos(a) * s * 0.62, s + Math.sin(a) * s * 0.62, s * 0.1, COL.ink); paDot(c, s + Math.cos(a) * s * 0.62, s + Math.sin(a) * s * 0.62, s * 0.1 - o * 0.6, PA.copper); }
-    paDot(c, s, s, s * 0.44, COL.ink); paDot(c, s, s, s * 0.44 - o, PA.volt);
-    paDot(c, s, s, s * (0.25 + 0.05 * pul), '#FFF6C8'); paDot(c, s, s, s * 0.11, '#FFFFFF');
-  },
-
-  // ---------------- cooling ----------------
-  radiator_fin: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20;
-    paBox(c, 1, 1, s - 2, s - 2, s * 0.12, COL.steel, s, { sf: 0.2 });
-    c.fillStyle = PA.pit; c.fillRect(s * 0.15, s * 0.18, s * 0.7, s * 0.66);
-    for (let i = 0; i < 4; i++) {
-      const x = s * (0.19 + i * 0.165);
-      c.fillStyle = PA.cool; c.fillRect(x, s * 0.2, s * 0.11, s * 0.62);
-      c.fillStyle = PA.frost; c.fillRect(x, s * 0.2, s * 0.11, s * 0.16);
-    }
-    if (big) { c.lineWidth = l; c.strokeStyle = COL.ink; c.strokeRect(s * 0.15, s * 0.18, s * 0.7, s * 0.66); }
-  },
-  coolant_loop: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 3 * s, big = s >= 20, pw = s * 0.17;
-    paBox(c, 1, s * 0.08, W - 2, s * 0.84, s * 0.16, PA.dark, s, { sf: 0.2, hf: 0.06 });
-    rr(c, W * 0.08, s * 0.26, W * 0.84, s * 0.48, s * 0.24); c.lineWidth = pw + o * 2; c.strokeStyle = COL.ink; c.stroke();
-    rr(c, W * 0.08, s * 0.26, W * 0.84, s * 0.48, s * 0.24); c.lineWidth = pw; c.strokeStyle = PA.cool; c.stroke();
-    c.setLineDash([s * 0.16, s * 0.34]); c.lineDashOffset = -t * s * 1.2; c.lineWidth = Math.max(1, pw * 0.4); c.strokeStyle = PA.frost; c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;
-    paBox(c, W * 0.42, s * 0.16, W * 0.16, s * 0.68, s * 0.1, COL.steelHi, s, { sf: 0.3, hf: 0.1 }); // pump
-    paDot(c, W * 0.5, s * 0.5, s * 0.14, COL.ink); paDot(c, W * 0.5, s * 0.5, s * 0.14 - o * 0.7, COL.cyan);
-  },
-  cryo_core: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 2.5);
-    paBox(c, 1, 1, W - 2, W - 2, s * 0.2, PA.frost, s, { sh: PA.cool, hi: '#FFFFFF', sf: 0.26, hf: 0.06 });
-    c.fillStyle = '#FFFFFF'; // frost spikes in the corners
-    polyPath(c, [s * 0.14, s * 0.14, s * 0.5, s * 0.18, s * 0.18, s * 0.5]); c.fill(); polyPath(c, [W - s * 0.14, W - s * 0.14, W - s * 0.5, W - s * 0.18, W - s * 0.18, W - s * 0.5]); c.fill();
-    paCirc(c, s, s, s * 0.62, PA.cool, s);
-    paSpokes(c, s, s, s * 0.5, 3, TAU / 12, '#FFFFFF', Math.max(1.3, s * 0.09));
-    if (big) for (let i = 0; i < 6; i++) { const a = TAU / 12 + i * TAU / 6, x = s + Math.cos(a) * s * 0.36, y = s + Math.sin(a) * s * 0.36; paLine(c, [x + Math.cos(a + 2.2) * s * 0.12, y + Math.sin(a + 2.2) * s * 0.12, x, y, x + Math.cos(a - 2.2) * s * 0.12, y + Math.sin(a - 2.2) * s * 0.12], '#FFFFFF', l, 'butt'); }
-    paHex(c, s, s, s * (0.2 + 0.03 * pul)); c.fillStyle = '#FFFFFF'; c.fill(); ink(c, o * 0.7);
-  },
-
-  // ---------------- capacitors ----------------
-  cap_bank: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20;
-    paBox(c, s * 0.04, s * 0.78, s * 0.92, s * 0.18, s * 0.05, PA.dark, s);
-    paLine(c, [s * 0.26, s * 0.1, s * 0.74, s * 0.1], PA.copper, Math.max(1.2, s * 0.08), 'butt');
-    for (let i = 0; i < 2; i++) {
-      const x = s * (0.08 + i * 0.46);
-      paBox(c, x, s * 0.14, s * 0.38, s * 0.68, s * 0.1, COL.steelHi, s, { sf: 0.3, hf: 0.06 });
-      c.fillStyle = COL.cyan; c.fillRect(x + 1, s * 0.18, s * 0.38 - 2, s * 0.24);
-      c.fillStyle = PA.pit; c.fillRect(x + 1, s * 0.54, s * 0.38 - 2, Math.max(1, s * 0.07));
-    }
-  },
-  supercap_rail: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 3 * s, big = s >= 20;
-    paBox(c, 1, s * 0.62, W - 2, s * 0.32, s * 0.08, PA.dark, s, { sf: 0.3 });
-    for (let i = 0; i < 5; i++) {
-      const x = W * (0.045 + i * 0.187);
-      paBox(c, x, s * 0.08, W * 0.135, s * 0.62, s * 0.1, COL.steelHi, s, { sf: 0.28, hf: 0.06 });
-      c.fillStyle = COL.cyan; c.fillRect(x + 1, s * 0.12, W * 0.135 - 2, s * 0.18);
-      c.fillStyle = PA.pit; c.fillRect(x + 1, s * 0.42, W * 0.135 - 2, Math.max(1, s * 0.07));
-    }
-    c.fillStyle = COL.cyan; c.fillRect(W * 0.05, s * 0.76, W * 0.9, Math.max(1.2, s * 0.08));
-    const px = W * (0.06 + 0.86 * ((t * 0.7) % 1)); c.fillStyle = '#FFFFFF'; c.fillRect(px, s * 0.76, s * 0.2, Math.max(1.2, s * 0.08));
-  },
-
-  // ---------------- repair ----------------
-  nanite_hive: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, hot = Math.floor(t * 2) % 3;
-    paBox(c, 1, 1, s - 2, s - 2, s * 0.16, PA.dark, s, { sf: 0.22, hf: 0.06 });
-    const hx = [[0.33, 0.36], [0.67, 0.36], [0.5, 0.66]];
-    for (let i = 0; i < 3; i++) {
-      paHex(c, s * hx[i][0], s * hx[i][1], s * 0.19); c.fillStyle = i === hot ? '#C8FFB8' : PA.green; c.fill(); ink(c, o * 0.75);
-      if (big) paDot(c, s * hx[i][0], s * hx[i][1], s * 0.05, shade(PA.green, -0.4));
-    }
-  },
-  weld_bay: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20, hov = Math.sin(t * 3) * s * 0.03, sp = 0.6 + 0.4 * Math.sin(t * 21);
-    paBox(c, 1, 1, W - 2, W - 2, s * 0.16, P.main, s, { sh: P.sh, hi: P.hi, sf: 0.2, hf: 0.05 });
-    c.fillStyle = PA.green; c.fillRect(s * 0.2, s * 0.24, s * 0.3, s * 0.1); c.fillRect(s * 0.3, s * 0.14, s * 0.1, s * 0.3); // repair cross
-    c.fillStyle = P.accent; c.fillRect(s * 0.7, s * 0.22, s * 1.08, Math.max(1.5, s * 0.1));
-    rr(c, s * 0.2, s * 0.56, s * 1.6, s * 1.22, s * 0.14); c.fillStyle = PA.pit; c.fill(); ink(c, o * 0.85); // hatch
-    // the weld drone
-    const dx = s * 0.78, dy = s * 1.12 + hov;
-    paLine(c, [dx - s * 0.3, dy - s * 0.24, dx + s * 0.3, dy - s * 0.24], COL.steelHi, Math.max(1.2, s * 0.07), 'butt'); // rotor
-    paLine(c, [dx, dy - s * 0.24, dx, dy - s * 0.1], COL.steelHi, l, 'butt');
-    paLine(c, [dx + s * 0.2, dy + s * 0.1, s * 1.36, s * 1.5], COL.steelHi, Math.max(1.2, s * 0.07));                  // arm
-    paBox(c, dx - s * 0.24, dy - s * 0.14, s * 0.48, s * 0.36, s * 0.08, COL.steelHi, s, { ink: o * 0.85, sf: 0.3, hf: 0.12 });
-    paDot(c, dx - s * 0.08, dy + s * 0.03, s * 0.06, COL.cyan); paDot(c, dx + s * 0.1, dy + s * 0.03, s * 0.06, COL.cyan);
-    paSpokes(c, s * 1.42, s * 1.56, s * 0.16 * sp, 2, t * 4, COL.amber, Math.max(1.2, s * 0.07));
-    paDot(c, s * 1.42, s * 1.56, s * 0.07, '#FFFFFF');
-  },
-
-  // ---------------- turrets (barrels point right) ----------------
-  pea_shooter: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20;
-    paBox(c, s * 0.06, s * 0.72, s * 0.88, s * 0.24, s * 0.08, PA.gun, s);
-    paBarrel(c, s * 0.5, s * 0.97, s * 0.4, s * 0.2, s);
-    paCirc(c, s * 0.4, s * 0.46, s * 0.34, P.main, s);
-    paDot(c, s * 0.36, s * 0.44, s * 0.1, P.accent);
-  },
-  twin_autocannon: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    paBox(c, s * 0.08, s * 0.72, s * 1.2, s * 0.22, s * 0.08, PA.gun, s);
-    paBarrel(c, s * 0.9, s * 1.95, s * 0.3, s * 0.15, s); paBarrel(c, s * 0.9, s * 1.95, s * 0.56, s * 0.15, s);
-    c.fillStyle = PA.gun; c.fillRect(s * 1.36, s * 0.2, s * 0.12, s * 0.46); if (big) { c.lineWidth = l; c.strokeStyle = COL.ink; c.strokeRect(s * 1.36, s * 0.2, s * 0.12, s * 0.46); } // barrel clamp
-    paBox(c, s * 0.14, s * 0.12, s * 0.9, s * 0.64, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi });
-    paCirc(c, s * 0.46, s * 0.46, s * 0.2, PA.brass, s, 0.85); // ammo drum
-    paDot(c, s * 0.46, s * 0.46, s * 0.06, COL.ink);
-  },
-  flak_burster: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    paBox(c, s * 0.14, s * 1.56, s * 1.72, s * 0.38, s * 0.1, PA.gun, s);
-    paCirc(c, s * 0.82, s * 1.3, s * 0.42, PA.gun, s);
-    c.save(); c.translate(s * 0.82, s * 1.22); c.rotate(-0.62);
-    paBarrel(c, s * 0.2, s * 1.2, -s * 0.28, s * 0.18, s); paBarrel(c, s * 0.2, s * 1.2, s * 0.04, s * 0.18, s); paBarrel(c, s * 0.2, s * 1.12, s * 0.32, s * 0.16, s);
-    paBox(c, -s * 0.42, -s * 0.46, s * 0.86, s * 0.96, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi, sf: 0.3 });
-    c.fillStyle = P.accent; c.fillRect(-s * 0.3, -s * 0.06, s * 0.6, Math.max(1.5, s * 0.1));
-    c.restore();
-    paDot(c, s * 0.36, s * 1.75, s * 0.08, COL.amber); paDot(c, s * 0.62, s * 1.75, s * 0.08, COL.amber);
-  },
-  railgun: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 3 * s, big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 6);
-    c.fillStyle = COL.cyan; c.fillRect(s * 0.9, s * 0.42, s * 1.96, s * 0.14);
-    c.fillStyle = '#FFFFFF'; c.fillRect(s * (0.9 + 1.6 * ((t * 1.3) % 1)), s * 0.42, s * 0.3, s * 0.14);
-    paBox(c, s * 0.8, s * 0.2, W - s * 0.8 - 1.5, s * 0.2, s * 0.05, COL.steelHi, s, { sf: 0.4, hf: 0.2, ink: o * 0.85 });
-    paBox(c, s * 0.8, s * 0.58, W - s * 0.8 - 1.5, s * 0.2, s * 0.05, COL.steelHi, s, { sf: 0.4, hf: 0.2, ink: o * 0.85 });
-    for (let i = 0; i < 2; i++) paBox(c, s * (1.5 + i * 0.72), s * 0.14, s * 0.16, s * 0.7, s * 0.04, PA.gun, s, { ink: o * 0.85 }); // brackets
-    paBox(c, 1, s * 0.1, s * 0.96, s * 0.8, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi });
-    rr(c, s * 0.2, s * 0.32, s * 0.56, s * 0.3, s * 0.06); c.fillStyle = PA.pit; c.fill();
-    c.fillStyle = COL.cyan; c.fillRect(s * 0.2 + 1, s * 0.32 + 1, (s * 0.56 - 2) * (0.5 + 0.5 * pul), s * 0.3 - 2);
-  },
-  tesla_coil: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, f = Math.floor(t * 12) % 3;
-    paBox(c, s * 0.06, s * 0.76, s * 0.88, s * 0.2, s * 0.06, PA.gun, s);
-    paPoly(c, [s * 0.22, s * 0.78, s * 0.78, s * 0.78, s * 0.6, s * 0.4, s * 0.4, s * 0.4], PA.copper, s, { ink: o * 0.85, shY: s * 0.64 });
-    c.strokeStyle = COL.ink; c.lineWidth = Math.max(1, l * 0.9); c.beginPath(); for (let i = 0; i < 2; i++) { const y = s * (0.53 + i * 0.12), hw = s * (0.16 + i * 0.055); c.moveTo(s * 0.5 - hw, y); c.lineTo(s * 0.5 + hw, y); } c.stroke();
-    // arcs (three alternating poses)
-    const A = [[0.5, 0.26, 0.2, 0.16, 0.12, 0.3], [0.5, 0.26, 0.82, 0.12, 0.9, 0.3], [0.5, 0.26, 0.74, 0.3, 0.9, 0.16]][f];
-    paLine(c, [s * A[0], s * A[1], s * A[2], s * A[3], s * A[4], s * A[5]], '#FFFFFF', Math.max(1, s * 0.05));
-    paCirc(c, s * 0.5, s * 0.26, s * 0.22, COL.cyan, s);
-  },
-  lance_laser: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 3 * s, big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 5);
-    for (let i = 0; i < 5; i++) { c.fillStyle = PA.cool; c.fillRect(s * (1.06 + i * 0.26), s * 0.62, s * 0.12, s * 0.24); } // cooling fins
-    paBox(c, s * 0.7, s * 0.3, W - s * 1.0, s * 0.36, s * 0.1, COL.steelHi, s, { sf: 0.36, hf: 0.14 });                   // tube
-    for (let i = 0; i < 2; i++) paBox(c, s * (1.3 + i * 0.66), s * 0.22, s * 0.14, s * 0.52, s * 0.04, PA.gun, s, { ink: o * 0.85 }); // focus rings
-    paBox(c, 1, s * 0.16, s * 0.84, s * 0.74, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi });
-    c.fillStyle = P.accent; c.fillRect(s * 0.16, s * 0.5, s * 0.52, Math.max(1.5, s * 0.1));
-    paCirc(c, W - s * 0.24, s * 0.48, s * 0.2, PA.lens, s);
-    paDot(c, W - s * 0.24, s * 0.48, s * (0.06 + 0.04 * pul), '#FFFFFF');
-  },
-  mortar_pod: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    paBox(c, s * 0.1, s * 1.5, s * 1.8, s * 0.44, s * 0.1, PA.gun, s);
-    for (let i = 0; i < 3; i++) {
-      const bx = s * (0.22 + i * 0.44);
-      paPoly(c, [bx, s * 1.2, bx + s * 0.4, s * 1.2, bx + s * 0.66, s * 0.26, bx + s * 0.26, s * 0.26], COL.steelHi, s, { shY: s * 0.9 });
-      c.beginPath(); c.ellipse(bx + s * 0.46, s * 0.27, s * 0.17, s * 0.08, 0, 0, TAU); c.fillStyle = PA.pit; c.fill(); ink(c, o * 0.7);
-    }
-    paBox(c, s * 0.14, s * 0.98, s * 1.6, s * 0.64, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi });
-    c.fillStyle = P.accent; c.fillRect(s * 0.28, s * 1.3, s * 1.3, Math.max(1.5, s * 0.1));
-  },
-  plasma_thrower: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 9);
-    paPipe(c, [s * 0.5, s * 0.8, s * 0.5, s * 1.2], COL.steel, s * 0.14, s);                                 // feed hose
-    paBox(c, s * 0.2, 1.5, s * 0.6, s * 0.86, s * 0.26, PA.plasma, s, { sf: 0.3, hf: 0.1 });                 // plasma canister
-    c.fillStyle = '#FFFFFF'; c.fillRect(s * 0.22, s * 0.42, s * 0.56, Math.max(1.2, s * 0.09));
-    c.fillStyle = 'rgba(255,255,255,0.8)'; c.fillRect(s * 0.3, s * 0.14, Math.max(1.2, s * 0.08), s * 0.22);
-    paPoly(c, [s * 1.1, s * 1.34, s * 1.56, s * 1.3, s * 1.94, s * 1.1, s * 1.94, s * 1.9, s * 1.56, s * 1.7, s * 1.1, s * 1.66], COL.steelHi, s, { shY: s * 1.56 }); // flared nozzle
-    paDot(c, s * 1.8, s * 1.5, s * (0.13 + 0.04 * pul), PA.plasma); paDot(c, s * 1.8, s * 1.5, s * 0.06, '#FFFFFF');
-    paBox(c, 1, s * 1.1, s * 1.22, s * 0.86, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi });
-    c.fillStyle = P.accent; c.fillRect(s * 0.16, s * 1.5, s * 0.9, Math.max(1.5, s * 0.1));
-  },
-
-  // ---------------- utility exterior ----------------
-  siphon_harpoon: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    paBox(c, 1, s * 0.74, W - 2, s * 0.22, s * 0.08, PA.gun, s);
-    paBox(c, s * 0.7, s * 0.36, s * 0.86, s * 0.13, s * 0.03, COL.steelHi, s, { ink: o * 0.8, sf: 0.4, hf: 0.2 });                 // shaft
-    paPoly(c, [s * 1.42, s * 0.14, s * 1.95, s * 0.42, s * 1.42, s * 0.7, s * 1.56, s * 0.42], COL.steelHi, s, { shY: s * 0.44 }); // barbed head
-    paCirc(c, s * 0.46, s * 0.46, s * 0.36, PA.cable, s);                                                                         // winch reel
-    paSpokes(c, s * 0.46, s * 0.46, s * 0.3, 3, t * 1.5, shade(PA.cable, -0.35), l);
-    paCirc(c, s * 0.46, s * 0.46, s * 0.14, COL.steelHi, s, 0.8);
-  },
-  ram_plow: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), H = 2 * s, big = s >= 20;
-    paBox(c, 1, H * 0.3, s * 0.42, H * 0.4, s * 0.08, PA.gun, s);                 // mount bracket
-    const blade = [s * 0.26, 2, s * 0.6, 2, s - 1.5, H * 0.4, s - 1.5, H * 0.6, s * 0.6, H - 2, s * 0.26, H - 2];
-    paPoly(c, blade, COL.steelHi, s, { shY: H * 0.62, hi: [[s * 0.3, 4, s * 0.26, Math.max(1.5, s * 0.08)]] });
-    c.save(); polyPath(c, blade); c.clip();                                       // hazard stripes on the cutting edge
-    c.beginPath(); c.rect(s * 0.62, 0, s, H); c.clip();
-    c.strokeStyle = COL.amber; c.lineWidth = s * 0.17; c.lineCap = 'butt'; c.beginPath();
-    for (let i = -1; i < 6; i++) { const y = i * s * 0.44; c.moveTo(s * 0.5, y + s * 0.5); c.lineTo(s * 1.1, y); }
-    c.stroke(); c.restore();
-    paLine(c, [s * 0.62, 3, s * 0.62, H - 3], COL.ink, Math.max(1, o * 0.7), 'butt');
-    polyPath(c, blade); ink(c, o);
-    if (big) { paDot(c, s * 0.42, H * 0.38, s * 0.05, COL.ink); paDot(c, s * 0.42, H * 0.62, s * 0.05, COL.ink); }
-  },
-  booster_thruster: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20;
-    paBell(c, s * 0.05, s * 0.52, s * 0.5, s * 0.4, s * 0.2, s, t, 0);
-    paBox(c, s * 0.46, s * 0.14, s * 0.5, s * 0.72, s * 0.12, P.main, s, { sh: P.sh, hi: P.hi });
-    c.fillStyle = P.accent; c.fillRect(s * 0.56, s * 0.42, s * 0.3, Math.max(1.5, s * 0.14));
-  },
-  afterburner_pod: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), H = 2 * s, big = s >= 20;
-    paBell(c, s * 0.04, s * 0.5, s * 0.52, s * 0.42, s * 0.22, s, t, 0);
-    paBell(c, s * 0.04, s * 0.5, s * 1.48, s * 0.42, s * 0.22, s, t, 2);
-    paBox(c, s * 0.42, 1, s * 0.54, H - 2, s * 0.14, P.main, s, { sh: P.sh, hi: P.hi, sf: 0.22, hf: 0.05 });
-    for (let i = 0; i < 3; i++) { const y = H * (0.3 + i * 0.16); paLine(c, [s * 0.82, y, s * 0.6, y + s * 0.12, s * 0.82, y + s * 0.24], P.accent, Math.max(1.2, s * 0.08), 'butt'); } // <<< chevrons
-    if (big) { paDot(c, s * 0.7, s * 0.2, s * 0.05, COL.ink); paDot(c, s * 0.7, H - s * 0.2, s * 0.05, COL.ink); }
-  },
-  aero_fin: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20;
-    const fin = [s * 1.74, s * 0.8, s * 0.86, s * 0.8, s * 0.1, s * 0.08, s * 0.52, s * 0.08];
-    paPoly(c, fin, P.trim, s, { shY: s * 0.56 });
-    c.save(); polyPath(c, fin); c.clip(); c.fillStyle = P.accent; c.fillRect(0, s * 0.2, W, s * 0.13); c.restore();
-    polyPath(c, fin); ink(c, o);
-    paBox(c, s * 0.5, s * 0.76, s * 1.4, s * 0.2, s * 0.08, PA.gun, s);
-  },
-  glider_wing: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 3 * s, big = s >= 20;
-    const wing = [s * 2.9, s * 0.82, s * 1.3, s * 0.82, s * 0.08, s * 0.1, s * 1.06, s * 0.1];
-    paPoly(c, wing, P.trim, s, { shY: s * 0.6 });
-    c.save(); polyPath(c, wing); c.clip();
-    c.fillStyle = P.main; polyPath(c, [s * 0.08, s * 0.1, s * 1.06, s * 0.1, s * 1.38, s * 0.24, s * 0.32, s * 0.24]); c.fill();     // painted tip band
-    c.strokeStyle = shade(P.trim, -0.34); c.lineWidth = Math.max(1, l); c.beginPath();
-    for (let i = 1; i < 4; i++) { const x = s * (0.5 + i * 0.55); c.moveTo(x, s * 0.82); c.lineTo(x - s * 0.62, s * 0.28); }           // ribs
-    c.stroke(); c.restore();
-    polyPath(c, wing); ink(c, o);
-    paDot(c, s * 0.3, s * 0.17, s * 0.07, COL.amber);
-    paBox(c, s * 1.5, s * 0.78, s * 1.3, s * 0.18, s * 0.07, PA.gun, s);
-  },
-  armor_plate: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20;
-    paBox(c, 1, 1, s - 2, s - 2, s * 0.1, PA.gun, s, { sf: 0.24, hf: 0.06 });
-    paPoly(c, [s * 0.3, s * 0.16, s * 0.84, s * 0.16, s * 0.84, s * 0.7, s * 0.7, s * 0.84, s * 0.16, s * 0.84, s * 0.16, s * 0.3], COL.steelHi, s, { shY: s * 0.6, ink: o * 0.8 });
-    paLine(c, [s * 0.3, s * 0.44, s * 0.5, s * 0.24], '#FFFFFF', Math.max(1, s * 0.06), 'butt');
-    paDot(c, s * 0.72, s * 0.28, s * 0.055, COL.ink); paDot(c, s * 0.28, s * 0.72, s * 0.055, COL.ink);
-  },
-  shield_projector: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), W = 2 * s, big = s >= 20, pul = 0.5 + 0.5 * Math.sin(t * 3);
-    const cx = s * 0.82, cy = s * 1.16;
-    // cyan shield arcs, up and to the right
-    c.lineCap = 'round'; c.strokeStyle = COL.cyan;
-    c.globalAlpha = 0.55 + 0.45 * pul; c.lineWidth = Math.max(1.3, s * 0.1); c.beginPath(); c.arc(cx, cy, s * 1.02, -1.25, -0.12); c.stroke();
-    c.globalAlpha = 1; c.lineWidth = Math.max(1.3, s * 0.1); c.beginPath(); c.arc(cx, cy, s * 0.72, -1.2, -0.16); c.stroke();
-    paBox(c, s * 0.12, s * 1.36, s * 1.36, s * 0.58, s * 0.12, P.main, s, { sh: P.sh, hi: P.hi });
-    c.fillStyle = P.accent; c.fillRect(s * 0.26, s * 1.6, s * 1.08, Math.max(1.5, s * 0.1));
-    c.save(); c.translate(cx, cy); c.rotate(-0.68);
-    paLine(c, [0, 0, s * 0.36, 0], COL.ink, Math.max(1.2, s * 0.07) + o * 1.4, 'butt'); paLine(c, [0, 0, s * 0.36, 0], COL.steelHi, Math.max(1.2, s * 0.07), 'butt');
-    c.beginPath(); c.arc(s * 0.14, 0, s * 0.5, Math.PI * 0.5, Math.PI * 1.5); c.closePath(); c.fillStyle = COL.steelHi; c.fill();
-    c.save(); c.clip(); c.fillStyle = COL.steelSh; c.fillRect(-s, s * 0.12, s * 2, s); c.restore();
-    c.beginPath(); c.arc(s * 0.14, 0, s * 0.5, Math.PI * 0.5, Math.PI * 1.5); c.closePath(); ink(c, o);
-    paDot(c, s * 0.4, 0, s * 0.1, COL.ink); paDot(c, s * 0.4, 0, s * 0.1 - o * 0.6, COL.cyan);
-    c.restore();
-  },
-  magnet_coil: function (c, s, P, t) {
-    const o = paO(s), l = paL(s), big = s >= 20, w = s * 0.26;
-    function u() { c.beginPath(); c.moveTo(s * 0.88, s * 0.24); c.lineTo(s * 0.42, s * 0.24); c.arc(s * 0.42, s * 0.5, s * 0.26, -Math.PI / 2, Math.PI / 2, true); c.lineTo(s * 0.88, s * 0.76); }
-    c.lineCap = 'butt'; c.lineJoin = 'round';
-    u(); c.strokeStyle = COL.ink; c.lineWidth = w + o * 2; c.stroke();
-    u(); c.strokeStyle = PA.mag; c.lineWidth = w; c.stroke();
-    c.fillStyle = COL.white; c.fillRect(s * 0.7, s * 0.24 - w / 2, s * 0.18, w); c.fillRect(s * 0.7, s * 0.76 - w / 2, s * 0.18, w); // pole tips
-    c.fillStyle = COL.ink; c.fillRect(s * 0.88, s * 0.24 - w / 2 - o, o, w + o * 2); c.fillRect(s * 0.88, s * 0.76 - w / 2 - o, o, w + o * 2);
-    c.fillStyle = shade(PA.mag, 0.4); c.fillRect(s * 0.44, s * 0.24 - w / 2 + 0.5, s * 0.24, Math.max(1, w * 0.25));
-    // copper coil wraps on the back of the U
-    for (let i = -1; i <= 1; i++) { const a = Math.PI + i * 0.5, x0 = s * 0.44 + Math.cos(a) * s * 0.12, y0 = s * 0.5 + Math.sin(a) * s * 0.12, x1 = s * 0.44 + Math.cos(a) * s * 0.4, y1 = s * 0.5 + Math.sin(a) * s * 0.4; paLine(c, [x0, y0, x1, y1], PA.copper, Math.max(1.2, s * 0.08), 'butt'); }
-    const sp = Math.floor(t * 6) % 2; paDot(c, s * 0.94, s * (sp ? 0.42 : 0.58), s * 0.04, COL.cyan);
-  },
-};

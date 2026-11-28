@@ -4,9 +4,9 @@ const HG = { gx: 236, gy: 64, gw: 478, gh: 352 };
 
 function hgGrid() { return gridGet(state.save.chassis); }
 function hgRefresh() { hg.st = computeStats(); hg.an = hg.st.an; hg.dirty = false; state.ui.titleBody = null; }
-function hgClearCells(ch) { return Math.min(CHASSIS[ch].clear / CELL_M, 2.6); } // tall rigs crouch on the lift pad
-function hgCell(G) { const L = gridL(G); return Math.min(40, Math.floor(HG.gw / (L.W + 1)), Math.floor(318 / (L.H + hgClearCells(G.ch)))); }
-function hgOrigin(G, S) { const L = gridL(G); return [HG.gx + (HG.gw - L.W * S) / 2, 392 - hgClearCells(G.ch) * S - L.H * S]; }
+function hgClearCells(ch) { return Math.min(CHASSIS[ch].clear / CELL_M, 2.5); } // tall rigs crouch on the lift pad
+function hgCell(G) { return 36; } // 24 art px = the native 8 px cell at x3
+function hgOrigin(G, S) { const L = gridL(G); return [Math.round((HG.gx + (HG.gw - L.W * S) / 2) / 3) * 3, Math.round((393 - hgClearCells(G.ch) * S - L.H * S) / 3) * 3]; }
 function hgSpark(x, y, n) { for (let i = 0; i < n; i++) hg.sparks.push({ x: x, y: y, vx: vr(-120, 120), vy: vr(-180, -20), t: vr(0.25, 0.6), c: vrand() < 0.5 ? COL.amber : COL.white }); if (hg.sparks.length > 120) hg.sparks.splice(0, hg.sparks.length - 120); }
 function hgInvList() {
   const out = [];
@@ -124,55 +124,58 @@ function hgDropHeld(restore) {
 }
 
 function drawHangarGrid(c, t) {
-  const G = hgGrid(), L = gridL(G), S = hgCell(G), o = hgOrigin(G, S), ox = o[0], oy = o[1], TW = L.W, TH = L.H, ch = G.ch;
+  const G = hgGrid(), L = gridL(G), S = hgCell(G), o = hgOrigin(G, S), ox = o[0], oy = o[1], TW = L.W, TH = L.H, ch = G.ch, K3 = 3, AC = CS * K3;
   const fl = hg.flourish > 0 && motionOK() ? Math.sin(Math.PI * (1 - hg.flourish / 2.4)) : 0;
-  // locomotion behind the frame (tall rigs crouch), then the bare frame
-  const clearScale = hgClearCells(ch) * CELL_M / CHASSIS[ch].clear;
-  const front = drawMechPreview(c, ch, ox + TW * S / 2, oy + TH * S, S, null, t * 0.25, clearScale, true);
-  c.save(); c.translate(ox, oy); drawFrame(c, L, S, true); drawSkin(c, L, G.parts, S); c.restore();
+  const AX = A(ox), AY = A(oy), m = input.mouse;
+  // the rig itself: native pixel sprites at x3 (locomotion behind, then frame, plating, parts)
+  const key = JSON.stringify(G.parts) + '|' + gridStep() + '|' + (state.save.paint | 0) + '|' + (fl > 0 ? 'f' : '');
+  if (hg.bodyKey !== key) { hg.bodyKey = key; hg.body = bakeBodyOf(G, fl > 0); }
+  const gpx = Math.round(hgClearCells(ch) * CS);
+  art(c, function (cc) {
+    const cv = mechCompose(ch, L, hg.body, gpx, t * 0.5, 0, t, false, t * 9, null, null);
+    cc.drawImage(cv, AX + TW * AC / 2 - MECH.OX * K3, AY + TH * AC - MECH.OY * K3, MECH.W * K3, MECH.H * K3);
+    if (fl > 0) for (const p of G.parts) { // transformation flourish: edge-mounted parts fold outward and back
+      if (PARTS[p.id].slot === 'int' || p.id === 'core') continue; const cx = p.x + 0.5 - TW / 2, cy = p.y + 0.5 - TH / 2, d = Math.hypot(cx, cy) || 1;
+      drawPartPx(cc, p.id, AX + p.x * AC + Math.round(cx / d * fl * 7) * K3, AY + p.y * AC + Math.round(cy / d * fl * 7) * K3, p.rot, K3);
+    }
+  });
   // slot hints while holding a part
-  const m = input.mouse, mcx = Math.floor((m.x - ox) / S), mcy = Math.floor((m.y - oy) / S), over = inGrid(G, mcx, mcy) && !state.ui.overlay;
+  const mcx = Math.floor((m.x - ox) / S), mcy = Math.floor((m.y - oy) / S), over = inGrid(G, mcx, mcy) && !state.ui.overlay;
   const hs = hg.held ? PARTS[hg.held.id].slot : null;
-  if (hs) for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
-    const k = L.t[y][x]; if (!k || k === 'C') continue;
-    const ok = hs === 'int' ? k === 'i' : hs === 'ext' ? k !== 'i' : hs === 'front' ? k === 'f' : hs === 'rear' ? k === 'r' : k === 't';
-    if (ok) { c.fillStyle = 'rgba(57,230,240,0.24)'; c.fillRect(ox + x * S + 2, oy + y * S + 2, S - 4, S - 4); }
+  const occ = hg.an.occ; hg.hoverPart = -1;
+  if (over && !hg.held && occ[mcy] && occ[mcy][mcx] >= 0) hg.hoverPart = occ[mcy][mcx];
+  let heldChk = null, hx = 0, hy = 0, near = false; const hb = hg.held ? partBox(hg.held.id, hg.held.rot) : null;
+  if (hg.held) {
+    hx = Math.round((m.x - ox) / S - hb[0] / 2); hy = Math.round((m.y - oy) / S - hb[1] / 2);
+    near = m.x > ox - S * 2 && m.x < ox + (TW + 2) * S && m.y > oy - S * 2 && m.y < oy + (TH + 2) * S;
+    if (near) heldChk = gridCheck(G, hg.held.id, hx, hy, hg.held.rot);
   }
+  art(c, function (cc) {
+    if (hs) { cc.globalAlpha = 0.35; for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) { const k = L.t[y][x]; if (!k || k === 'C' || occ[y][x] >= 0) continue; const ok = hs === 'front' ? x === TW - 1 : hs === 'rear' ? x === 0 : hs === 'top' ? y === 0 : true; if (ok) pr(cc, AX + x * AC + 3, AY + y * AC + 3, AC - 5, AC - 5, K.cy); } cc.globalAlpha = 1; }
+    if (hg.hoverPart >= 0) { const p = G.parts[hg.hoverPart]; for (const k of partCells(p.id, p.rot)) { const X = AX + (p.x + k[0]) * AC, Y = AY + (p.y + k[1]) * AC; pr(cc, X, Y, AC + 1, 1, K.wh); pr(cc, X, Y + AC, AC + 1, 1, K.wh); pr(cc, X, Y, 1, AC + 1, K.wh); pr(cc, X + AC, Y, 1, AC + 1, K.wh); } }
+    if (hg.held) {
+      if (near) {
+        cc.globalAlpha = 0.5; for (const k of heldChk.cells) pr(cc, AX + k[0] * AC + 1, AY + k[1] * AC + 1, AC - 1, AC - 1, (k[2] || !heldChk.ok) ? K.red : K.ok); cc.globalAlpha = 0.9;
+        drawPartPx(cc, hg.held.id, AX + hx * AC, AY + hy * AC, hg.held.rot, K3); cc.globalAlpha = 1;
+      } else { cc.globalAlpha = 0.9; drawPartPx(cc, hg.held.id, Math.round(A(m.x) - hb[0] * AC / 2), Math.round(A(m.y) - hb[1] * AC / 2), hg.held.rot, K3); cc.globalAlpha = 1; }
+    }
+  });
   txt(c, 'REAR', ox - 44, oy + L.core[1] * S + S / 2 - 8, 40, 16, { size: 9, align: 'right', color: 'rgba(255,246,228,0.7)', weight: 800 });
   txt(c, 'FRONT ▶', ox + TW * S + 4, oy + L.core[1] * S + S / 2 - 8, 56, 16, { size: 9, color: 'rgba(255,246,228,0.7)', weight: 800 });
-  // parts (the transformation flourish folds exterior parts outward)
-  const occ = hg.an.occ; hg.hoverPart = -1;
-  for (let i = 0; i < G.parts.length; i++) {
-    const p = G.parts[i]; let dx = 0, dy = 0;
-    if (fl > 0 && PARTS[p.id].slot !== 'int') { const cx = p.x + 0.5 - TW / 2, cy = p.y + 0.5 - TH / 2, d = Math.hypot(cx, cy) || 1; dx = cx / d * fl * S * 0.9; dy = cy / d * fl * S * 0.9; }
-    drawPart.over = 1.06; drawPart(c, p.id, ox + p.x * S + dx, oy + p.y * S + dy, S, p.rot, t); drawPart.over = 0;
-  }
-  if (front) front();
-  if (over && !hg.held && occ[mcy] && occ[mcy][mcx] >= 0) hg.hoverPart = occ[mcy][mcx];
-  if (hg.hoverPart >= 0) { const p = G.parts[hg.hoverPart]; c.strokeStyle = COL.white; c.lineWidth = 2; for (const k of partCells(p.id, p.rot)) c.strokeRect(ox + (p.x + k[0]) * S + 1, oy + (p.y + k[1]) * S + 1, S - 2, S - 2); }
   const lockedHover = !hg.held && !over && L.locked[mcy] && L.locked[mcy][mcx] && !state.ui.overlay;
-  // held part follows the cursor; cells tint green/red; one-line reason
+  // placing / picking
   if (hg.held) {
-    const b = partBox(hg.held.id, hg.held.rot), hx = Math.round((m.x - ox) / S - b[0] / 2), hy = Math.round((m.y - oy) / S - b[1] / 2);
-    const near = m.x > ox - S * 2 && m.x < ox + (TW + 2) * S && m.y > oy - S * 2 && m.y < oy + (TH + 2) * S;
     if (near) {
-      const chk = gridCheck(G, hg.held.id, hx, hy, hg.held.rot);
-      for (const k of chk.cells) { c.fillStyle = k[2] || !chk.ok ? (k[2] ? 'rgba(240,80,60,0.6)' : 'rgba(240,80,60,0.28)') : 'rgba(123,227,107,0.45)'; c.fillRect(ox + k[0] * S + 1, oy + k[1] * S + 1, S - 2, S - 2); }
-      c.globalAlpha = 0.85; drawPart(c, hg.held.id, ox + hx * S, oy + hy * S, S, hg.held.rot, t); c.globalAlpha = 1;
-      if (!chk.ok) { hg.msg = chk.reason; hg.msgT = 0.2; }
+      if (!heldChk.ok) { hg.msg = heldChk.reason; hg.msgT = 0.2; }
       const wantPlace = (m.pressed && !m.used) || (m.released && hg.pressCell && (hg.pressCell[0] !== hx || hg.pressCell[1] !== hy) && state.t - hg.pressT > 0.18);
       if (wantPlace && !state.ui.overlay) {
         m.used = true;
-        if (chk.ok) { G.parts.push({ id: hg.held.id, x: hx, y: hy, rot: hg.held.rot }); hg.held = null; hg.dirty = true; sfx('place'); sfx('weld'); hgSpark(ox + (hx + b[0] / 2) * S, oy + (hy + b[1] / 2) * S, 16); }
+        if (heldChk.ok) { G.parts.push({ id: hg.held.id, x: hx, y: hy, rot: hg.held.rot }); hg.held = null; hg.dirty = true; sfx('place'); sfx('weld'); hgSpark(ox + (hx + hb[0] / 2) * S, oy + (hy + hb[1] / 2) * S, 16); }
         else sfx('deny');
       }
-    } else {
-      c.globalAlpha = 0.85; drawPart(c, hg.held.id, m.x - b[0] * S / 2, m.y - b[1] * S / 2, S, hg.held.rot, t); c.globalAlpha = 1;
-      if (m.pressed && !m.used && inBox(HG.gx, HG.gy, HG.gw, HG.gh)) { m.used = true; hg.held = null; sfx('tick'); }
-    }
+    } else if (m.pressed && !m.used && inBox(HG.gx, HG.gy, HG.gw, HG.gh)) { m.used = true; hg.held = null; sfx('tick'); }
     if (m.released) hg.pressCell = null;
   } else if (over && m.pressed && !m.used && hg.hoverPart > 0) {
-    // pick up a placed part (press-drag-release or click-click both work)
     m.used = true; const p = gridRemove(G, hg.hoverPart);
     hg.held = { id: p.id, rot: p.rot, from: { x: p.x, y: p.y, rot: p.rot } }; hg.dirty = true; hg.hoverPart = -1;
     const b = partBox(p.id, p.rot); hg.pressCell = [Math.round((m.x - ox) / S - b[0] / 2), Math.round((m.y - oy) / S - b[1] / 2)]; hg.pressT = state.t; sfx('tick');
@@ -181,7 +184,7 @@ function drawHangarGrid(c, t) {
   let info = '', col = COL.white;
   if (hg.msgT > 0 && hg.msg) { info = hg.msg; col = COL.red; }
   else if (hg.held) { info = PARTS[hg.held.id].name + ' — ' + SLOT_NAME[PARTS[hg.held.id].slot] + '. R rotates · click to place · right-click to stow'; col = COL.cyan; }
-  else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = lockedHover ? 'Cross-braced bay: Grid Expansion (UPGRADES) opens it.' : 'Click a part to pick it up. Space launches. Hold T to transform.'; }
+  else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = 'Any part fits any free cell. Thrusters: REAR edge. Plows: FRONT edge. Fins: TOP edge. Space launches.'; }
   uiPanel(c, HG.gx, 424, HG.gw, 44, { fill: '#2E2622' });
   txt(c, info, HG.gx + 10, 426, HG.gw - 20, 40, { size: 13, align: 'center', color: col, wrap: true });
 }
@@ -198,7 +201,7 @@ function drawHangarInventory(c) {
     const d = PARTS[id], y = 86 + k * 50, hov = inBox(16, y, 204, 44) && !state.ui.overlay;
     celBox(c, 16, y, 204, 44, 5, hov ? '#4A4440' : '#3B302A', { shadowFrac: 0.12, hiFrac: 0.03, ink: 1.5 });
     c.fillStyle = CAT_COL[d.cat]; c.fillRect(18, y + 4, 4, 36);
-    c.drawImage(partIcon(id, 36), 26, y + 4, 36, 36);
+    drawPartIcon(c, id, 26, y + 4, 36);
     txt(c, d.name, 68, y + 3, 120, 20, { size: 12, weight: 800 });
     txt(c, CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot], 68, y + 22, 120, 16, { size: 9, color: '#9A9186', weight: 600 });
     const mk = partMk(id); if (mk > 1) txt(c, 'Mk ' + (mk === 2 ? 'II' : 'III'), 186, y + 3, 30, 16, { size: 9, align: 'right', color: COL.cyan });
@@ -229,7 +232,7 @@ function drawHangarStats(c, t) {
   txt(c, C.name, 806, 58, 138, 22, { size: 14, weight: 900, italic: true, color: COL.amber });
   const LY = chassisLayout(s.chassis, gridStep());
   txt(c, C.sub, 806, 79, 138, 13, { size: 10, color: COL.cyan, weight: 800 });
-  txt(c, LY.nInt + ' bays · ' + LY.nExt + ' mounts', 870, 98, 74, 22, { size: 9, color: '#BDB3A4', weight: 600, align: 'right' });
+  txt(c, LY.W + ' × ' + LY.H + ' frame', 870, 98, 74, 22, { size: 9, color: '#BDB3A4', weight: 600, align: 'right' });
   if (uiButton(c, '◀', 806, 98, 26, 22, { size: 11, r: 4 })) hgSwapChassis(-1);
   if (uiButton(c, '▶', 836, 98, 26, 22, { size: 11, r: 4 })) hgSwapChassis(1);
 

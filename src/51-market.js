@@ -72,7 +72,7 @@ function marketBuy(i) {
   if (it.type === 'bp') s.blueprints[it.id] = 1;
   else if (it.type === 'mk') s.blueprints[it.id] = it.mk;
   else if (it.type === 'boost') s.boosts[it.id] = true;
-  else { s.paintsOwned[it.id] = true; s.paint = it.id; _partIcons.clear(); }
+  else { s.paintsOwned[it.id] = true; s.paint = it.id; sprClear(); }
   it.sold = true; if (s.market.lock === i) s.market.lock = -1; hg.dirty = true; writeSave(); return true;
 }
 // One-run boosts take effect at run start (and are cleared at settlement).
@@ -148,7 +148,7 @@ MODES.market = {
       txt(c, itemName(it), x + 62, y + 22, cw - 72, 22, { size: 15, weight: 900 });
       // icon
       celBox(c, x + 10, y + 10, 46, 46, 6, '#14110F', { hiFrac: 0, shadowFrac: 0, ink: 1.5 });
-      if (it.type === 'bp' || it.type === 'mk') c.drawImage(partIcon(it.id, 40), x + 13, y + 13, 40, 40);
+      if (it.type === 'bp' || it.type === 'mk') drawPartIcon(c, it.id, x + 12, y + 12, 42);
       else if (it.type === 'paint') { const P = PAINTS[it.id]; celBox(c, x + 16, y + 16, 34, 34, 5, P.main, { shadow: P.sh, hi: P.hi }); c.fillStyle = P.accent; c.fillRect(x + 18, y + 36, 30, 5); }
       else { celCircle(c, x + 33, y + 33, 15, it.id === 'fuelcan' ? COL.amber : it.id === 'overdrive' ? COL.red : it.id === 'magnet' ? COL.steelHi : COL.green); txt(c, it.id === 'fuelcan' ? '+20' : it.id === 'overdrive' ? 'OD' : it.id === 'magnet' ? 'MAG' : 'ARM', x + 14, y + 22, 38, 22, { size: 11, weight: 900, align: 'center', color: COL.ink }); }
       txt(c, itemDesc(it), x + 12, y + 62, cw - 24, 44, { size: 11, color: '#DED3BF', wrap: true, weight: 600, valign: 'top' });

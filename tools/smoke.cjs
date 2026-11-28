@@ -79,29 +79,30 @@ gate('p2 grid synergies', async (page) => {
   await page.screenshot({ path: path.join(QA, 'hangar.png') });
   const r = await page.evaluate(() => {
     const H = window.__EH.hangar, out = {};
-    H.chassis('buggy'); H.clear();
+    H.chassis('buggy'); H.clear();                  // 7x3 frame, Command Core at (2,1)-(3,1)
     out.base = H.stats();
-    out.bad4 = H.place('flak_burster', 2, 1, 0);    // exterior part buried entirely in interior bays
-    out.p1 = H.place('rust_engine', 2, 2, 0);       // interior bays (2,2),(3,2)
-    out.p2 = H.place('jerry_can', 2, 1, 0);         // touches the engine -> Nitro synergy
-    out.p3 = H.place('spark_coil', 5, 1, 0);
-    out.p4 = H.place('radiator_fin', 6, 1, 0);      // cooler next to a reactor -> +25% venting
-    out.p5 = H.place('booster_thruster', 1, 3, 0);  // a rear hardpoint
-    out.p6 = H.place('cap_bank', 2, 3, 0);          // capacitor next to a thruster -> +20% thrust
-    out.bad1 = H.place('ram_plow', 3, 0, 0);        // plows are front-hardpoint only
-    out.bad2 = H.place('jerry_can', 3, 0, 0);       // interior part on a hardpoint
-    out.bad3 = H.place('drum_tank', 2, 2, 0);       // overlap
-    out.bad5 = H.place('jerry_can', 8, 1, 0);       // a bay that Grid Expansion has not opened yet
-    out.good5 = H.place('flak_burster', 3, 3, 0);   // 2 of 4 cells on belly hardpoints
+    out.p1 = H.place('rust_engine', 4, 1, 0);       // (4,1),(5,1)
+    out.p2 = H.place('jerry_can', 4, 2, 0);         // touches the engine -> Nitro synergy
+    out.p3 = H.place('spark_coil', 1, 2, 0);
+    out.p4 = H.place('radiator_fin', 2, 2, 0);      // cooler next to a reactor -> +25% venting
+    out.p5 = H.place('booster_thruster', 0, 1, 0);  // rear edge
+    out.p6 = H.place('cap_bank', 1, 1, 0);          // capacitor next to a thruster -> +20% thrust
+    out.p7 = H.place('aero_fin', 4, 0, 0);          // top edge
+    out.bad1 = H.place('ram_plow', 3, 0, 0);        // plows are front-edge only
+    out.bad2 = H.place('booster_thruster', 3, 2, 0);// thrusters are rear-edge only
+    out.bad3 = H.place('drum_tank', 4, 1, 0);       // overlap
+    out.bad4 = H.place('aero_fin', 0, 2, 0);        // fins are top-edge only
+    out.bad5 = H.place('jerry_can', 7, 1, 0);       // outside the frame
+    out.any = H.place('pea_shooter', 6, 2, 0);      // anything else goes anywhere
     out.st = H.stats();
     return out;
   });
-  check('valid placements accepted', r.p1.ok && r.p2.ok && r.p3.ok && r.p4.ok && r.p5.ok && r.p6.ok && r.good5.ok, JSON.stringify([r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.good5].filter(x => !x.ok)));
-  check('plow off the front hardpoints is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
-  check('interior part on a hardpoint is rejected', !r.bad2.ok && /interior/i.test(r.bad2.reason), r.bad2.reason);
-  check('unopened bay is rejected', !r.bad5.ok && /Grid Expansion/i.test(r.bad5.reason), r.bad5.reason);
+  check('valid placements accepted', r.p1.ok && r.p2.ok && r.p3.ok && r.p4.ok && r.p5.ok && r.p6.ok && r.p7.ok && r.any.ok, JSON.stringify([r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7, r.any].filter(x => !x.ok)));
+  check('plow off the front edge is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
+  check('thruster off the rear edge is rejected', !r.bad2.ok && /rear/i.test(r.bad2.reason), r.bad2.reason);
   check('overlap is rejected', !r.bad3.ok && /overlap/i.test(r.bad3.reason), r.bad3.reason);
-  check('buried exterior part is rejected', !r.bad4.ok && /hardpoint/i.test(r.bad4.reason), r.bad4.reason);
+  check('fin off the top edge is rejected', !r.bad4.ok && /top/i.test(r.bad4.reason), r.bad4.reason);
+  check('outside the frame is rejected', !r.bad5.ok && /outside/i.test(r.bad5.reason), r.bad5.reason);
   check('tank next to engine: +25% Nitro duration', Math.abs(r.st.nitroBurn - 0.8) < 1e-6, r.st.nitroBurn);
   check('cooler next to reactor: venting 1 + 0.15*1.25', Math.abs(r.st.vent - 1.1875) < 1e-6, r.st.vent);
   check('capacitor next to thruster: +20% thrust', Math.abs(r.st.thrust - 1.2) < 1e-6, r.st.thrust);
@@ -109,6 +110,10 @@ gate('p2 grid synergies', async (page) => {
   check('capacitor = 100 + 25', Math.abs(r.st.cap - 125) < 1e-6, r.st.cap);
   check('power supply 20 + 20 W', r.st.supply === 40, r.st.supply + ' W, draw ' + r.st.draw);
   check('synergy lines listed', r.st.syn.length >= 3, r.st.syn.length);
+});
+gate('p2 parts are never hidden by locomotion', async (page) => {
+  const o = await page.evaluate(() => window.__EH.dev.locoOverlap());
+  for (const ch of Object.keys(o)) check(ch + ': no wheel/track/leg/rotor pixel inside any grid cell', o[ch] === 0, o[ch] + ' px');
 });
 gate('p2 editor mouse + save round-trip', async (page) => {
   // pick the first inventory row with the real mouse and drop it on the grid
@@ -119,7 +124,7 @@ gate('p2 editor mouse + save round-trip', async (page) => {
   await page.waitForTimeout(80);
   await page.keyboard.press('KeyR');
   await page.waitForTimeout(60);
-  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(6, 2.5); });
+  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(6, 0.5); });
   await page.mouse.move(...P(tgt[0], tgt[1]));
   await page.waitForTimeout(80);
   await page.mouse.click(...P(tgt[0], tgt[1]));

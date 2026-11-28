@@ -168,3 +168,11 @@ function botShop() {
 }
 EH.econ = { shop: botShop, build: botBuild, res: function () { return Object.assign({}, state.save.res); }, upgrades: function () { return Object.assign({}, state.save.upgrades); } };
 EH.ui = { open: function (kind) { state.ui.overlay = kind ? { kind: kind } : null; }, market: function () { return JSON.parse(JSON.stringify(state.save.market)); }, buy: marketBuy, upg: upgBuy, upgList: function () { return UPG.map(function (u) { return { id: u.id, cost: u.cost }; }); }, contracts: function () { return contractsFill().slice(); } };
+EH.dev.locoOverlap = function () { const o = {}; for (const ch of CHASSIS_ORDER) o[ch] = locoOverlap(ch); return o; };
+EH.dev.locoCells = locoOverlapCells;
+EH.dev.locoDump = function (ch, cx, cy) { // ASCII dump of one cell after composing locomotion only
+  const L = chassisLayout(ch, 4), G = Math.round(CHASSIS[ch].clear * AM); mechCompose(ch, L, null, G, 0.9, 0, 0.37, false, 1.1, null, null);
+  const x0 = MECH.OX - L.W * CS / 2 + cx * CS, y0 = MECH.OY - L.H * CS + cy * CS, d = MECH.c.getImageData(x0 - 8, y0 - 8, 24, 32).data; const rows = [];
+  for (let j = 0; j < 32; j++) { let s = ''; for (let i = 0; i < 24; i++) s += d[(j * 24 + i) * 4 + 3] > 0 ? '#' : (i >= 8 && i < 16 && j >= 8 && j < 16 ? '.' : ' '); rows.push(s); }
+  return rows;
+};

@@ -21,7 +21,7 @@ function resIcon(c, kind, x, y, s) { // distinct shapes so colour is never the o
 
 // ---- upgrade lines: cost(L) = base * 1.55^L, effect(L) = max * (1 - 0.82^L) / (1 - 0.82^10) ----
 const UPG = [
-  { id: 'grid', name: 'Grid Expansion', desc: 'Opens more bays and hardpoints on the frame. Even levels brace it.', cost: { scrap: 110 }, fx: {} },
+  { id: 'grid', name: 'Grid Expansion', desc: 'Adds a column or row to the frame. Even levels brace it.', cost: { scrap: 110 }, fx: {} },
   { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 95 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
   { id: 'aero', name: 'Aero-Fins & Jump-Jets', desc: 'Lift-to-drag, pitch response, jet impulse.', cost: { scrap: 55, telemetry: 65 }, fx: { lift: 1.4, pitch: 0.6, jet: 0.5 } },
   { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 55, scrap: 60 }, fx: { fuel: 95, rupture: 0.8 } },
@@ -51,7 +51,7 @@ function upgBuy(id) {
 function upgAffordable() { for (const u of UPG) if (upgLevel(u.id) < 10 && canAfford(upgCost(u))) return true; return false; }
 function upgNextText(u) {
   const L = upgLevel(u.id); if (L >= 10) return 'MAXED';
-  if (u.id === 'grid') { const ch = state.save.chassis, A = chassisLayout(ch, Math.min(4, Math.ceil(L / 2))), B = chassisLayout(ch, Math.min(4, Math.ceil((L + 1) / 2))), d = (B.nInt + B.nExt) - (A.nInt + A.nExt); return d > 0 ? 'Next: opens ' + d + ' more cells of the frame' : 'Next: +6% part and Drive HP'; }
+  if (u.id === 'grid') { const ch = state.save.chassis, A = chassisSize(ch, Math.min(4, Math.ceil(L / 2))), B = chassisSize(ch, Math.min(4, Math.ceil((L + 1) / 2))); return (A[0] !== B[0] || A[1] !== B[1]) ? 'Next: frame ' + A[0] + '×' + A[1] + ' → ' + B[0] + '×' + B[1] : 'Next: +6% part and Drive HP'; }
   if (u.id === 'alchemy' && (L + 1 === 3 || L + 1 === 6 || L + 1 === 9)) return 'Next: ' + (L + 1 === 3 ? 'NITRO-SLURRY (Nitro burns 25% less)' : L + 1 === 6 ? 'CRYO-DIESEL (Standard runs cold)' : 'BIO-SCRAP CONVERTER (kills trickle fuel)');
   if (u.id === 'rnd' && (L + 1 === 3 || L + 1 === 6)) return 'Next: Market slot ' + (L + 1 === 3 ? 5 : 6);
   if (u.id === 'rnd' && (L + 1 === 4 || L + 1 === 8)) return 'Next: ' + (L + 1 === 4 ? 'MIL-SPEC digital gauges' : 'HOLOGRAPHIC gauges');

@@ -63,7 +63,7 @@ const PART_IDS = Object.keys(PARTS).filter(function (k) { return k !== 'core'; }
 const START_KIT = ['rust_engine', 'jerry_can', 'jerry_can', 'spark_coil', 'radiator_fin', 'pea_shooter', 'siphon_harpoon', 'booster_thruster', 'armor_plate', 'armor_plate'];
 const CAT_COL = { core: '#E9EEF2', engine: '#9C4E28', tank: '#D9A441', reactor: '#F2D24B', cooler: '#6FC3E8', cap: '#39E6F0', repair: '#7BE36B', turret: '#8FA3B8', siphon: '#B38AE8', plow: '#7A726A', thruster: '#FF7A3B', fin: '#E9EEF2', armor: '#6E7C91', shield: '#5FA8FF', magnet: '#E0527A' };
 const CAT_NAME = { core: 'CORE', engine: 'ENGINE', tank: 'FUEL', reactor: 'REACTOR', cooler: 'COOLING', cap: 'CAPACITOR', repair: 'REPAIR', turret: 'TURRET', siphon: 'SIPHON', plow: 'PLOW', thruster: 'THRUSTER', fin: 'AERO', armor: 'ARMOR', shield: 'SHIELD', magnet: 'UTILITY' };
-const SLOT_NAME = { int: 'Interior', ext: 'Exterior', front: 'Front column', rear: 'Rear column', top: 'Top row' };
+const SLOT_NAME = { int: 'Any cell', ext: 'Any cell', front: 'FRONT edge', rear: 'REAR edge', top: 'TOP edge' };
 
 function partCells(id, rot) { // rotated + normalised cell list
   const base = SHAPES[PARTS[id].shape]; let out = [];
@@ -79,36 +79,3 @@ function partOwned(id) { return DEV || id === 'core' || !!state.save.blueprints[
 // A blueprint means unlimited copies (the grid is the only limit); starting-kit parts without one are limited to their stock.
 function partLimit(id) { return (DEV || state.save.blueprints[id]) ? 999 : (state.save.stock[id] | 0); }
 function partPlaced(G, id) { let n = 0; for (const p of G.parts) if (p.id === id) n++; return n; }
-
-// ---- part art ----
-// PART_ART[id](c, s, P, t) draws the part in canonical orientation, origin at the top-left of its bounding box, cell size s px.
-// A generic fallback keeps every part visible even without bespoke art.
-function drawPartFallback(c, id, s, P) {
-  const d = PARTS[id], col = CAT_COL[d.cat] || COL.steel;
-  for (const k of SHAPES[d.shape]) celBox(c, k[0] * s + 1, k[1] * s + 1, s - 2, s - 2, Math.max(2, s * 0.14), col, { ink: s < 20 ? 1.5 : 2 });
-  const b = SHAPES[d.shape][0];
-  c.fillStyle = COL.ink; c.beginPath(); c.arc(b[0] * s + s / 2, b[1] * s + s / 2, s * 0.14, 0, TAU); c.fill();
-}
-// Draw a part with rotation into the cell rect whose top-left (after rotation) is at x,y.
-function drawPart(c, id, x, y, s, rot, t) {
-  const P = curPaint(), bw = partBox(id, 0), r = rot & 3;
-  c.save(); c.translate(x, y);
-  if (r === 1) { c.translate(bw[1] * s, 0); c.rotate(Math.PI / 2); }
-  else if (r === 2) { c.translate(bw[0] * s, bw[1] * s); c.rotate(Math.PI); }
-  else if (r === 3) { c.translate(0, bw[0] * s); c.rotate(-Math.PI / 2); }
-  const art = (typeof PART_ART !== 'undefined') && PART_ART[id];
-  if (drawPart.over) { const k = drawPart.over, bx = bw[0] * s / 2, by = bw[1] * s / 2; c.translate(bx, by); c.scale(k, k); c.translate(-bx, -by); } // bricky: parts overlap their neighbours a little
-  if (art) art(c, s, P, t || 0); else drawPartFallback(c, id, s, P);
-  c.restore();
-}
-// Cached icon for lists/cards (canonical orientation, fitted into size px).
-const _partIcons = new Map();
-function partIcon(id, size) {
-  const key = id + '|' + size + '|' + (state.save.paint | 0) + '|' + view.px;
-  let cv = _partIcons.get(key); if (cv) return cv;
-  const b = partBox(id, 0), s = Math.floor(size / Math.max(b[0], b[1]));
-  cv = makeCanvas(size * view.px, size * view.px); const x = cv.getContext('2d'); x.scale(view.px, view.px);
-  drawPart(x, id, (size - b[0] * s) / 2, (size - b[1] * s) / 2, s, 0, 0);
-  if (_partIcons.size > 400) _partIcons.clear();
-  _partIcons.set(key, cv); return cv;
-}

@@ -208,15 +208,14 @@ function landMech(r, gy) {
     addBlow(r, CFG.BLOWOFF.perPerfect);
     if (motionOK()) zoomKick(-0.06); juice.speedLines = 1;
     sfx('perfect', r.stat.chain);
-    stamp('PERFECT ×' + r.stat.chain, COL.cyan, { wx: m.x, wy: m.y, size: 26 + Math.min(10, r.stat.chain) });
     fxDust(m.x, gy, 8, 3, COL.white); fxRing(m.x, gy + 0.1, 0.5, 14, 0.35, COL.cyan);
     if (typeof onPerfect === 'function') onPerfect(r, r.stat.chain);
   } else if (grade === 2) {
     m.s = Math.max(vt, v * Math.min(1, cos2 + keepBonus)); r.stat.goods++;
-    sfx('land', 0.3); stamp('GOOD', COL.green, { wx: m.x, wy: m.y, size: 18, life: 0.7 }); fxDust(m.x, gy, 6, 2);
+    sfx('land', 0.3); fxDust(m.x, gy, 6, 2);
   } else if (grade === 1) {
     m.s = v * Math.min(1, Math.max(cos2, st.noLandPenalty ? 0.9 : 0.35) + keepBonus); r.stat.chain = 0; r.stat.oks++;
-    sfx('land', 0.6); if (!slam) stamp('OK', COL.amber, { wx: m.x, wy: m.y, size: 15, life: 0.6 }); fxDust(m.x, gy, 9, 2.5);
+    sfx('land', 0.6); fxDust(m.x, gy, 9, 2.5);
   } else {
     // ROUGH: bounce, -40% speed, hull damage 2 x (impact - 12)
     r.stat.chain = 0; r.stat.roughs++;
@@ -226,7 +225,7 @@ function landMech(r, gy) {
     m.airTime = 0; m.airStartX = m.x; m.diving = false;
     const dmg = P.roughDmgMul * (impact - P.roughDmgBase);
     if (dmg > 0) damageMech(r, dmg, 'under', true);
-    addTrauma(0.35); sfx('rough'); stamp('ROUGH', COL.red, { wx: m.x, wy: m.y, size: 20, life: 0.8 }); fxDust(m.x, gy, 14, 4); fxSparks(m.x, gy + 0.3, 8, 6);
+    addTrauma(0.35); sfx('rough'); fxDust(m.x, gy, 14, 4); fxSparks(m.x, gy + 0.3, 8, 6);
     if (typeof cockpitKick === 'function') cockpitKick(0, 8);
     if (nvn < 1.2) { m.s = nvt; m.grounded = true; }
     if (slam) doSlam(r, gy, Math.abs(m.vy));
