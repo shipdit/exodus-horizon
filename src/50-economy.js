@@ -9,14 +9,16 @@ const RES_PALETTES = [
   { scrap: '#FFFFFF', crude: '#BBBBBB', telemetry: '#888888', volt: '#DDDDDD', slag: '#666666' },   // high-contrast mono (shapes carry meaning)
 ];
 function RES_COL() { return RES_PALETTES[(state.save && state.save.settings.colorblind) || 0] || RES_PALETTES[0]; }
+const RES_BMP = {
+  scrap: ['.........', '.#######.', '#hhhhhho#', '#ooooo#o#', '#o#ooooo#', '#ooooooo#', '#sssssss#', '.#######.', '.........'],
+  crude: ['....#....', '...#o#...', '...#o#...', '..#hoo#..', '.#hooos#.', '.#oooos#.', '.#oooos#.', '..#sss#..', '...###...'],
+  telemetry: ['......###', '......#o#', '...####o#', '...#o##o#', '####o##o#', '#o##o##o#', '#o##o##o#', '#o##o##o#', '#########'],
+  volt: ['....###..', '...#hh#..', '..#ho#...', '.#ho####.', '.#ooooo#.', '.####os#.', '...#os#..', '..#ss#...', '..###....'],
+  slag: ['..#####..', '.#hoooo#.', '#hooooos#', '#oooooos#', '#oooooos#', '#oooooos#', '#ooooss#.', '.#ssss#..', '..####...'],
+};
 function resIcon(c, kind, x, y, s) { // distinct shapes so colour is never the only cue
-  c.fillStyle = RES_COL()[kind]; c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.lineJoin = 'round'; c.beginPath();
-  if (kind === 'scrap') { c.rect(x - s, y - s * 0.7, s * 2, s * 1.4); }
-  else if (kind === 'crude') { c.moveTo(x, y - s * 1.2); c.quadraticCurveTo(x + s * 1.2, y + s * 0.2, x, y + s); c.quadraticCurveTo(x - s * 1.2, y + s * 0.2, x, y - s * 1.2); }
-  else if (kind === 'telemetry') { c.moveTo(x - s, y + s * 0.8); c.lineTo(x - s * 0.3, y - s * 0.2); c.lineTo(x + s * 0.2, y + s * 0.3); c.lineTo(x + s, y - s); c.lineTo(x + s, y + s * 0.8); c.closePath(); }
-  else if (kind === 'volt') { c.moveTo(x, y - s * 1.2); c.lineTo(x + s * 0.9, y); c.lineTo(x, y + s * 1.2); c.lineTo(x - s * 0.9, y); c.closePath(); }
-  else { for (let i = 0; i < 6; i++) { const a = i * TAU / 6; if (i) c.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); else c.moveTo(x + s, y); } c.closePath(); }
-  c.fill(); c.stroke();
+  const col = RES_COL()[kind];
+  drawBmp(c, bmp('res' + kind + col, RES_BMP[kind], { '#': K.soot, o: col, h: shade(col, 0.45), s: shade(col, -0.35) }), x, y, s >= 9 ? 2 : 1);
 }
 
 // ---- upgrade lines: cost(L) = base * 1.55^L, effect(L) = max * (1 - 0.82^L) / (1 - 0.82^10) ----
@@ -75,7 +77,7 @@ function settleRun(r) {
   row('Siphon + barrels', 'crude', st.crude);
   row('Distance ' + Math.floor(st.dist) + ' m', 'telemetry', st.dist * T.perMeter);
   row('Airtime ' + st.airtime.toFixed(0) + ' s', 'telemetry', st.airtime * T.perAirSec);
-  row('PERFECT landings ×' + st.perfects + (r.launch === 'perfect' ? ' + ignition' : ''), 'telemetry', st.telePerfect + st.teleBonus);
+  row('Smooth landings ×' + st.perfects + (r.launch === 'perfect' ? ' + ignition' : ''), 'telemetry', st.telePerfect + st.teleBonus);
   row('Volt Cores recovered', 'volt', st.volt);
   row('Isotope Slag recovered', 'slag', st.slag);
   // distance milestones every 500 m (one time each)
@@ -115,8 +117,8 @@ function drawResources(c, x, y, cost) {
     if (!s.seen[k] && !DEV) { rr(c, xx, y, 84, 28, 6); c.fillStyle = 'rgba(255,255,255,0.06)'; c.fill(); txt(c, '?', xx, y, 84, 28, { size: 14, align: 'center', color: '#7A726A' }); xx += 90; continue; }
     rr(c, xx, y, 84, 28, 6); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fill();
     resIcon(c, k, xx + 14, y + 14, 6);
-    txt(c, fmt(s.res[k]), xx + 26, y, 52, 28, { size: 14, font: 'mono', align: 'right', color: COL.white });
-    txt(c, RES_SHORT[k], xx + 26, y + 1, 40, 10, { size: 9, color: RES_COL()[k], weight: 800 });
+    txt(c, fmt(s.res[k]), xx + 24, y + 10, 54, 18, { size: 13, font: 'mono', align: 'right', color: COL.white });
+    txt(c, RES_SHORT[k], xx + 26, y + 1, 52, 10, { size: 9, color: RES_COL()[k], weight: 800 });
     xx += 90;
   }
 }
@@ -197,7 +199,7 @@ function summaryDraw(c, r) {
   let tx = 84; for (const k of RES) { if (!tot[k]) continue; rr(c, tx, 382, 64, 24, 6); c.fillStyle = 'rgba(255,255,255,0.08)'; c.fill(); resIcon(c, k, tx + 12, 394, 5.5); txt(c, '+' + fmt(tot[k]), tx + 20, 382, 40, 24, { size: 13, font: 'mono', align: 'right', color: COL.white }); tx += 68; }
   // right column: stats, contracts, unlocks
   txt(c, 'RUN', 450, 110, 200, 20, { size: 13, weight: 900, color: COL.amber });
-  const st = r.stat, lines = [['Airtime', st.airtime.toFixed(1) + ' s'], ['PERFECTs (best chain)', st.perfects + '  (×' + st.bestChain + ')'], ['Longest glide', st.bestGlide.toFixed(0) + ' m'], ['Machines wrecked', String(st.kills)], ['Meteor Slams', String(st.slams)]];
+  const st = r.stat, lines = [['Airtime', st.airtime.toFixed(1) + ' s'], ['Smooth landings (best FLOW)', st.perfects + '  (×' + st.bestChain + ')'], ['Longest glide', st.bestGlide.toFixed(0) + ' m'], ['Machines wrecked', String(st.kills)], ['Meteor Slams', String(st.slams)]];
   for (let i = 0; i < lines.length; i++) { txt(c, lines[i][0], 454, 132 + i * 19, 250, 18, { size: 12, color: '#DED3BF', weight: 600 }); txt(c, lines[i][1], 700, 132 + i * 19, 180, 18, { size: 12, font: 'mono', align: 'right' }); }
   txt(c, 'CONTRACTS', 450, 232, 200, 20, { size: 13, weight: 900, color: COL.amber });
   for (let i = 0; i < S.con.length; i++) {

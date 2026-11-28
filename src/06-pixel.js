@@ -111,3 +111,22 @@ function drawSpr(c, cv, x, y, o) {
   c.save(); c.translate(Math.round(x), Math.round(y)); if (o.rot) c.rotate(o.rot); c.scale(o.flip ? -sc : sc, sc);
   c.drawImage(cv, -(o.ax == null ? cv.width / 2 : o.ax), -(o.ay == null ? cv.height / 2 : o.ay)); c.restore();
 }
+
+// ---- tiny hand-placed bitmaps (icons). rows: strings; pal maps a char to a colour; '.' is empty. ----
+const _bmp = new Map();
+function bmp(key, rows, pal) {
+  let cv = _bmp.get(key); if (cv) return cv;
+  cv = makeCanvas(rows[0].length, rows.length); const g = cv.getContext('2d');
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) { const col = pal[rows[y][x]]; if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); } }
+  _bmp.set(key, cv); return cv;
+}
+// Draw a bitmap centred on logical (cx, cy) at k art px per bitmap px, snapped to the art grid.
+function drawBmp(c, cv, cx, cy, k) {
+  k = Math.max(1, Math.round(k || 1)); const u = k / PIX.s, w = cv.width * u, h = cv.height * u, sm = c.imageSmoothingEnabled;
+  c.imageSmoothingEnabled = false; c.drawImage(cv, _snap(cx - w / 2), _snap(cy - h / 2), w, h); c.imageSmoothingEnabled = sm;
+}
+// Stepped half-disc hanging below y (awning scallops, bunting).
+function pxScallop(c, cx, y, r, col) {
+  const u = 1 / PIX.s, R = Math.round(r * PIX.s); c.fillStyle = col;
+  for (let j = 0; j < R; j += 2) { const hw = Math.round(Math.sqrt(R * R - j * j) / 2) * 2; c.fillRect(_snap(cx) - hw * u, _snap(y) + j * u, hw * 2 * u, 2 * u); }
+}

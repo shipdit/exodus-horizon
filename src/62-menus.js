@@ -89,7 +89,7 @@ MODES.summary = {
     if (r.prevBest > 0) { const gx = bx + bw * clamp(r.prevBest / best, 0, 1); c.fillStyle = COL.amber; c.fillRect(gx - 1.5, by - 5, 3, 22); txt(c, 'BEST', gx - 30, by + 16, 60, 14, { size: 10, align: 'center', color: COL.amber }); }
     if (r.newBest) txt(c, 'NEW BEST!', 280, 196, 400, 22, { size: 16, weight: 900, italic: true, align: 'center', color: COL.cyan });
     sumRow(c, 226, 'Airtime', r.stat.airtime.toFixed(1) + ' s');
-    sumRow(c, 250, 'PERFECT landings', r.stat.perfects + '  (best ×' + r.stat.bestChain + ')', COL.cyan);
+    sumRow(c, 250, 'Smooth landings', r.stat.perfects + '  (best ×' + r.stat.bestChain + ')', COL.cyan);
     sumRow(c, 274, 'Longest glide', r.stat.bestGlide.toFixed(0) + ' m');
     sumRow(c, 298, 'Meteor Slams', String(r.stat.slams));
     sumRow(c, 322, 'Rough landings', String(r.stat.roughs), r.stat.roughs ? COL.red : COL.white);
@@ -101,11 +101,11 @@ MODES.summary = {
 };
 function summaryTip(r) {
   const s = r.stat;
-  if (s.perfects === 0) return 'TIP: hold S in the air to dive, and touch down along a downslope for a PERFECT.';
+  if (s.perfects === 0) return 'TIP: hold S in the air to dive, and touch down along a downslope to keep your speed.';
   if (s.roughs > 2) return 'TIP: ROUGH landings come from hitting uphill faces. Dive early or jet over them.';
   if (s.overheats > 0) return 'TIP: coasting (release W) vents 12 heat per second. Eco mix cools too.';
   if (r.over === 'STALLED' && s.airtime < 6) return 'TIP: airtime burns no fuel. Jump-jets (SPACE) off a crest stretch every tank.';
-  if (s.bestChain >= 3) return 'TIP: every PERFECT in a chain pays more Telemetry and charges Steam Blowoff.';
+  if (s.bestChain >= 3) return 'TIP: every smooth landing in a row builds FLOW: more Telemetry, and it charges Steam Blowoff.';
   return 'TIP: Nitro (3) on climbs, Eco (1) on descents. Tap W to toggle Auto-Cruise.';
 }
 

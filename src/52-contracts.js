@@ -1,17 +1,17 @@
 // 52-contracts: three active contracts on the hangar board; finished ones pay out on the run summary and are replaced.
 // v(r) returns this run's progress value; cum:true accumulates across runs.
 const CONTRACTS = [
-  { id: 'c01', name: 'Clean Touchdown', desc: 'Land 3 PERFECTs in one run.', goal: 3, v: function (r) { return r.stat.perfects; }, rw: { telemetry: 20 } },
+  { id: 'c01', name: 'Clean Touchdown', desc: 'Stick 3 smooth downslope landings in one run.', goal: 3, v: function (r) { return r.stat.perfects; }, rw: { telemetry: 20 } },
   { id: 'c02', name: 'Scrap Run', desc: 'Wreck 6 machines in one run.', goal: 6, v: function (r) { return r.stat.kills; }, rw: { scrap: 20 } },
   { id: 'c03', name: 'First Tap', desc: 'Siphon 15 crude in one run.', goal: 15, v: function (r) { return r.stat.siphoned; }, rw: { crude: 15 } },
   { id: 'c04', name: 'Long Haul', desc: 'Reach 800 m.', goal: 800, v: function (r) { return r.stat.maxX; }, rw: { scrap: 24, telemetry: 10 } },
   { id: 'c05', name: 'Featherweight', desc: 'Spend 12 s airborne in one run.', goal: 12, v: function (r) { return r.stat.airtime; }, rw: { telemetry: 25 } },
-  { id: 'c06', name: 'Five Alive', desc: 'Land 5 PERFECTs in one run.', goal: 5, v: function (r) { return r.stat.perfects; }, rw: { telemetry: 35 } },
+  { id: 'c06', name: 'Five Alive', desc: 'Stick 5 smooth downslope landings in one run.', goal: 5, v: function (r) { return r.stat.perfects; }, rw: { telemetry: 35 } },
   { id: 'c07', name: 'Mine Sweeper', desc: 'Pass 600 m without tripping a mine.', goal: 600, v: function (r) { return r.stat.minesHit ? 0 : r.stat.maxX; }, rw: { scrap: 30 } },
   { id: 'c08', name: 'Cool Runnings', desc: 'Pass 700 m without overheating.', goal: 700, v: function (r) { return r.stat.overheats ? 0 : r.stat.maxX; }, rw: { scrap: 30, crude: 10 } },
   { id: 'c09', name: 'Thirsty Work', desc: 'Siphon 40 crude in one run.', goal: 40, v: function (r) { return r.stat.siphoned; }, rw: { crude: 30 }, bp: 'drum_tank' },
   { id: 'c10', name: 'Hammer Time', desc: 'Land 3 Meteor Slams in one run.', goal: 3, v: function (r) { return r.stat.slams; }, rw: { scrap: 40 } },
-  { id: 'c11', name: 'Chain Gang', desc: 'Chain a ×6 PERFECT.', goal: 6, v: function (r) { return r.stat.bestChain; }, rw: { telemetry: 50 } },
+  { id: 'c11', name: 'Chain Gang', desc: 'Build FLOW to ×6.', goal: 6, v: function (r) { return r.stat.bestChain; }, rw: { telemetry: 50 } },
   { id: 'c12', name: 'Sky Tag', desc: 'Fly into 2 drones or zeppelins in one run.', goal: 2, v: function (r) { return r.stat.skyHits; }, rw: { volt: 4 } },
   { id: 'c13', name: 'Eco Warrior', desc: 'Reach 1,800 m on Eco only.', goal: 1800, v: function (r) { return r.stat.ecoOnly ? r.stat.maxX : 0; }, rw: { crude: 60, telemetry: 30 } },
   { id: 'c14', name: 'Triple Crush', desc: 'Wreck 3 machines with one Meteor Slam.', goal: 3, v: function (r) { return r.stat.slamKillsBest; }, rw: { scrap: 60 }, bp: 'ram_plow' },

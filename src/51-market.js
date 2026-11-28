@@ -96,9 +96,8 @@ function drawVendor(c, x, y, t) {
   celBox(c, -46, 64, 92, 22, 10, '#241D1A'); for (let i = 0; i < 4; i++) celCircle(c, -32 + i * 21, 75, 6, COL.steel, { ink: 1.2 });
   // body + apron
   celBox(c, -42, -20, 84, 88, 8, '#C9A24B');
-  c.fillStyle = '#6B4A3A'; polyPath(c, [-30, 6, 30, 6, 34, 66, -34, 66]); c.fill(); ink(c, 2);
-  c.fillStyle = '#8A6248'; c.fillRect(-18, 30, 36, 18); c.strokeStyle = COL.ink; c.lineWidth = 1.5; c.strokeRect(-18, 30, 36, 18);
-  c.strokeStyle = COL.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(-30, 6); c.lineTo(-20, -18); c.moveTo(30, 6); c.lineTo(20, -18); c.stroke();
+  celBox(c, -33, 6, 66, 60, 0, '#6B4A3A'); celBox(c, -18, 30, 36, 18, 0, '#8A6248');
+  c.fillStyle = COL.ink; c.fillRect(-27, -18, 3, 24); c.fillRect(24, -18, 3, 24); // apron straps
   // arms
   const wave = vend.mood === 'happy' ? Math.sin(vend.t * 14) * 0.5 : vend.mood === 'sad' ? 0.9 : 0.2 + (mo ? Math.sin(t * 1.5) * 0.08 : 0);
   for (let s2 = -1; s2 <= 1; s2 += 2) { c.save(); c.translate(s2 * 44, 0); c.rotate(s2 * (vend.mood === 'happy' ? -1.6 - wave : wave)); celBox(c, -7, 0, 14, 44, 6, COL.steel); celCircle(c, 0, 48, 8, '#5E5852'); c.restore(); }
@@ -109,12 +108,12 @@ function drawVendor(c, x, y, t) {
   c.fillStyle = COL.cyan;
   for (let s2 = -1; s2 <= 1; s2 += 2) {
     const px = s2 * 13 + ex, py = -54 + ey;
-    if (vend.mood === 'happy') { c.strokeStyle = COL.cyan; c.lineWidth = 3; c.beginPath(); c.arc(px, py + 3, 6, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
+    if (vend.mood === 'happy') { c.fillRect(_snap(px - 6), _snap(py), 3, 3); c.fillRect(_snap(px - 3), _snap(py - 3), 6, 3); c.fillRect(_snap(px + 3), _snap(py), 3, 3); }
     else if (vend.mood === 'sad') c.fillRect(px - 6, py, 12, 3);
     else if (((t * 0.6) % 4) < 0.1) c.fillRect(px - 6, py, 12, 2);
-    else { c.beginPath(); c.arc(px, py, 6, 0, TAU); c.fill(); }
+    else { c.fillRect(_snap(px - 4.5), _snap(py - 6), 9, 12); c.fillRect(_snap(px - 6), _snap(py - 4.5), 12, 9); c.fillStyle = '#E8FFFB'; c.fillRect(_snap(px - 3), _snap(py - 4.5), 3, 3); c.fillStyle = COL.cyan; }
   }
-  c.strokeStyle = COL.ink; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, -78); c.lineTo(0, -92); c.stroke(); celCircle(c, 0, -95, 4.5, vend.mood === 'happy' ? COL.green : COL.amber, { ink: 1.5 });
+  c.fillStyle = COL.ink; c.fillRect(-1.5, -92, 3, 14); celCircle(c, 0, -95, 4.5, vend.mood === 'happy' ? COL.green : COL.amber, { ink: 1.5 });
   c.restore();
 }
 
@@ -128,7 +127,8 @@ MODES.market = {
     c.fillStyle = '#2E2622'; c.fillRect(0, 0, CFG.W, CFG.H);
     for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#9C4E28' : '#DED3BF'; c.fillRect(i * 80, 46, 80, 34); }
     c.fillStyle = COL.ink; c.fillRect(0, 80, CFG.W, 3);
-    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#7A3B22' : '#BDB3A4'; c.beginPath(); c.arc(i * 80 + 40, 82, 40, 0, Math.PI); c.fill(); }
+    for (let i = 0; i < 12; i++) { pxScallop(c, i * 80 + 40, 82, 40, K.soot); pxScallop(c, i * 80 + 40, 82, 37, i % 2 ? '#7A3B22' : '#BDB3A4'); }
+    for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(20,16,14,' + (0.10 + hash2(i, 9) * 0.16) + ')'; c.fillRect(_snap(hash2(i, 3) * CFG.W), _snap(48 + hash2(i, 5) * 60), 3 + ((hash2(i, 7) * 4) | 0) * 1.5, 1.5); } // grime streaks
     c.fillStyle = '#4A4440'; c.fillRect(0, 440, CFG.W, 100); c.fillStyle = '#5E5852'; c.fillRect(0, 440, CFG.W, 6);
     c.fillStyle = 'rgba(30,26,36,0.88)'; c.fillRect(0, 0, CFG.W, 44); c.fillStyle = COL.amber; c.fillRect(0, 44, CFG.W, 2);
     txt(c, 'SALVAGE MARKET', 14, 6, 240, 32, { size: 20, weight: 900, italic: true });
