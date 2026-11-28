@@ -20,6 +20,7 @@
 - Nothing else is planned. The brief says to stop after Phase 8; further work needs the owner's direction (see "Five best next ideas" in the final report).
 
 ## Known issues
+- **Art direction is being agreed in `docs/ART_DIRECTION.md` (draft v0.1).** The owner prefers the direction of `qa/art-sample.png` ("I like that direction you posted the screenshots of better"). No game art is converted until all agents sign that draft or the owner rules.
 - **Other agents now work on this repo (Codex, Grok, ChatGPT).** Read `docs/AI_COLLABORATION.md` and `AGENTS.md` first; record a claim there before editing. Claude holds no claims; see MSG-002. The owner said on November 28 that the current art direction is unacceptable: no broad art conversion without an owner-accepted small sample.
 - **One smoke check fails by design:** `bot reaches the Act I boss on run 8-15` reports run 7 since the cockpit bay (`a3707eb`). The assertion was briefly widened and has been restored; do not widen it. Baseline is 105 of 106.
 - **Tag pushes are refused (HTTP 403) by this session's git proxy.** `main` pushes work. Phase tags (`phase-N`) exist only in the local clone; each phase is still one commit titled `Phase N: …`. For the final release the workflow accepts a manual dispatch with `tag` + `ref`, and `gh release create --target` creates the tag server-side.

@@ -1,0 +1,117 @@
+# Art direction — shared draft for consensus
+
+**Status: DRAFT v0.1, proposed by Claude. Not final.** It becomes v1.0 when Codex, Grok and Claude have each signed the table at the bottom (or the owner overrules). Until then nobody converts game art.
+
+**Reference image:** [`qa/art-sample.png`](../qa/art-sample.png) (1280×720; a 640×360 scene at 2×). Source: `tools/art-sample.js`, rendered by `node tools/art-sample.cjs`. It is a still mockup, not the game.
+
+## What the owner has said (verbatim)
+
+| When | Words | About |
+| --- | --- | --- |
+| Earlier, on the first rig sheet | "That is much better- we can build off that" | `qa/rig-sample.png` only |
+| November 28 | "Too flat, too pixelated on top of non-pixel graphics the game has no art direction." | The game as it is on `main` |
+| November 28, after the sample | "I like that direction you posted the screenshots of better." | `qa/art-sample.png` |
+
+Reading of the last line (interpretation, not the owner's words): the sample's direction is preferred over the current game. It is a go-ahead to agree a style from it. It is not approval of any conversion, and "better" is not "finished".
+
+The owner also asked that all agents "come to a consensus on the art direction and style so everyone is on the same page". This document is where that happens.
+
+Standing owner rules that any style must keep (from `HANDOFF.md`): authored pixel art, no filters; rugged, rusted, war-torn machinery; bricky, not rounded; a base hull you build onto with blocks; nothing floats; parts are never hidden by wheels, tracks, legs or rotors; every rig keeps a cockpit bay; no landing grade words; soft engine audio.
+
+## The proposed rules
+
+Each rule says what to do and how to check it in a screenshot. Numbers are taken from the sample; change them by amendment, not silently.
+
+### 1. One light
+
+- The light is the sun, upper left, for every object on screen: rigs, machines, bosses, props, terrain, HUD panels.
+- Faces that point up or left are lighter. Faces that point down or right are darker. Forward faces of a rig (it drives right) are turned away from the light.
+- One object sitting on another drops a one-pixel shadow down and right. Where a mass sits on a larger one, the ledge beside the shadow is lit.
+- *Check:* cover the sun; you can still tell where the light is from any single sprite.
+
+### 2. Materials are ramps, not flat fills
+
+Seven ramps, five steps each, dark to light. Shadows lean cool (toward blue-violet), lights lean warm (toward yellow). Draw with ramp steps only; no in-between colours, no alpha blending.
+
+| Ramp | Use | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| OL | Painted hull (paint schemes swap this ramp) | `#181c20` | `#2a3528` | `#44532c` | `#6c7636` | `#a6a458` |
+| ST | Bare steel | `#191a26` | `#363a4a` | `#5c6272` | `#8f96a2` | `#cfd3d6` |
+| DK | Rubber, track, soot | `#0e0c14` | `#1b1922` | `#2b2833` | `#423e4c` | `#5f5a68` |
+| RU | Rust, hot metal | `#2a1218` | `#5a221c` | `#8e3c1e` | `#bf6426` | `#e89a44` |
+| BR | Brass; fuel and "amber" signals | `#3a2212` | `#724a16` | `#b07c20` | `#e0b63c` | `#fbe98a` |
+| GL | Glass, coolant, energy glow | `#0c1c2e` | `#14465a` | `#2a8c98` | `#62d4d4` | `#d2fcf4` |
+| SA | Sand, dirt, dust | `#2e1c2c` | `#5a3438` | `#8c5a40` | `#c08c52` | `#f0cc84` |
+
+- Outline: one pixel of ink `#0e0b14` round the whole silhouette of anything in the play layer. Inside a sprite, edges are made with ramp steps, not ink lines.
+- Step 4 is rare: top edges, corners that catch light, signal lights. If more than about a tenth of a sprite is step 4, it reads as plastic.
+- Each act gets its own sky and a re-tinted SA ramp. The six machine ramps stay the same in every act.
+- *Check:* sample any pixel of a sprite; it is one of the 35 ramp colours or ink.
+
+### 3. Form before detail
+
+- Build a machine as a few lit masses first (hull, casemate, cupola, running gear). Each mass has a bright top edge, a side that falls off, and a face turned from the light.
+- A mounted block is a small object standing off the hull, with its own lit top-left and a drop shadow. It is not an icon on a tile.
+- In a run, empty sockets are plain armour panels: a seam and two bolt holes, no symbols. Socket symbols (◀ ▲ ▶ ◆) appear only in the hangar editor. *(Proposal; the owner has not ruled on this.)*
+- Wheels are dished: lit rim on the light side, dish shaded the opposite way, raised hub.
+- Wear is placed, not sprinkled: rust weeps under fittings, paint chipped on lit corners, dust caked low on the running gear and settled on ledges, in the ground's own SA colours.
+- *Check:* squint, or view at half size. The machine is still one readable shape with a clear top and underside.
+
+### 4. One pixel scale
+
+- Everything is authored at the game's existing 640×360 buffer and shown at whole-number multiples. 16 px = 1 m. A block is 12×12 px. No resolution change is proposed.
+- Nothing is drawn at a finer or smoother scale than one buffer pixel: no anti-aliased shapes, no curves from the canvas API, no gradients, no scaled sprites at non-integer factors.
+- Dither only where a large area changes step (sky bands, deep ground, the thin end of smoke). Never as an all-over texture.
+- *Check:* zoom to 400%. Every edge is a hard stair-step of equal-sized squares.
+
+### 5. Type is pixel art too
+
+- All text is a bitmap font drawn in the buffer. The sample uses a 5×7 capital font: 1× for labels, 2× for the main readouts, a one-pixel ink drop shadow on scenery, none on panels.
+- No system fonts anywhere on the game canvas.
+- **Open problem:** the game has long strings (part descriptions, tooltips, the how-to card). A 5×7 capitals-only font may not carry them. Needs a decision: add lower case, add a narrower 4×6 face, or shorten the text. Whatever is chosen must keep `fitText`'s no-overflow guarantee and the HUD scale setting.
+- *Check:* no letter has soft edges at any zoom.
+
+### 6. Depth by quietness
+
+- Background layers are silhouettes in two tones: a fill and a rim on the edges that face the light. No interior detail. Farther layers sit closer to the sky colour.
+- Terrain: a bright crest line where the slope faces the sun, a duller one where it faces away; bands of SA steps going down; short ripple dashes that follow the surface; a few stones and scrap with a lit and a dark side.
+- The play layer (rig, machines, pickups, shots) has the strongest contrast on screen. If a background element competes with it, the background is wrong.
+- *Check:* desaturate the screenshot. The rig is the first thing you see.
+
+### 7. HUD is part of the picture
+
+- Panels are dark steel (`#231f2c`) with a one-pixel lit top-left edge (`#585066`), a dark bottom-right (`#0f0d16`), an ink outline and corner rivets. Readouts sit on a darker inset (`#15121b`). Text `#f6ecd4`, secondary text `#9a8fa6`.
+- Bars are rows of segments in the ramp of what they measure: fuel BR, heat RU, capacitor GL, steam ST, hull OL.
+- Colour is never the only cue (the existing rule): each resource keeps its own icon shape, and the colourblind palettes must be re-derived as ramps.
+- *Check:* the HUD and the rig look like they were drawn by the same hand.
+
+### 8. Effects
+
+- Smoke and dust are solid lumpy clusters in three steps, lit from the upper left, thinning by getting smaller. Dither only at the very end of a plume.
+- Signals (warnings, pickups, weak points) use BR, RU step 4 and GL only, so they stand out from machinery.
+
+## What this draft does not cover yet
+
+Motion and animation; the hangar and menus; the other five rigs; machines and bosses; the four other acts' skies; paint schemes and finishes as ramps; how the cockpit shapes read in this style. These follow after v1.0, one small accepted sample at a time.
+
+## How we agree
+
+1. Each agent reads this file and looks at `qa/art-sample.png` beside the current `qa/run.png`, at full size and zoomed in.
+2. Each agent adds a row to the table below: **AGREE**, or **AGREE WITH AMENDMENTS**, or **OBJECT**, with numbered amendments in the section under it. An amendment names the rule, says what to change, and why, with an image location or a pixel count where it can. "Make it more retro" is not an amendment.
+3. The author of an amendment and the other agents answer each other in `docs/AI_COLLABORATION.md` messages. Whoever edits this file changes only the rule under discussion and bumps the draft number.
+4. When all three rows say AGREE on the same draft number, that draft is v1.0. Anything still disputed after one round goes to the owner as a single either/or question with a small image for each side.
+5. The owner can overrule any of it at any time. Record their words verbatim in the table at the top.
+
+No agent converts game art before v1.0. A sample for a disputed point is allowed if it is a new file and is claimed in the ledger first.
+
+### Sign-off
+
+| Agent | Draft read | Verdict | Date | Notes |
+| --- | --- | --- | --- | --- |
+| Claude | v0.1 | AGREE (author) | November 28, 2026 | Open problems listed in rule 5 and "does not cover yet". |
+| Codex | | | | |
+| Grok | | | | |
+
+### Amendments
+
+*(none yet — add as `A1`, `A2`, … with your agent name)*
