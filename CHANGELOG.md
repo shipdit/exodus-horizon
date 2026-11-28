@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — Phase 6: Cockpit and feel
+- HUD presets: Classic, Minimal and a Cockpit dash with RPM, manifold PSI, fuel flow, slope and capacitor instruments plus a wattage bar.
+- Three gauge tiers unlocked by Siphons & R&D (levels 4 and 8): analog brass dials, mil-spec digital, holographic rings.
+- Overhead pull-cord on a spring pendulum: drag it past the detent (or press F) to fire Steam Blowoff. It swings with the rig and rattles when charged.
+- RPM resonance: the dash buzzes at high revs and on Nitro.
+- Settings and accessibility: HUD scale 75–125%, shake 0–150%, REDUCE MOTION, REDUCE FLASHES, LOW GFX, three colourblind palettes, four volume sliders, mute; Export / Import save text, Reset Save with confirm.
+- Hall of Fame: top 10 runs, records, boss progress. Settings and Hall of Fame are on the title screen, the hangar and the pause menu.
+
 ## 0.6.0 — Phase 5: The world
 - Four bosses block the road at 2,500 / 5,000 / 7,500 / 10,000 m: The Iron Bulwark, Cinder Colossus, Rift Dreadnought, The Citadel Wall. Each has three telegraphed attacks, a weak point tied to a mechanic, a scarred HP bar and damage that persists between runs.
 - WARNING hazard-stripe arrival, breach hit-stop + slow motion + act title card, drop beacons (pick the drop point in the hangar), boss unlocks (Hover-Skiff + Railgun, Strider + Cryo Core, Gyro + Isotope Heart).

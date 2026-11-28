@@ -49,9 +49,10 @@ function uiSlider(c, id, label, x, y, w, h, v, min, max, o) {
   celCircle(c, tx + tw * f, y + h / 2, 8, COL.white);
   txt(c, o.fmt ? o.fmt(v) : Math.round(v * 100) + '%', tx + tw + 8, y, 44, h, { size: 13, font: 'mono', align: 'right', color: COL.cyan });
   const ui = state.ui;
-  if (input.mouse.pressed && !input.mouse.used && inBox(tx - 10, y, tw + 20, h)) { ui.drag = id; input.mouse.used = true; }
+  let fresh = false;
+  if (input.mouse.pressed && !input.mouse.used && inBox(tx - 10, y, tw + 20, h)) { ui.drag = id; input.mouse.used = true; fresh = true; }
   if (ui.drag === id) {
-    if (!input.mouse.down) { ui.drag = null; return null; }
+    if (!input.mouse.down) { ui.drag = null; if (!fresh) return null; } // a quick click still sets the value
     let nv = min + clamp((input.mouse.x - tx) / tw, 0, 1) * (max - min);
     if (o.step) nv = Math.round(nv / o.step) * o.step;
     return nv;

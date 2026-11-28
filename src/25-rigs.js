@@ -213,7 +213,7 @@ const _ma = { t: 0, rot: 0, spin: 0, ang: 0, air: false, footY: null };
 function drawMech(c, r, sx, sy, z) { // sx,sy = logical screen position of the pivot (hull-bottom centre); z = logical px per metre
   const m = r.mech, st = r.stats, ch = st.chassis;
   m.sus = damp(m.sus, 0, 9, 1 / 60);
-  const sq = motionOK() ? Math.round(m.sus * 2) : 0, air = !m.grounded;
+  const sq = motionOK() ? Math.round(m.sus * 2) : 0, air = !m.grounded; state.debug.sq = sq;
   m.rotorA = (m.rotorA || 0) + (ch === 'gyro' ? (m.thrusting ? 0.9 : air ? 0.6 : 0.35) : 0);
   _ma.t = state.t; _ma.rot = m.wheelRot; _ma.spin = m.rotorA; _ma.ang = Math.round(m.ang * 24) / 24; _ma.air = air;
   _ma.footY = (RIGS[ch].legs && !air) ? function (dxm) { return m.y - terrainH(m.x + dxm); } : null;

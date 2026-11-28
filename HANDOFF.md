@@ -10,10 +10,10 @@
 - Phase 3: combat. Turrets, 6 Act I machines, siphon, outposts, loot, part damage + repair. Smoke gate p3 passes (bot: 24 kills, 1 tanker drained in 90 s).
 - Phase 4: progression. Resources, 12 upgrade lines, market, contracts, milestones, reward summary, balance bot. Smoke gates p4 pass.
 - Phase 5: the world. Chasms + winch rescue, thermals, geysers, EM storms, Latchers, Storm Spires, Act V tiers and six mutators, four bosses (persistent HP, three telegraphed attacks each, weak points, WARNING intro, breach card, drop beacons, chassis/part unlocks), hangar drop-point selector. Smoke gates p5 pass (maxed rig breaches the bosses in 8 / 31 / 100 / 94 s).
+- Phase 6: cockpit and feel. HUD presets (Classic / Minimal / Cockpit), three gauge tiers (analog brass, mil-spec digital, holographic), overhead pull-cord for Steam Blowoff, RPM resonance, settings + accessibility drawer (persisted; Export / Import / Reset), Hall of Fame. Smoke gates p6 pass (under REDUCE MOTION shake, jitter, zoom, squash and cord all measure 0).
 - Owner-directed overhauls (see DECISIONS): retro pixel art pipeline + gritty palette; six bare-frame chassis with shaped grids; bricky plating; nothing floats.
 
 ## Next
-- Phase 6: cockpit and feel (HUD presets, gauge tiers, pull handle, accessibility drawer, Hall of Fame, settings with Reset / Export / Import).
 - Phase 7: content (paints and finishes UI, 20 feats, elite variants, easter eggs, regulator console).
 - Phase 8: polish, `docs/FINAL_REPORT.md`, tag `v0.9.0` through the release workflow's manual dispatch (tag pushes are refused here), one Pages deploy.
 

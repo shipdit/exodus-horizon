@@ -70,3 +70,10 @@ One line each, with why. Newest at the bottom.
 - **Outpost fuel is small and fades per stop** (`[9,18,22,26,30]`, ×0.72 each stop in a run) to stop the fuel loop the balance bot found.
 - **Balance gate "reached"** now means entering the boss arena (the boss stands ~9 m short of the boundary).
 
+## Phase 6
+- **The HUD stays on the main canvas** (crisp text, device-pixel bevels); dials and the cord use the integer painter in device pixels through `hudDev`, so they are hard-edged without being upscaled art.
+- **Cockpit preset keeps the Classic top-left panel** and adds a full-width dash; the dash scales about the bottom centre with HUD scale.
+- **Pull-cord input** sets `input.pull`, read once by `buildCtl` as a blowoff press. The cord is visual-only and never feeds the sim otherwise.
+- **REDUCE MOTION gate is measured, not asserted:** `motionProbe` records the values the renderer actually used each frame (`state.debug.motion`); the smoke test also checks they are non-zero with motion on.
+- **Export / Import** use the clipboard when available and fall back to a browser prompt box; no DOM is added to the page.
+

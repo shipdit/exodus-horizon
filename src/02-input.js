@@ -85,7 +85,7 @@ function buildCtl() {
   ctl.jet = key('Space');
   if (hit('Digit1')) ctl.mix = 0; if (hit('Digit2')) ctl.mix = 1; if (hit('Digit3')) ctl.mix = 2;
   if (hit('KeyQ')) ctl.mix = (ctl.mix + 2) % 3; if (hit('KeyE')) ctl.mix = (ctl.mix + 1) % 3;
-  ctl.blowoff = key('KeyF');
+  ctl.blowoff = key('KeyF') || !!input.pull; input.pull = false; // the overhead cord sets input.pull
 }
 function applyPolicyCtl(o) {
   ctl.throttle = !!o.throttle; ctl.down = !!o.down; ctl.pitch = o.pitch || 0; ctl.jet = !!o.jet;

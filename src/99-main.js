@@ -23,6 +23,7 @@ function frame(now) {
 
   const mode = MODES[state.mode];
   const modal = !!state.ui.overlay; input.block = modal; // a modal overlay swallows input meant for the screen under it
+  loop.frameDt = dt;
   if (state.mode === 'run' && !state.paused) {
     buildCtl();
     loop.acc += dt * loop.timeScale;

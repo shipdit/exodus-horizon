@@ -19,6 +19,10 @@ function check(name, ok, detail) {
 
 const gates = [];
 function gate(name, fn) { gates.push({ name, fn }); }
+// logical (960x540) -> page coordinates for real mouse input
+let _sc = null;
+async function scale(page) { _sc = await page.evaluate(() => { const c = document.getElementById('game').getBoundingClientRect(); return { x: c.left, y: c.top, s: c.width / 960 }; }); }
+function P(x, y) { return [_sc.x + x * _sc.s, _sc.y + y * _sc.s]; }
 
 // ---------- Phase 0 ----------
 gate('p0 boot', async (page) => {
@@ -281,6 +285,57 @@ gate('p5 boss damage persists, breach unlocks', async (page) => {
   });
   check('damage dealt is kept after the run ends', d.saved < d.max && d.saved > 0 && Math.abs(d.again - d.saved) <= 1, JSON.stringify(d));
   check('breach saves, unlocks a drop beacon, the Hover-Skiff and the Railgun', d.dead && d.beacon >= 2 && d.skiff && d.rail, JSON.stringify(d));
+});
+
+// ---------- Phase 6 ----------
+gate('p6 settings: every option toggles, persists across a reload and works', async (page) => {
+  await scale(page);
+  await page.evaluate(() => { const E = window.__EH; E.save.reset(); const S = E.state.save.settings; Object.assign(S, { hud: 'classic', hudScale: 1, shake: 1, reduceMotion: false, reduceFlashes: false, lowGfx: false, colorblind: 0, master: 0.7, music: 0.4, sfx: 0.8, engine: 0.6, mute: false, musicOn: true }); E.save.write(); E.goto('hangar'); E.ui.open('settings'); });
+  await page.waitForTimeout(150);
+  const click = async (x, y) => { await page.mouse.click(...P(x, y)); await page.waitForTimeout(60); };
+  await click(118 + 108 + 2 * 78 + 30, 109);            // HUD preset: COCKPIT
+  await click(248 + 158 * 0.2, 145);                    // HUD scale -> ~85%
+  await click(248 + 158 * 0.9, 175);                    // shake -> ~135%
+  await click(300, 210); await click(300, 240); await click(300, 270);   // reduce motion, reduce flashes, low gfx
+  await click(118 + 86 + 40, 331);                      // palette: RED-GREEN
+  await click(586 + 204 * 0.25, 137); await click(586 + 204 * 0.6, 165); await click(586 + 204 * 0.5, 193); await click(586 + 204 * 0.3, 221); // master, music, sfx, engine
+  await click(700, 254); await click(700, 284);         // mute, music off
+  await page.waitForTimeout(120);
+  const want = (S) => S.hud === 'cockpit' && S.hudScale < 0.95 && S.shake > 1.2 && S.reduceMotion && S.reduceFlashes && S.lowGfx && S.colorblind === 1 && S.master < 0.4 && S.music > 0.5 && S.sfx < 0.6 && S.engine < 0.4 && S.mute && !S.musicOn;
+  const a = await page.evaluate(() => window.__EH.state.save.settings);
+  check('every option changed through the drawer', want(a), JSON.stringify(a));
+  await page.reload(); await page.waitForFunction(() => window.__EH && window.__EH.state.mode !== 'boot');
+  const b = await page.evaluate(() => window.__EH.state.save.settings);
+  check('options persist across a reload', want(b), JSON.stringify(b));
+  // they work: preset drawn, flashes capped, palette swapped, and nothing moves under REDUCE MOTION
+  await page.evaluate(() => { const E = window.__EH; E.launch('standard'); E.auto('bot'); E.ui.motion(true); });
+  for (let i = 0; i < 6; i++) { await page.waitForTimeout(400); await page.evaluate(() => { const E = window.__EH, r = E.state.run; if (r && !r.over) { E.dev.damage(6, 'front'); r.mech.blow = 100; E.input({ mix: 2 }); } }); }
+  const w = await page.evaluate(() => { const E = window.__EH; return { p: E.ui.probe(), m: E.ui.motion() }; });
+  check('COCKPIT preset is the one drawn', w.p.hud === 'cockpit', w.p.hud);
+  check('REDUCE FLASHES caps flashes at 35%', w.p.flash <= 0.351, w.p.flash);
+  check('colourblind palette applies', w.p.scrapCol === '#DDDDDD', w.p.scrapCol);
+  check('REDUCE MOTION: shake, jitter, zoom, squash and the cord all measure zero', w.m && w.m.shake === 0 && w.m.jitter === 0 && w.m.zoom === 0 && w.m.squash === 0 && w.m.cord === 0, JSON.stringify(w.m));
+  await page.screenshot({ path: path.join(QA, 'cockpit.png') });
+  // and with motion back on the same probe moves, so the zero above is not vacuous
+  await page.evaluate(() => { const E = window.__EH, S = E.state.save.settings; S.reduceMotion = false; S.reduceFlashes = false; S.lowGfx = false; S.mute = false; S.hud = 'classic'; S.hudScale = 1; S.shake = 1; S.colorblind = 0; E.launch('standard'); E.auto('bot'); E.ui.motion(true); });
+  for (let i = 0; i < 5; i++) { await page.waitForTimeout(400); await page.evaluate(() => { const E = window.__EH, r = E.state.run; if (r && !r.over) E.dev.damage(6, 'front'); }); }
+  const m2 = await page.evaluate(() => window.__EH.ui.motion());
+  check('with motion on, shake and the cord do move', m2 && m2.shake > 0 && m2.cord > 0, JSON.stringify(m2));
+});
+gate('p6 pull-cord fires Steam Blowoff, gauge tiers, Hall of Fame', async (page) => {
+  await scale(page);
+  await page.evaluate(() => { const E = window.__EH; E.state.save.settings.hud = 'classic'; E.input(null); E.launch('standard'); E.auto(null); E.step(240); E.state.run.mech.blow = 100; });
+  await page.waitForTimeout(200);
+  await page.mouse.move(...P(916, 82)); await page.mouse.down(); await page.mouse.move(...P(916, 100), { steps: 4 }); await page.mouse.move(...P(916, 122), { steps: 4 }); await page.waitForTimeout(120); await page.mouse.up(); await page.waitForTimeout(150);
+  const d = await page.evaluate(() => { const r = window.__EH.state.run; return { blowT: r.mech.blowT, blow: r.mech.blow, n: r.stat.blowoffs }; });
+  check('dragging the cord past its detent fires the blowoff', d.n === 1 && d.blowT > 0, JSON.stringify(d));
+  const t = await page.evaluate(() => { const E = window.__EH, u = E.state.save.upgrades, out = []; E.ui.tier(null); for (const L of [0, 4, 8]) { u.rnd = L; out.push(E.ui.tier(null)); } u.rnd = 0; return out; });
+  check('gauge tiers unlock at R&D 4 and 8', t.join() === '0,1,2', t.join());
+  await page.evaluate(() => { const E = window.__EH; E.dev.wreck(); E.step(10); E.goto('hangar'); E.ui.open('fame'); });
+  await page.waitForTimeout(200); await page.screenshot({ path: path.join(QA, 'fame.png') });
+  const f = await page.evaluate(() => { const E = window.__EH; const o = E.state.ui.overlay; return { kind: o && o.kind, runs: E.state.save.records.runs.length }; });
+  check('Hall of Fame opens and lists runs', f.kind === 'fame' && f.runs >= 1, JSON.stringify(f));
+  await page.evaluate(() => { window.__EH.ui.open(null); });
 });
 
 // GATES-INSERT (later phases append above the final checks)

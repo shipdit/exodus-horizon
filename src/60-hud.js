@@ -1,4 +1,4 @@
-// 60-hud: in-run HUD. Classic preset here; Minimal and Cockpit presets join in Phase 6.
+// 60-hud: in-run HUD. Classic preset and shared pieces here; Minimal, Cockpit and the pull-cord are in 61-cockpit.
 function hudBar(c, x, y, w, h, frac, col, label, val, o) {
   o = o || {};
   txt(c, label, x, y, 44, h, { size: 11, weight: 800, color: COL.white, stroke: COL.ink, strokeW: 3 });
@@ -87,7 +87,7 @@ function drawHudClassic(c, r) {
   c.save(); c.translate(CFG.W - 12, CFG.H - 12); c.scale(sc, sc); drawGridMapAt(c, r); c.restore();
   if (r.combo > 1 && r.time - r.comboAt < CFG.COMBAT.comboTime) txt(c, 'KILL ×' + r.combo, CFG.W / 2 - 100, 36, 200, 20, { size: 15, italic: true, weight: 900, align: 'center', color: COL.amber, stroke: COL.ink, strokeW: 4 });
   // chain
-  if (r.stat.chain > 1) txt(c, 'FLOW ×' + r.stat.chain, CFG.W / 2 - 100, 12, 200, 26, { size: 20, italic: true, weight: 900, align: 'center', color: COL.cyan, stroke: COL.ink, strokeW: 5 });
+  if (r.stat.chain > 1 && !(r.boss && r.boss.seen && !r.boss.dead)) txt(c, 'FLOW ×' + r.stat.chain, CFG.W / 2 - 100, 12, 200, 26, { size: 20, italic: true, weight: 900, align: 'center', color: COL.cyan, stroke: COL.ink, strokeW: 5 });
   // altitude tag when the ground has left the screen
   const alt = m.y - st.rideH - terrainH(m.x);
   if (!m.grounded && alt > 14) txt(c, 'ALT ' + alt.toFixed(0) + ' m', SX(cam.mx) - 50, clamp(SY(cam.my) + 34, 40, CFG.H - 60), 100, 16, { size: 12, font: 'mono', align: 'center', color: COL.white, stroke: COL.ink, strokeW: 3 });
@@ -100,7 +100,11 @@ function drawRunHints(c, r) {
 }
 function drawHud(c, r) {
   if (state.ui.hideHud) return;
-  drawHudClassic(c, r);
+  const preset = state.save.settings.hud, fdt = Math.min(0.05, loop.frameDt || 1 / 60);
+  hudEngine(r, fdt);
+  if (preset === 'minimal') drawHudMinimal(c, r); else if (preset === 'cockpit') drawHudCockpit(c, r); else drawHudClassic(c, r);
+  if (preset !== 'minimal') drawPullHandle(c, r, fdt); // hidden in MINIMAL
+  motionProbe(r); state.debug.hudPreset = preset || 'classic';
   drawRunHints(c, r);
   if (r.over) {
     const a = clamp(r.overT * 3, 0, 1);
