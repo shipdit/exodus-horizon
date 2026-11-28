@@ -8,9 +8,9 @@ function gridStep() { return Math.min(4, Math.ceil(gridLevel() / 2)); }
 function gridL(G) { return chassisLayout(G.ch, gridStep()); }
 function cellT(L, x, y) { return (y >= 0 && y < L.H && x >= 0 && x < L.W) ? L.t[y][x] : null; }
 function inGrid(G, x, y) { return !!cellT(gridL(G), x, y); }
-function isRing(G, x, y) { const L = gridL(G); return !!cellT(L, x, y) && (x === 0 || y === 0 || x === L.W - 1 || y === L.H - 1); } // an outer-edge cell
+function isRing(G, x, y) { const L = gridL(G), t = cellT(L, x, y); return !!t && t !== 'i'; } // a special mount
 
-function gridNew(ch) { const L = chassisLayout(ch, gridStep()); return { v: 3, ch: ch, w: L.W, parts: [{ id: 'core', x: L.core[0], y: L.core[1], rot: 0 }] }; }
+function gridNew(ch) { return { v: 4, ch: ch, parts: [{ id: 'core', x: -9, y: -9, rot: 0 }] }; } // the Command Core is the cockpit: part 0, no block
 function gridOcc(G, skip) { // [y][x] -> part index or -1
   const L = gridL(G), occ = [];
   for (let y = 0; y < L.H; y++) { const row = []; for (let x = 0; x < L.W; x++) row.push(-1); occ.push(row); }
@@ -21,20 +21,19 @@ function gridOcc(G, skip) { // [y][x] -> part index or -1
   }
   return occ;
 }
-// Placement rules, kept to what you can see: any part fits any free cell, except
-// thrusters bolt to the REAR edge, plows to the FRONT edge, fins and wings to the TOP edge.
-// Returns { ok, reason, cells:[[x,y,bad]] } for placing id at x,y (top-left of its rotated box).
+// Placement rules: a block fits any free socket, except thrusters need a REAR mount (◀), plows a FRONT mount (▶),
+// fins and wings a TOP mount (▲). Returns { ok, reason, cells:[[x,y,bad]] } for id at x,y (top-left of its rotated box).
 function gridCheck(G, id, x, y, rot, skip, occ) {
   const d = PARTS[id], cells = partCells(id, rot), L = gridL(G); occ = occ || gridOcc(G, skip);
   const out = { ok: true, reason: '', cells: [] };
   function fail(reason) { if (out.ok) { out.ok = false; out.reason = reason; } }
   for (const c of cells) {
     const cx = x + c[0], cy = y + c[1], t = cellT(L, cx, cy); let bad = false;
-    if (!t) { bad = true; fail('Outside the frame'); }
+    if (!t) { bad = true; fail('No socket there'); }
     else if (occ[cy][cx] >= 0) { bad = true; fail('Overlaps ' + PARTS[G.parts[occ[cy][cx]].id].name); }
-    else if (d.slot === 'front' && cx !== L.W - 1) { bad = true; fail('Plows bolt to the FRONT edge (right-hand column)'); }
-    else if (d.slot === 'rear' && cx !== 0) { bad = true; fail('Thrusters bolt to the REAR edge (left-hand column)'); }
-    else if (d.slot === 'top' && cy !== 0) { bad = true; fail('Fins and wings bolt to the TOP edge (top row)'); }
+    else if (d.slot === 'front' && t !== 'f') { bad = true; fail('Plows need a FRONT mount (the ▶ sockets)'); }
+    else if (d.slot === 'rear' && t !== 'r') { bad = true; fail('Thrusters need a REAR mount (the ◀ sockets)'); }
+    else if (d.slot === 'top' && t !== 't') { bad = true; fail('Fins and wings need a TOP mount (the ▲ sockets)'); }
     out.cells.push([cx, cy, bad]);
   }
   return out;
@@ -60,7 +59,10 @@ function autoPlace(G, id) {
       if (!gridCheck(G, id, x, y, rot, -1, occ).ok) continue;
       // score: interior parts hug the core; turrets like the top/front; armour likes the front; others anywhere
       let sc = rot * 0.1;
-      if (d.slot === 'int') sc += Math.abs(x - cp[0]) + Math.abs(y - cp[1]) * 1.5 + ((x === 0 || x === TW - 1 || y === 0) ? 3 : 0); // keep hull kit off the mounting edges
+      { const kk = cellT(L, x, y); // leave the special mounts for what needs them (armour is welcome up front)
+        if ((kk === 'f' || kk === 'r') && d.slot !== 'front' && d.slot !== 'rear' && !(kk === 'f' && (d.cat === 'armor' || d.cat === 'shield'))) sc += 8;
+        if (kk === 't' && d.slot !== 'top' && d.cat !== 'turret' && d.cat !== 'siphon' && d.cat !== 'magnet') sc += 5; if (kk === 'b' && d.cat !== 'tank') sc += 2; }
+      if (d.slot === 'int') sc += Math.abs(x - cp[0]) + Math.abs(y - cp[1]) * 1.5 + (cellT(L, x, y) !== 'i' ? 4 : 0); // keep hull kit off the special mounts
       else if (d.cat === 'turret' || d.cat === 'siphon' || d.cat === 'magnet') sc += y * 3 + (TW - x) * 0.5;
       else if (d.cat === 'armor' || d.cat === 'shield') sc += (TW - x) * 2 + Math.abs(y - TH / 2);
       else sc += Math.abs(y - TH / 2);
@@ -75,9 +77,7 @@ function gridDefault(ch) { const G = gridNew(ch); for (const id of START_KIT) au
 function gridGet(ch) {
   const s = state.save; ch = ch || s.chassis;
   let G = s.grids[ch];
-  if (!G || G.v !== 3 || G.ch !== ch || !G.parts || !G.parts.length) G = s.grids[ch] = gridDefault(ch);
-  const L = gridL(G);
-  if (G.w !== L.W) { for (const p of G.parts) if (PARTS[p.id].slot === 'front' && G.w) p.x += L.W - G.w; G.w = L.W; }
+  if (!G || G.v !== 4 || G.ch !== ch || !G.parts || !G.parts.length) G = s.grids[ch] = gridDefault(ch);
   return G;
 }
 
@@ -181,8 +181,9 @@ function computeStats(chOverride) {
   st.ramDmg = ram * (1 + U('ram')); st.bounce = bounce; st.shieldMax = shield; st.shieldRegen = shieldRegen * st.powerF;
   st.siphon = siphon; st.bandMul = 1 + U('band'); st.launchSpeed = B.launchSpeed * (1 + U('speed') * 0.5);
   st.rupture = 0.12 * (1 - U('rupture'));
-  st.rideH = C.clear; st.wheelbase = Math.max(2.4, LY.W * CELL_M * 0.6);
-  st.hullW = st.cols * CELL_M; st.hullH = st.rows * CELL_M; st.hullCy = st.hullH / 2; // mech.y is the hull bottom; hull centre sits above it
+  const RG = RIGS[ch];
+  st.rideH = (RG.ground - RG.oy) / AM; st.wheelbase = Math.max(2.4, RG.w / AM * 0.55);
+  st.hullW = RG.w / AM * 0.72; st.hullH = RG.oy / AM * 0.8; st.hullCy = st.hullH / 2; // mech.y is the hull bottom; the hull centre sits above it
   return st;
 }
 // Compact, comparable summary (tests and the hangar readout).
@@ -199,6 +200,8 @@ function gridRunInit(r) {
     return { i: P.i, id: P.id, def: P.def, cat: P.cat, cells: P.cells, adj: P.adj, mk: P.mk, hp: max, max: max, exposed: P.exposed, guarded: P.guarded, repairAdj: P.repairAdj, leak: false, off: false, cool: 0, aim: 0, flash: 0 };
   });
   r.occ = st.an.occ; r.TW = st.cols; r.TH = st.rows;
+  { const sl = rigSlots(st.chassis, gridStep()), at = {}; for (const q of sl) at[q.gx + ',' + q.gy] = q;
+    for (const p of r.parts) { p.pxs = []; for (const k of p.cells) { const q = at[k[0] + ',' + k[1]]; if (q) p.pxs.push([q.x, q.y]); } p.px = p.pxs[0] || null; } }
   r.shield = st.shieldMax; r.shieldT = 0; r.leaks = 0; r.repairPick = -1; r.weld = { pi: -1, t: 0 };
   r.mech.hpCore = r.parts[0].hp; r.mech.liftF = 1; r.mech.thrF = 1; r.mech.engF = 1;
   if (!state.headless) r.body = bakeBody(st);
@@ -217,9 +220,9 @@ function recalcRun(r) {
   m.engHurt = engBest >= 0 && engBest < 1;
   let leaks = 0; for (const p of r.parts) if (p.leak) leaks++; r.leaks = leaks;
 }
-function partWorld(r, p, out) { // world position of a part's first cell centre
-  const m = r.mech, st = r.stats, c = p.cells[0];
-  const lx = (c[0] + 0.5 - r.TW / 2) * CELL_M, ly = (r.TH / 2 - c[1] - 0.5) * CELL_M + st.hullCy;
+function partWorld(r, p, out) { // world position of a part's first block centre (the cockpit for the core)
+  const m = r.mech, st = r.stats, RG = RIGS[st.chassis];
+  const lx = p.px ? (p.px[0] + 6 - RG.ox) / AM : RG.w * 0.25 / AM, ly = p.px ? (RG.oy - p.px[1] - 6) / AM : st.hullH * 0.5;
   const cs = Math.cos(m.ang), sn = Math.sin(m.ang);
   out.x = m.x + lx * cs - ly * sn; out.y = m.y + lx * sn + ly * cs; return out;
 }
@@ -256,7 +259,7 @@ function gridDamage(r, dmg, side, self) {
       for (let k = 0; k < TH; k++) { const y = side === 'top' ? k : TH - 1 - k, j = r.occ[y][x]; if (j >= 0 && r.parts[j].hp > 0) { target = r.parts[j]; break; } }
     }
   }
-  if (!target) { hurtDrive(r, dmg); return; }
+  if (!target) { hurtDrive(r, dmg * 0.5); hurtPart(r, r.parts[0], dmg * 0.5); return; } // nothing in the way: the frame and the cockpit take it
   if (target.guarded && target.cat !== 'armor') { let live = false; for (const j of target.adj) if (r.parts[j].cat === 'armor' && r.parts[j].hp > 0) live = true; if (live) dmg *= 0.7; }
   hurtPart(r, target, dmg);
   if (!self) for (const p of r.parts) { // exposed tanks may rupture on any hull hit

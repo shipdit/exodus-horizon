@@ -1,6 +1,7 @@
 // 20-parts: the parts catalog (37 parts + the fixed Command Core). Numbers are starting points; the balance bot tunes them.
 // Grid coords: x 0 = rear ... right = front, y 0 = top. Shapes are canonical cell lists; R rotates (x,y)->(-y,x) then normalises.
 const SHAPES = {
+  '0': [],
   '1x1': [[0, 0]],
   '1x2': [[0, 0], [1, 0]],
   'v2': [[0, 0], [0, 1]],
@@ -12,7 +13,7 @@ const SHAPES = {
 // slot: int | ext | front | rear | top.   w = watts drawn (negative = supplied).
 // unlock: start | market | market2 | market3 | volt (market, priced in Volt Cores) | m1500.. (distance milestone) | boss1..3
 const PARTS = {
-  core: { name: 'Command Core', cat: 'core', slot: 'int', shape: '1x2', hp: 120, fixed: true, w: 0, unlock: 'start', desc: 'The pilot. If it reaches 0 HP the run is WRECKED.' },
+  core: { name: 'Command Core', cat: 'core', slot: 'int', shape: '0', hp: 120, fixed: true, w: 0, unlock: 'start', desc: 'The pilot. If it reaches 0 HP the run is WRECKED.' },
 
   rust_engine: { name: 'Rust-Bucket Engine', cat: 'engine', slot: 'int', shape: '1x2', hp: 45, w: 0, unlock: 'start', desc: 'Baseline torque and speed.', fx: { tq: 1.0, sp: 1.0 } },
   twin_cam: { name: 'Twin-Cam Hauler', cat: 'engine', slot: 'int', shape: '2x2', hp: 70, w: 0, unlock: 'market', desc: '+35% torque, −10% top speed.', fx: { tq: 1.35, sp: 0.9 } },
@@ -63,7 +64,7 @@ const PART_IDS = Object.keys(PARTS).filter(function (k) { return k !== 'core'; }
 const START_KIT = ['rust_engine', 'jerry_can', 'jerry_can', 'spark_coil', 'radiator_fin', 'pea_shooter', 'siphon_harpoon', 'booster_thruster', 'armor_plate', 'armor_plate'];
 const CAT_COL = { core: '#E9EEF2', engine: '#9C4E28', tank: '#D9A441', reactor: '#F2D24B', cooler: '#6FC3E8', cap: '#39E6F0', repair: '#7BE36B', turret: '#8FA3B8', siphon: '#B38AE8', plow: '#7A726A', thruster: '#FF7A3B', fin: '#E9EEF2', armor: '#6E7C91', shield: '#5FA8FF', magnet: '#E0527A' };
 const CAT_NAME = { core: 'CORE', engine: 'ENGINE', tank: 'FUEL', reactor: 'REACTOR', cooler: 'COOLING', cap: 'CAPACITOR', repair: 'REPAIR', turret: 'TURRET', siphon: 'SIPHON', plow: 'PLOW', thruster: 'THRUSTER', fin: 'AERO', armor: 'ARMOR', shield: 'SHIELD', magnet: 'UTILITY' };
-const SLOT_NAME = { int: 'Any cell', ext: 'Any cell', front: 'FRONT edge', rear: 'REAR edge', top: 'TOP edge' };
+const SLOT_NAME = { int: 'Any socket', ext: 'Any socket', front: 'FRONT mount ▶', rear: 'REAR mount ◀', top: 'TOP mount ▲' };
 
 function partCells(id, rot) { // rotated + normalised cell list
   const base = SHAPES[PARTS[id].shape]; let out = [];

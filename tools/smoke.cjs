@@ -79,30 +79,31 @@ gate('p2 grid synergies', async (page) => {
   await page.screenshot({ path: path.join(QA, 'hangar.png') });
   const r = await page.evaluate(() => {
     const H = window.__EH.hangar, out = {};
-    H.chassis('buggy'); H.clear();                  // 7x3 frame, Command Core at (2,1)-(3,1)
+    H.chassis('buggy'); H.clear();                  // Dune Buggy sockets: deck (1..5, 1..2), top ▲ (2..3, 0), rear ◀ (0, 1..2), front ▶ (9, 1..2)
     out.base = H.stats();
-    out.p1 = H.place('rust_engine', 4, 1, 0);       // (4,1),(5,1)
-    out.p2 = H.place('jerry_can', 4, 2, 0);         // touches the engine -> Nitro synergy
-    out.p3 = H.place('spark_coil', 1, 2, 0);
-    out.p4 = H.place('radiator_fin', 2, 2, 0);      // cooler next to a reactor -> +25% venting
-    out.p5 = H.place('booster_thruster', 0, 1, 0);  // rear edge
+    out.p1 = H.place('rust_engine', 2, 1, 0);       // (2,1),(3,1)
+    out.p2 = H.place('jerry_can', 2, 2, 0);         // touches the engine -> Nitro synergy
+    out.p3 = H.place('spark_coil', 4, 1, 0);
+    out.p4 = H.place('radiator_fin', 5, 1, 0);      // cooler next to a reactor -> +25% venting
+    out.p5 = H.place('booster_thruster', 0, 1, 0);  // a rear mount
     out.p6 = H.place('cap_bank', 1, 1, 0);          // capacitor next to a thruster -> +20% thrust
-    out.p7 = H.place('aero_fin', 4, 0, 0);          // top edge
-    out.bad1 = H.place('ram_plow', 3, 0, 0);        // plows are front-edge only
-    out.bad2 = H.place('booster_thruster', 3, 2, 0);// thrusters are rear-edge only
-    out.bad3 = H.place('drum_tank', 4, 1, 0);       // overlap
-    out.bad4 = H.place('aero_fin', 0, 2, 0);        // fins are top-edge only
-    out.bad5 = H.place('jerry_can', 7, 1, 0);       // outside the frame
-    out.any = H.place('pea_shooter', 6, 2, 0);      // anything else goes anywhere
+    out.p7 = H.place('aero_fin', 2, 0, 0);          // top mounts
+    out.p8 = H.place('ram_plow', 9, 1, 0);          // front mounts
+    out.bad1 = H.place('ram_plow', 4, 2, 0);        // plows need a front mount
+    out.bad2 = H.place('booster_thruster', 3, 2, 0);// thrusters need a rear mount
+    out.bad3 = H.place('drum_tank', 2, 1, 0);       // overlap
+    out.bad4 = H.place('aero_fin', 4, 2, 0);        // fins need a top mount
+    out.bad5 = H.place('jerry_can', 6, 1, 0);       // no socket there
+    out.any = H.place('pea_shooter', 5, 2, 0);      // anything else goes in any socket
     out.st = H.stats();
     return out;
   });
-  check('valid placements accepted', r.p1.ok && r.p2.ok && r.p3.ok && r.p4.ok && r.p5.ok && r.p6.ok && r.p7.ok && r.any.ok, JSON.stringify([r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7, r.any].filter(x => !x.ok)));
-  check('plow off the front edge is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
-  check('thruster off the rear edge is rejected', !r.bad2.ok && /rear/i.test(r.bad2.reason), r.bad2.reason);
+  check('valid placements accepted', r.p1.ok && r.p2.ok && r.p3.ok && r.p4.ok && r.p5.ok && r.p6.ok && r.p7.ok && r.p8.ok && r.any.ok, JSON.stringify([r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.p7, r.p8, r.any].filter(x => !x.ok)));
+  check('plow off a front mount is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
+  check('thruster off a rear mount is rejected', !r.bad2.ok && /rear/i.test(r.bad2.reason), r.bad2.reason);
   check('overlap is rejected', !r.bad3.ok && /overlap/i.test(r.bad3.reason), r.bad3.reason);
-  check('fin off the top edge is rejected', !r.bad4.ok && /top/i.test(r.bad4.reason), r.bad4.reason);
-  check('outside the frame is rejected', !r.bad5.ok && /outside/i.test(r.bad5.reason), r.bad5.reason);
+  check('fin off a top mount is rejected', !r.bad4.ok && /top/i.test(r.bad4.reason), r.bad4.reason);
+  check('placing where there is no socket is rejected', !r.bad5.ok && /socket/i.test(r.bad5.reason), r.bad5.reason);
   check('tank next to engine: +25% Nitro duration', Math.abs(r.st.nitroBurn - 0.8) < 1e-6, r.st.nitroBurn);
   check('cooler next to reactor: venting 1 + 0.15*1.25', Math.abs(r.st.vent - 1.1875) < 1e-6, r.st.vent);
   check('capacitor next to thruster: +20% thrust', Math.abs(r.st.thrust - 1.2) < 1e-6, r.st.thrust);
@@ -113,7 +114,7 @@ gate('p2 grid synergies', async (page) => {
 });
 gate('p2 parts are never hidden by locomotion', async (page) => {
   const o = await page.evaluate(() => window.__EH.dev.locoOverlap());
-  for (const ch of Object.keys(o)) check(ch + ': no wheel/track/leg/rotor pixel inside any grid cell', o[ch] === 0, o[ch] + ' px');
+  for (const ch of Object.keys(o)) check(ch + ': no wheel/track/leg/rotor pixel inside any block socket', o[ch] === 0, o[ch] + ' px');
 });
 gate('p2 editor mouse + save round-trip', async (page) => {
   // pick the first inventory row with the real mouse and drop it on the grid
@@ -124,7 +125,9 @@ gate('p2 editor mouse + save round-trip', async (page) => {
   await page.waitForTimeout(80);
   await page.keyboard.press('KeyR');
   await page.waitForTimeout(60);
-  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(6, 0.5); });
+  await page.keyboard.press('KeyR');
+  await page.waitForTimeout(60);
+  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(3.5, 2); });
   await page.mouse.move(...P(tgt[0], tgt[1]));
   await page.waitForTimeout(80);
   await page.mouse.click(...P(tgt[0], tgt[1]));
@@ -159,16 +162,16 @@ gate('p3 combat 90 s scripted run', async (page) => {
   });
   check('outpost docking refuels and repairs', d.used && d.fuel > 15 && !d.hurt, JSON.stringify(d));
   const dm = await page.evaluate(() => {
-    const E = window.__EH; E.launch('standard'); const r = E.state.run, core = r.parts[0];
-    // hammer the front: armour on the core row must soak hits before the Command Core takes any
-    let n = 0; const armor = r.parts.filter(p => p.cat === 'armor');
+    const E = window.__EH; E.launch('standard'); const r = E.state.run;
+    // hammer the front: armour on the front mounts must soak hits before any block behind it in the same row
+    let n = 0; const armor = r.parts.filter(p => p.cat === 'armor'), rows = {}; armor.forEach(p => p.cells.forEach(c => rows[c[1]] = 1));
     while (n < 40 && armor.every(p => p.hp > 0)) { E.dev.damage(4, 'front'); n++; }
-    const coreSafe = core.hp === core.max, armorHurt = armor.some(p => p.hp < p.max);
+    const behindSafe = r.parts.every(p => p.cat === 'armor' || p.cat === 'core' || !p.cells.some(c => rows[c[1]]) || p.hp === p.max), armorHurt = armor.some(p => p.hp < p.max);
     const sum = () => r.parts.reduce((a, p) => a + p.hp, 0) + r.mech.hpDrive; const hp0 = sum();
     E.input({ throttle: false }); E.step(120 * 3); E.input(null);
-    return { coreSafe, armorHurt, hits: n, healed: sum() > hp0 + 3 };
+    return { behindSafe, armorHurt, hits: n, healed: sum() > hp0 + 3 };
   });
-  check('exterior armour shields the Command Core from front hits', dm.coreSafe && dm.armorHurt, JSON.stringify(dm));
+  check('front armour shields the blocks behind it', dm.behindSafe && dm.armorHurt, JSON.stringify(dm));
   check('nanites repair damaged parts', dm.healed, JSON.stringify(dm));
   await page.evaluate(() => window.__EH.goto('title'));
 });

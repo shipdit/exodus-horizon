@@ -122,7 +122,8 @@ EH.dev.unlockAll = function () {
 };
 EH.dev.grant = function (res, n) { const s = state.save; if (s.res[res] == null) return false; s.res[res] += n; if (s.seen) s.seen[res] = true; return true; };
 EH.save = { write: writeSave, load: loadSave, exportText: exportSave, importText: importSave, reset: resetSave };
-EH.hangar._cellPx = function (cx, cy) { const G = gridGet(), S = hgCell(G), o = hgOrigin(G, S); return [o[0] + (cx + 0.5) * S, o[1] + (cy + 0.5) * S]; };
+EH.hangar._cellPx = function (gx, gy) { const G = gridGet(), o = hgOrigin(G), fx = gx - Math.floor(gx), fy = gy - Math.floor(gy); for (const q of gridL(G).slots) if (q.gx === Math.floor(gx) && q.gy === Math.floor(gy)) return [o[0] + q.x * 3 + 18 + fx * 36, o[1] + q.y * 3 + 18 + fy * 36]; return null; };
+EH.hangar.slots = function () { return gridL(gridGet()).slots.map(function (q) { return { gx: q.gx, gy: q.gy, k: q.k }; }); };
 EH.dev.wreck = function () { const r = state.run; if (!r) return; if (r.parts) hurtPart(r, r.parts[0], 1e9); else { r.mech.hpCore = 0; endRun(r, 'WRECKED'); } };
 
 // ---- balance bot: greedy buying by utility per cost, and a from-scratch loadout builder ----
@@ -169,11 +170,4 @@ function botShop() {
 EH.econ = { shop: botShop, build: botBuild, res: function () { return Object.assign({}, state.save.res); }, upgrades: function () { return Object.assign({}, state.save.upgrades); } };
 EH.ui = { open: function (kind) { state.ui.overlay = kind ? { kind: kind } : null; }, market: function () { return JSON.parse(JSON.stringify(state.save.market)); }, buy: marketBuy, upg: upgBuy, upgList: function () { return UPG.map(function (u) { return { id: u.id, cost: u.cost }; }); }, contracts: function () { return contractsFill().slice(); } };
 EH.dev.locoOverlap = function () { const o = {}; for (const ch of CHASSIS_ORDER) o[ch] = locoOverlap(ch); return o; };
-EH.dev.locoCells = locoOverlapCells;
-EH.dev.locoDump = function (ch, cx, cy) { // ASCII dump of one cell after composing locomotion only
-  const L = chassisLayout(ch, 4), G = Math.round(CHASSIS[ch].clear * AM); mechCompose(ch, L, null, G, 0.9, 0, 0.37, false, 1.1, null, null);
-  const x0 = MECH.OX - L.W * CS / 2 + cx * CS, y0 = MECH.OY - L.H * CS + cy * CS, d = MECH.c.getImageData(x0 - 8, y0 - 8, 24, 32).data; const rows = [];
-  for (let j = 0; j < 32; j++) { let s = ''; for (let i = 0; i < 24; i++) s += d[(j * 24 + i) * 4 + 3] > 0 ? '#' : (i >= 8 && i < 16 && j >= 8 && j < 16 ? '.' : ' '); rows.push(s); }
-  return rows;
-};
 EH.dev.rigSheet = rigSheet;

@@ -1,42 +1,43 @@
 // 22-chassis: six chassis. Each is a bare girder frame with its own grid shape, locomotion and handling;
 // the parts bolted on are what give the rig its silhouette. Same physics solver, different parameters.
-const CELL_M = 0.5; // metres per grid cell on the mech in the world
-// Every chassis is a plain rectangular frame: cols x rows, every cell usable from the start.
-// Grid Expansion adds one column or row per step (4 steps, in the order given by `grow`). clear = ground clearance (m).
+const CELL_M = 0.75; // metres per block on the rig in the world (12 art px at 16 px per metre)
+// Six craft. The hull art and its block sockets live in 25-rigs.js (RIGS); this is the handling and unlock data.
 const CHASSIS = {
-  buggy: { name: 'Dune Buggy', sub: 'BIG WHEELS', unlock: 'Start', clear: 1.75, size: [7, 3], grow: 'ccrc',
-    blurb: 'Long and low on big wheels. Fastest on flats and downhill; launches off crests.',
+  buggy: { name: 'Dune Buggy', sub: 'BIG WHEELS', unlock: 'Start',
+    blurb: 'Roll cage on big wheels. Fastest on flats and downhill; launches off crests.',
     mods: { topSpeed: 1.15, torque: 1.0, detach: 0.85, perfectBoost: 0.05 } },
-  crawler: { name: 'Treaded Crawler', sub: 'TANK TRACKS', unlock: 'Reach 1,500 m', clear: 1.3125, size: [6, 4], grow: 'crcc',
-    blurb: 'A fortress on tracks. Climbs anything, shrugs off mines, rams without Nitro. Slow, barely hops.',
+  crawler: { name: 'Treaded Crawler', sub: 'TANK TRACKS', unlock: 'Reach 1,500 m',
+    blurb: 'An armoured hull on tracks. Climbs anything, shrugs off mines, rams without Nitro. Slow, barely hops.',
     mods: { topSpeed: 0.82, torque: 1.5, climb: 0.45, slamMul: 1.7, plowThrough: true, driveHp: 1.6, jet: 0.7, ram: 14, mineMul: 0.4 } },
-  skiff: { name: 'Hover-Skiff', sub: 'HOVER PADS', unlock: 'Beat The Iron Bulwark', clear: 1.3, size: [9, 2], grow: 'ccrc',
-    blurb: 'Long, flat and floating. Never touches mines, skims across chasms, almost no sand drag. Weak on climbs.',
+  skiff: { name: 'Hover-Skiff', sub: 'HOVER PADS', unlock: 'Beat The Iron Bulwark',
+    blurb: 'A long sled that floats. Never touches mines, skims across chasms, almost no sand drag. Weak on climbs.',
     mods: { topSpeed: 1.08, torque: 0.8, sandFric: 0.2, lift: 1.5, hover: true, stepOver: true, level: 0.5 } },
-  strider: { name: 'Strider', sub: 'LONG LEGS', unlock: 'Beat the Cinder Colossus', clear: 3.3, size: [7, 3], grow: 'crcc',
-    blurb: 'A wide gun deck on towering legs. Steps over mines and raiders, charges a leap (hold SPACE).',
+  strider: { name: 'Strider', sub: 'LONG LEGS', unlock: 'Beat the Cinder Colossus',
+    blurb: 'A gun deck on towering legs. Steps over mines and raiders, charges a leap (hold SPACE).',
     mods: { topSpeed: 0.94, torque: 1.15, climb: 0.2, leap: true, noLandPenalty: true, stepOver: true, level: 0.3 } },
-  glider: { name: 'Aero-Frame', sub: 'GLIDER WING', unlock: 'Reach 4,000 m', clear: 0.75, size: [9, 2], grow: 'ccrc',
-    blurb: 'A wing with an engine. Triple glide lift and a long top edge for fins. Feeble on the ground.',
+  glider: { name: 'Aero-Frame', sub: 'WINGED', unlock: 'Reach 4,000 m',
+    blurb: 'A prop plane with a long wing of top mounts. Triple glide lift, rides thermals. Feeble on the ground.',
     mods: { topSpeed: 0.9, torque: 0.85, lift: 3.2, glideDrag: 0.6, thermal: 2.0, wing: true } },
-  gyro: { name: 'Gyro-Lifter', sub: 'ROTOR', unlock: 'Beat the Rift Dreadnought', clear: 0.875, size: [5, 3], grow: 'ccrc',
-    blurb: 'A compact pod under a rotor. Hold SPACE to climb and hover on capacitor alone. Slow on the sand.',
+  gyro: { name: 'Gyro-Lifter', sub: 'ROTOR', unlock: 'Beat the Rift Dreadnought',
+    blurb: 'A helicopter. Hold SPACE to climb and hover on capacitor alone. Light airframe, slow on the sand.',
     mods: { topSpeed: 0.8, torque: 0.9, rotor: true, lift: 1.3, level: 0.6 } },
 };
 const CHASSIS_ORDER = ['buggy', 'crawler', 'skiff', 'strider', 'glider', 'gyro'];
 const _layouts = {};
-function chassisSize(ch, step) { const C = CHASSIS[ch]; let w = C.size[0], h = C.size[1]; for (let i = 0; i < step; i++) { if (C.grow[i] === 'c') w++; else h++; } return [w, h]; }
-// Layout at a Grid Expansion step. Every cell is open; the Command Core keeps its place as the frame grows (new columns go on the front, new rows on the bottom).
+// Socket layout at a Grid Expansion step: t[y][x] = socket kind (i any, r rear, t top, f front, b belly) or null.
 function chassisLayout(ch, step) {
   const key = ch + step; if (_layouts[key]) return _layouts[key];
-  const C = CHASSIS[ch], sz = chassisSize(ch, step), W = sz[0], H = sz[1], t = [], locked = [];
-  const core = [Math.floor((C.size[0] - 2) / 2), Math.floor((C.size[1] - 1) / 2)];
-  for (let y = 0; y < H; y++) { const row = [], lk = []; for (let x = 0; x < W; x++) { row.push((y === core[1] && (x === core[0] || x === core[0] + 1)) ? 'C' : 'i'); lk.push(false); } t.push(row); locked.push(lk); }
-  return (_layouts[key] = { ch: ch, step: step, W: W, H: H, t: t, locked: locked, core: core, nInt: W * H - 2, nExt: 0, nLock: 0 });
+  const slots = rigSlots(ch, step); let W = 0, H = 0, sx = 0, sy = 0;
+  for (const q of slots) { if (q.gx + 1 > W) W = q.gx + 1; if (q.gy + 1 > H) H = q.gy + 1; sx += q.gx; sy += q.gy; }
+  const t = [], locked = [];
+  for (let y = 0; y < H; y++) { const row = [], lk = []; for (let x = 0; x < W; x++) { row.push(null); lk.push(false); } t.push(row); locked.push(lk); }
+  for (const q of slots) t[q.gy][q.gx] = q.k;
+  return (_layouts[key] = { ch: ch, step: step, W: W, H: H, t: t, locked: locked, slots: slots, core: [Math.round(sx / slots.length), Math.round(sy / slots.length)], nInt: slots.length, nExt: 0, nLock: RIGS[ch].slots.length - slots.length });
 }
 
-// Paint tokens. Index 0 is the default bare "Ironclad"; SUNSET '85 is the secret one.
+// Paint tokens. Index 0 is the default weathered "Olive Drab"; SUNSET '85 is the secret one.
 const PAINTS = [
+  { name: 'Olive Drab', main: '#5E6B3A', hi: '#869048', sh: '#3E4A2E', accent: '#D9B24A', trim: '#BDB3A4', glow: '#39E6F0' },
   { name: 'Ironclad', main: '#7A726A', hi: '#BDB3A4', sh: '#4A4440', accent: '#D9B24A', trim: '#BDB3A4', glow: '#39E6F0' },
   { name: 'Tidewater', main: '#3F8FA6', hi: '#7FD0DC', sh: '#2A5F78', accent: '#FFB13B', trim: '#E9EEF2', glow: '#39E6F0' },
   { name: 'Ember', main: '#9C4E28', hi: '#D08040', sh: '#8A3520', accent: '#FFD76A', trim: '#DED3BF', glow: '#39E6F0' },
