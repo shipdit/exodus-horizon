@@ -128,7 +128,7 @@ CFG.SIPHON = { range: 16, rate: 6, fuelShare: 0.15, capPerSec: 14 };
 CFG.PICKUP = { radius: 5, life: 16, max: 80, debris: 2, barrel: 3, voltFrom: 1500 };
 CFG.COMBAT = { comboTime: 2.5, ramSelf: 0.3, contactR: 1.5, eliteHp: 1.8 };
 
-CFG.FEAT_TELE = 15;      // Telemetry paid for each feat
+CFG.FEAT_TELE = 5;       // Telemetry paid for each feat
 CFG.TANK_STACK = 0.88;   // each extra copy of the same tank holds 12% less than the one before (plumbing loss)
 // ---- world hazards, bosses, Act V (Phase 5) ----
 CFG.HAZ = {

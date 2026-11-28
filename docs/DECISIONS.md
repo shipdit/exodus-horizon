@@ -80,7 +80,7 @@ One line each, with why. Newest at the bottom.
 ## Phase 7
 - **Finishes are a pixel pass over the baked rig** (`finishPass`), keyed on the paint's exact colours: one drawing per hull, three looks. Factory finishes repaint rust specks that sit on hull plate.
 - **Finishes are bought in the Paint Shop** (Mil-Spec: Telemetry + Scrap, Prototype: Telemetry + Volt Cores); paint chips still come from the Salvage Market. The brief does not say how finishes unlock.
-- **Feats pay 15 Telemetry** so they matter early; the brief gives no reward.
+- **Feats pay 5 Telemetry** (15 pulled the balance bot's first boss arrival forward by several runs); the brief gives no reward.
 - **Elite tricks live in one hook** (`eliteStep`) so base machine behaviour is untouched.
 - **The giant egg is drawn as an arm rising over the far ruins** rather than animating the baked parallax tile; it triggers anywhere past 200 m after 10 s standing still, once per save.
 - **Regulator console (optional in the brief) is not built.** The Auto-Governor behaviour is what the game does today.

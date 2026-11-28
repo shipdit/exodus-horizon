@@ -387,6 +387,21 @@ gate('p7 elites and easter eggs', async (page) => {
   await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('title'); });
 });
 
+// ---------- Phase 8 ----------
+gate('p8 how-to-play card, title buttons, performance', async (page) => {
+  await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('title'); E.ui.open('how'); });
+  await page.waitForTimeout(250); await page.screenshot({ path: path.join(QA, 'howto.png') });
+  const a = await page.evaluate(() => window.__EH.state.ui.overlay && window.__EH.state.ui.overlay.kind);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(120);
+  const b = await page.evaluate(() => window.__EH.state.ui.overlay);
+  check('the how-to-play card opens and closes', a === 'how' && !b, a + ' / ' + JSON.stringify(b));
+  await page.evaluate(() => { const E = window.__EH; E.dev.bossRig(); E.dev.toBoss(3); E.auto('bot'); E.step(120 * 8); });
+  await page.waitForTimeout(3200);
+  const d = await page.evaluate(() => { const d = window.__EH.state.debug; return { avg: d.frameMsAvg, hint: !!window.__EH.state.ui.lowGfxHint }; });
+  check('heaviest scene (Citadel fight) averages under 6 ms per frame', d.avg < 6, d.avg.toFixed(2) + ' ms');
+  await page.evaluate(() => { const E = window.__EH; E.save.reset(); E.goto('title'); });
+});
+
 // GATES-INSERT (later phases append above the final checks)
 
 // ---------- always last ----------

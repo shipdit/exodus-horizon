@@ -52,6 +52,7 @@ MODES.title = {
   },
 };
 function titleStart() {
+  if (!state.save.settings.seenHow && !DEV && typeof openHow === 'function') { openHow(function () { setMode('hangar'); }); return; } // first deploy: show the card once
   if (MODES.hangar) setMode('hangar'); else if (MODES.launch) setMode('launch');
 }
 

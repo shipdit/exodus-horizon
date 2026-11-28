@@ -237,8 +237,35 @@ function drawFame(c, o) {
   }
   if (typeof drawFeats === 'function') drawFeats(c, rx, Y + 392, 300);
 }
-function drawOverlayExtra(c, o, dt) { if (o.kind === 'settings') drawSettings(c, o, dt); else if (o.kind === 'fame') drawFame(c, o); else if (typeof drawOverlayMore === 'function') drawOverlayMore(c, o, dt); }
+// ---------------- how-to-play card (shown before the first deploy, and from the title) ----------------
+const HOW = [
+  ['DRIVE', COL.amber, [['W', 'Throttle. A quick tap toggles cruise (C).'], ['S', 'Brake. In the air: dive, and slam what is under you.'], ['SPACE', 'Jump-jets. Hold in the air for thrust.'], ['A  D', 'Pitch in the air: A flares, D noses down.'], ['1 2 3', 'Fuel mix: Eco, Standard, Nitro.'], ['F', 'Steam Blowoff when the cord glows.']]],
+  ['SURVIVE', COL.cyan, [['LAND', 'Touch down ALONG a downslope to keep your speed.'], ['CLICK', 'Harpoon a tanker or drone to siphon it.'], ['HOLD S', 'Stop at an outpost to refuel and repair.'], ['HEAT', 'Nitro runs hot. Overheat and the engine locks.'], ['BOSS', 'Each act ends at a machine that blocks the road. Its damage stays between runs.']]],
+  ['BUILD', COL.green, [['CLICK', 'Pick a block, then click a socket.'], ['R', 'Rotate the block you hold.'], ['◀ ▲ ▶', 'Thrusters go rear, fins on top, plows in front.'], ['PAIR', 'Blocks side by side make synergies. Read the panel.'], ['SPEND', 'Upgrades, the Salvage Market and contracts make the next run go further.']]],
+];
+function openHow(next) { state.ui.overlay = { kind: 'how', next: next || null }; sfx('tick'); }
+function drawHow(c, o) {
+  const X = 60, Y = 46, W = 840, H = 448;
+  uiPanel(c, X, Y, W, H);
+  txt(c, 'HOW TO PLAY', X + 18, Y + 10, 400, 34, { size: 24, italic: true, weight: 900, color: COL.amber });
+  txt(c, 'Go as far as you can. Bring back salvage. Build a better rig. Go further.', X + 250, Y + 16, 460, 22, { size: 12, weight: 700, color: '#DED3BF' });
+  for (let k = 0; k < 3; k++) {
+    const col = HOW[k], x = X + 18 + k * 272;
+    celBox(c, x, Y + 56, 262, 324, 0, '#332A26', { hi: '#4A4440', shadow: '#14110F' });
+    txt(c, col[0], x + 10, Y + 62, 240, 22, { size: 15, weight: 900, color: col[1] });
+    for (let i = 0; i < col[2].length; i++) {
+      const y = Y + 92 + i * (k === 0 ? 46 : 56), it = col[2][i];
+      celBox(c, x + 10, y, 62, 22, 0, '#241D1A', { hi: '#5E5852', shadow: '#14110F' });
+      txt(c, it[0], x + 12, y, 58, 22, { size: 11, font: 'mono', weight: 800, align: 'center', color: COL.white });
+      txt(c, it[1], x + 80, y - 6, 174, k === 0 ? 40 : 50, { size: 11, color: '#DED3BF', wrap: true });
+    }
+  }
+  const go = uiButton(c, o.next ? 'GOT IT  ·  SPACE' : 'CLOSE  ·  Esc', X + W / 2 - 110, Y + H - 52, 220, 38, { size: 15, fill: '#9C4E28' }) || (o.next && (hit('Space') || hit('Enter')));
+  if (go) { const nx = o.next; state.ui.overlay = null; input.pressed = {}; if (!state.save.settings.seenHow) { state.save.settings.seenHow = true; writeSave(); } if (nx) nx(); }
+}
+function drawOverlayExtra(c, o, dt) { if (o.kind === 'settings') drawSettings(c, o, dt); else if (o.kind === 'fame') drawFame(c, o); else if (o.kind === 'how') drawHow(c, o); else if (typeof drawOverlayMore === 'function') drawOverlayMore(c, o, dt); }
 function titleExtraButtons(c) {
-  if (uiButton(c, 'SETTINGS', 100, 356, 146, 34, { size: 13 })) openSettings();
-  if (uiButton(c, 'HALL OF FAME', 254, 356, 146, 34, { size: 13 })) openFame();
+  if (uiButton(c, 'HOW TO PLAY', 100, 356, 96, 34, { size: 11 })) openHow();
+  if (uiButton(c, 'SETTINGS', 202, 356, 96, 34, { size: 11 })) openSettings();
+  if (uiButton(c, 'HALL OF FAME', 304, 356, 96, 34, { size: 11 })) openFame();
 }

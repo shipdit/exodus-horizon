@@ -12,10 +12,12 @@
 - Phase 5: the world. Chasms + winch rescue, thermals, geysers, EM storms, Latchers, Storm Spires, Act V tiers and six mutators, four bosses (persistent HP, three telegraphed attacks each, weak points, WARNING intro, breach card, drop beacons, chassis/part unlocks), hangar drop-point selector. Smoke gates p5 pass (maxed rig breaches the bosses in 8 / 31 / 100 / 94 s).
 - Phase 6: cockpit and feel. HUD presets (Classic / Minimal / Cockpit), three gauge tiers (analog brass, mil-spec digital, holographic), overhead pull-cord for Steam Blowoff, RPM resonance, settings + accessibility drawer (persisted; Export / Import / Reset), Hall of Fame. Smoke gates p6 pass (under REDUCE MOTION shake, jitter, zoom, squash and cord all measure 0).
 - Phase 7: content. Paint shop (11 paints + secret SUNSET '85, finishes Scrap-Rigged / Mil-Spec / Prototype as a pixel pass over the baked rig), 20 feats in the Hall of Fame, an extra trick for every elite, easter eggs (hold T flourish, FLOW ×10 pilot cut-in, Konami paint, the giant that waves once, the 1,985 m billboard). Smoke gates p7 pass (37 parts audited, 119 market items bought). The optional regulator console is NOT built.
+- Phase 8: polish. How-to-play card, performance check (about 3 ms per frame), final balance pass, 96-check suite, `docs/FINAL_REPORT.md`. **Release NOT run:** waiting for the owner's go-ahead (public, irreversible).
 - Owner-directed overhauls (see DECISIONS): retro pixel art pipeline + gritty palette; six bare-frame chassis with shaped grids; bricky plating; nothing floats.
 
 ## Next
-- Phase 8: polish, `docs/FINAL_REPORT.md`, tag `v0.9.0` through the release workflow's manual dispatch (tag pushes are refused here), one Pages deploy.
+- **Release, only when the owner says go:** run the "Release" workflow by manual dispatch with `tag = v0.9.0`, `ref = main` (it builds, creates the tag and GitHub Release on the server, and deploys Pages once). If the deploy fails: read the error once, fix if obvious, retry at most once, then report. Then add the Pages link to `docs/FINAL_REPORT.md`.
+- Nothing else is planned. The brief says to stop after Phase 8; further work needs the owner's direction (see "Five best next ideas" in the final report).
 
 ## Known issues
 - **Tag pushes are refused (HTTP 403) by this session's git proxy.** `main` pushes work. Phase tags (`phase-N`) exist only in the local clone; each phase is still one commit titled `Phase N: …`. For the final release the workflow accepts a manual dispatch with `tag` + `ref`, and `gh release create --target` creates the tag server-side.
