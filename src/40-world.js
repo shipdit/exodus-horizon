@@ -19,6 +19,7 @@ function worldInit(r, opts) {
   r.lastTanker = r.startX;
   const s = r.stat; s.shots = 0; s.dmgDealt = 0; s.killsBy = {}; s.bestCombo = 0; s.rams = 0; s.skyHits = 0; s.minesHit = 0; s.tankersDrained = 0; s.dronesDrained = 0; s.latchOff = 0; s.docks = 0; s.pickups = 0;
   projClear();
+  r.noDmgSince = 0; r.lastDockX = null;
   if (typeof worldInitExtra === 'function') worldInitExtra(r, opts);
 }
 
@@ -107,6 +108,7 @@ function outpostStep(r, dt) {
     if (r.dock.t >= O.dockTime) {
       o.used = true; r.dock.t = 0; r.stat.docks++;
       m.fuel = Math.min(r.stats.fuelMax, m.fuel + r.stats.fuelMax * O.refuel); m.heat = 0;
+      if (r.lastDockX != null && r.stat.dmgTaken === r.noDmgSince) r.stat.cleanLegs = (r.stat.cleanLegs || 0) + 1;
       gridFullRepair(r); r.stat.crude += O.crude * (r.rewardMul || 1); r.lastDockX = o.x; r.noDmgSince = r.stat.dmgTaken;
       sfx('unlock'); sfx('hiss'); stamp('OUTPOST ' + o.n + ': REFUELED + REPAIRED', COL.green, { size: 20, y: 130, life: 1.6, sub: '+' + O.crude + ' crude' });
       fxSteam(m.x, m.y, 14, 0, 2); if (typeof onDock === 'function') onDock(r, o);

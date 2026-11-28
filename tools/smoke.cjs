@@ -61,6 +61,8 @@ gate('p1 launch, perf, end states, restart', async (page) => {
   check('WRECKED goes to the run summary', (await page.evaluate(() => window.__EH.state.mode)) === 'summary');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(QA, 'summary.png') });
+  await page.keyboard.press('Space');   // first press skips the reward tally
+  await page.waitForTimeout(120);
   await page.keyboard.press('Space');
   await page.waitForTimeout(100);
   check('Space on summary relaunches', (await page.evaluate(() => window.__EH.state.mode)) === 'launch');
@@ -79,25 +81,27 @@ gate('p2 grid synergies', async (page) => {
     const H = window.__EH.hangar, out = {};
     H.chassis('buggy'); H.clear();
     out.base = H.stats();
-    out.p1 = H.place('rust_engine', 1, 2, 0);       // interior (1,2),(2,2)
-    out.p2 = H.place('jerry_can', 1, 1, 0);         // touches the engine -> Nitro synergy
+    out.bad4 = H.place('flak_burster', 2, 1, 0);    // exterior part buried entirely in interior bays
+    out.p1 = H.place('rust_engine', 2, 2, 0);       // interior bays (2,2),(3,2)
+    out.p2 = H.place('jerry_can', 2, 1, 0);         // touches the engine -> Nitro synergy
     out.p3 = H.place('spark_coil', 5, 1, 0);
     out.p4 = H.place('radiator_fin', 6, 1, 0);      // cooler next to a reactor -> +25% venting
-    out.p5 = H.place('booster_thruster', 0, 3, 0);  // rear column
-    out.p6 = H.place('cap_bank', 1, 3, 0);          // capacitor next to a thruster -> +20% thrust
-    out.bad1 = H.place('ram_plow', 3, 0, 0);        // plows are front-column only
-    out.bad2 = H.place('jerry_can', 0, 0, 0);       // interior part on the ring
-    out.bad3 = H.place('drum_tank', 1, 2, 0);       // overlap
-    out.bad4 = H.place('flak_burster', 5, 2, 0);    // exterior part buried in the hull
-    out.good5 = H.place('flak_burster', 3, 0, 0);   // 2 of 4 cells on the ring
+    out.p5 = H.place('booster_thruster', 1, 3, 0);  // a rear hardpoint
+    out.p6 = H.place('cap_bank', 2, 3, 0);          // capacitor next to a thruster -> +20% thrust
+    out.bad1 = H.place('ram_plow', 3, 0, 0);        // plows are front-hardpoint only
+    out.bad2 = H.place('jerry_can', 3, 0, 0);       // interior part on a hardpoint
+    out.bad3 = H.place('drum_tank', 2, 2, 0);       // overlap
+    out.bad5 = H.place('jerry_can', 8, 1, 0);       // a bay that Grid Expansion has not opened yet
+    out.good5 = H.place('flak_burster', 3, 3, 0);   // 2 of 4 cells on belly hardpoints
     out.st = H.stats();
     return out;
   });
   check('valid placements accepted', r.p1.ok && r.p2.ok && r.p3.ok && r.p4.ok && r.p5.ok && r.p6.ok && r.good5.ok, JSON.stringify([r.p1, r.p2, r.p3, r.p4, r.p5, r.p6, r.good5].filter(x => !x.ok)));
-  check('plow off the front column is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
-  check('interior part on the ring is rejected', !r.bad2.ok && /interior/i.test(r.bad2.reason), r.bad2.reason);
+  check('plow off the front hardpoints is rejected with a reason', !r.bad1.ok && /front/i.test(r.bad1.reason), r.bad1.reason);
+  check('interior part on a hardpoint is rejected', !r.bad2.ok && /interior/i.test(r.bad2.reason), r.bad2.reason);
+  check('unopened bay is rejected', !r.bad5.ok && /Grid Expansion/i.test(r.bad5.reason), r.bad5.reason);
   check('overlap is rejected', !r.bad3.ok && /overlap/i.test(r.bad3.reason), r.bad3.reason);
-  check('buried exterior part is rejected', !r.bad4.ok && /ring/i.test(r.bad4.reason), r.bad4.reason);
+  check('buried exterior part is rejected', !r.bad4.ok && /hardpoint/i.test(r.bad4.reason), r.bad4.reason);
   check('tank next to engine: +25% Nitro duration', Math.abs(r.st.nitroBurn - 0.8) < 1e-6, r.st.nitroBurn);
   check('cooler next to reactor: venting 1 + 0.15*1.25', Math.abs(r.st.vent - 1.1875) < 1e-6, r.st.vent);
   check('capacitor next to thruster: +20% thrust', Math.abs(r.st.thrust - 1.2) < 1e-6, r.st.thrust);
@@ -115,7 +119,7 @@ gate('p2 editor mouse + save round-trip', async (page) => {
   await page.waitForTimeout(80);
   await page.keyboard.press('KeyR');
   await page.waitForTimeout(60);
-  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(6, 3); });
+  const tgt = await page.evaluate(() => { const E = window.__EH; return E.hangar._cellPx(6, 2.5); });
   await page.mouse.move(...P(tgt[0], tgt[1]));
   await page.waitForTimeout(80);
   await page.mouse.click(...P(tgt[0], tgt[1]));
@@ -150,13 +154,16 @@ gate('p3 combat 90 s scripted run', async (page) => {
   });
   check('outpost docking refuels and repairs', d.used && d.fuel > d.max * 0.5 && !d.hurt, JSON.stringify(d));
   const dm = await page.evaluate(() => {
-    const E = window.__EH; E.launch('standard'); const r = E.state.run;
-    const before = r.parts.map(p => p.hp).join(); E.dev.damage(25, 'front'); const after = r.parts.map(p => p.hp).join();
-    const tgt = r.parts.find(p => p.hp < p.max); const hp0 = tgt ? tgt.hp : -1;
+    const E = window.__EH; E.launch('standard'); const r = E.state.run, core = r.parts[0];
+    // hammer the front: armour on the core row must soak hits before the Command Core takes any
+    let n = 0; const armor = r.parts.filter(p => p.cat === 'armor');
+    while (n < 40 && armor.every(p => p.hp > 0)) { E.dev.damage(4, 'front'); n++; }
+    const coreSafe = core.hp === core.max, armorHurt = armor.some(p => p.hp < p.max);
+    const sum = () => r.parts.reduce((a, p) => a + p.hp, 0) + r.mech.hpDrive; const hp0 = sum();
     E.input({ throttle: false }); E.step(120 * 3); E.input(null);
-    return { changed: before !== after, exterior: tgt ? tgt.def.slot !== 'int' : false, healed: tgt ? tgt.hp > hp0 : false };
+    return { coreSafe, armorHurt, hits: n, healed: sum() > hp0 + 3 };
   });
-  check('a front hit damages an exterior part first', dm.changed && dm.exterior, JSON.stringify(dm));
+  check('exterior armour shields the Command Core from front hits', dm.coreSafe && dm.armorHurt, JSON.stringify(dm));
   check('nanites repair damaged parts', dm.healed, JSON.stringify(dm));
   await page.evaluate(() => window.__EH.goto('title'));
 });

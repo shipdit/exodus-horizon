@@ -4,8 +4,9 @@ const HG = { gx: 236, gy: 64, gw: 478, gh: 352 };
 
 function hgGrid() { return gridGet(state.save.chassis); }
 function hgRefresh() { hg.st = computeStats(); hg.an = hg.st.an; hg.dirty = false; state.ui.titleBody = null; }
-function hgCell(G) { return Math.min(42, Math.floor(HG.gw / (G.cols + 2.6)), Math.floor((HG.gh - 70) / (G.rows + 2))); }
-function hgOrigin(G, S) { return [HG.gx + (HG.gw - (G.cols + 2) * S) / 2, HG.gy + 14 + (HG.gh - 80 - (G.rows + 2) * S) / 2]; }
+function hgClearCells(ch) { return Math.min(CHASSIS[ch].clear / CELL_M, 2.6); } // tall rigs crouch on the lift pad
+function hgCell(G) { const L = gridL(G); return Math.min(40, Math.floor(HG.gw / (L.W + 1)), Math.floor(318 / (L.H + hgClearCells(G.ch)))); }
+function hgOrigin(G, S) { const L = gridL(G); return [HG.gx + (HG.gw - L.W * S) / 2, 392 - hgClearCells(G.ch) * S - L.H * S]; }
 function hgSpark(x, y, n) { for (let i = 0; i < n; i++) hg.sparks.push({ x: x, y: y, vx: vr(-120, 120), vy: vr(-180, -20), t: vr(0.25, 0.6), c: vrand() < 0.5 ? COL.amber : COL.white }); if (hg.sparks.length > 120) hg.sparks.splice(0, hg.sparks.length - 120); }
 function hgInvList() {
   const out = [];
@@ -123,42 +124,33 @@ function hgDropHeld(restore) {
 }
 
 function drawHangarGrid(c, t) {
-  const G = hgGrid(), S = hgCell(G), o = hgOrigin(G, S), ox = o[0], oy = o[1], TW = G.cols + 2, TH = G.rows + 2;
+  const G = hgGrid(), L = gridL(G), S = hgCell(G), o = hgOrigin(G, S), ox = o[0], oy = o[1], TW = L.W, TH = L.H, ch = G.ch;
   const fl = hg.flourish > 0 && motionOK() ? Math.sin(Math.PI * (1 - hg.flourish / 2.4)) : 0;
-  // undercarriage on the lift pad
-  c.save(); c.translate(ox + TW * S / 2, oy + TH * S + (392 - (oy + TH * S)) - S * 1.2);
-  drawUndercarriage(c, state.save.chassis, S / CELL_M, TW * S / 2, S * 0.2, S * 1.2, t * 0.4, 0, t);
-  c.restore();
-  // hull plate behind the interior
-  c.save(); c.translate(ox + TW * S / 2, oy + TH * S / 2);
-  drawHullPlate(c, state.save.chassis, (G.cols + 0.7) * S, (G.rows + 0.7) * S, S);
-  c.restore();
-  // cells
+  // locomotion behind the frame (tall rigs crouch), then the bare frame
+  const clearScale = hgClearCells(ch) * CELL_M / CHASSIS[ch].clear;
+  const front = drawMechPreview(c, ch, ox + TW * S / 2, oy + TH * S, S, null, t * 0.25, clearScale, true);
+  c.save(); c.translate(ox, oy); drawFrame(c, L, S, true); c.restore();
+  // slot hints while holding a part
   const m = input.mouse, mcx = Math.floor((m.x - ox) / S), mcy = Math.floor((m.y - oy) / S), over = inGrid(G, mcx, mcy) && !state.ui.overlay;
   const hs = hg.held ? PARTS[hg.held.id].slot : null;
-  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
-    const ring = isRing(G, x, y), px = ox + x * S, py = oy + y * S;
-    if (ring) {
-      let hint = false; if (hs) hint = hs === 'ext' || (hs === 'front' && x === TW - 1) || (hs === 'rear' && x === 0) || (hs === 'top' && y === 0);
-      c.fillStyle = hint ? 'rgba(57,230,240,0.22)' : 'rgba(30,26,36,0.34)'; c.fillRect(px + 2, py + 2, S - 4, S - 4);
-      c.strokeStyle = hint ? COL.cyan : 'rgba(255,246,228,0.35)'; c.lineWidth = 1.5; c.setLineDash([4, 4]); c.strokeRect(px + 2.5, py + 2.5, S - 5, S - 5); c.setLineDash([]);
-    } else {
-      c.fillStyle = hs === 'int' ? 'rgba(57,230,240,0.25)' : 'rgba(30,26,36,0.22)'; c.fillRect(px + 1.5, py + 1.5, S - 3, S - 3);
-      c.strokeStyle = 'rgba(30,26,36,0.5)'; c.lineWidth = 1; c.strokeRect(px + 1.5, py + 1.5, S - 3, S - 3);
-    }
+  if (hs) for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const k = L.t[y][x]; if (!k || k === 'C') continue;
+    const ok = hs === 'int' ? k === 'i' : hs === 'ext' ? k !== 'i' : hs === 'front' ? k === 'f' : hs === 'rear' ? k === 'r' : k === 't';
+    if (ok) { c.fillStyle = 'rgba(57,230,240,0.24)'; c.fillRect(ox + x * S + 2, oy + y * S + 2, S - 4, S - 4); }
   }
-  // slot labels
-  txt(c, 'REAR', ox - 40, oy + TH * S / 2 - 8, 36, 16, { size: 9, align: 'right', color: 'rgba(255,246,228,0.6)', weight: 800 });
-  txt(c, 'FRONT ▶', ox + TW * S + 4, oy + TH * S / 2 - 8, 56, 16, { size: 9, color: 'rgba(255,246,228,0.6)', weight: 800 });
-  // parts (with the transformation flourish folding exterior parts outward)
+  txt(c, 'REAR', ox - 44, oy + L.core[1] * S + S / 2 - 8, 40, 16, { size: 9, align: 'right', color: 'rgba(255,246,228,0.7)', weight: 800 });
+  txt(c, 'FRONT ▶', ox + TW * S + 4, oy + L.core[1] * S + S / 2 - 8, 56, 16, { size: 9, color: 'rgba(255,246,228,0.7)', weight: 800 });
+  // parts (the transformation flourish folds exterior parts outward)
   const occ = hg.an.occ; hg.hoverPart = -1;
   for (let i = 0; i < G.parts.length; i++) {
     const p = G.parts[i]; let dx = 0, dy = 0;
     if (fl > 0 && PARTS[p.id].slot !== 'int') { const cx = p.x + 0.5 - TW / 2, cy = p.y + 0.5 - TH / 2, d = Math.hypot(cx, cy) || 1; dx = cx / d * fl * S * 0.9; dy = cy / d * fl * S * 0.9; }
     drawPart(c, p.id, ox + p.x * S + dx, oy + p.y * S + dy, S, p.rot, t);
   }
+  if (front) front();
   if (over && !hg.held && occ[mcy] && occ[mcy][mcx] >= 0) hg.hoverPart = occ[mcy][mcx];
   if (hg.hoverPart >= 0) { const p = G.parts[hg.hoverPart]; c.strokeStyle = COL.white; c.lineWidth = 2; for (const k of partCells(p.id, p.rot)) c.strokeRect(ox + (p.x + k[0]) * S + 1, oy + (p.y + k[1]) * S + 1, S - 2, S - 2); }
+  const lockedHover = !hg.held && !over && L.locked[mcy] && L.locked[mcy][mcx] && !state.ui.overlay;
   // held part follows the cursor; cells tint green/red; one-line reason
   if (hg.held) {
     const b = partBox(hg.held.id, hg.held.rot), hx = Math.round((m.x - ox) / S - b[0] / 2), hy = Math.round((m.y - oy) / S - b[1] / 2);
@@ -189,7 +181,7 @@ function drawHangarGrid(c, t) {
   let info = '', col = COL.white;
   if (hg.msgT > 0 && hg.msg) { info = hg.msg; col = COL.red; }
   else if (hg.held) { info = PARTS[hg.held.id].name + ' — ' + SLOT_NAME[PARTS[hg.held.id].slot] + '. R rotates · click to place · right-click to stow'; col = COL.cyan; }
-  else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = 'Click a part to pick it up. Space launches. Hold T to transform.'; }
+  else { const hid = hg.hoverPart >= 0 ? G.parts[hg.hoverPart].id : hg.hoverInv; if (hid) { const d = PARTS[hid]; info = d.name + ' [' + CAT_NAME[d.cat] + ' · ' + SLOT_NAME[d.slot] + ' · ' + d.hp + ' HP' + (d.w > 0 ? ' · ' + d.w + ' W' : '') + '] ' + d.desc; } else info = lockedHover ? 'Cross-braced bay: Grid Expansion (UPGRADES) opens it.' : 'Click a part to pick it up. Space launches. Hold T to transform.'; }
   uiPanel(c, HG.gx, 424, HG.gw, 44, { fill: '#2A2433' });
   txt(c, info, HG.gx + 10, 426, HG.gw - 20, 40, { size: 13, align: 'center', color: col, wrap: true });
 }
@@ -234,21 +226,23 @@ function drawHangarStats(c, t) {
   // chassis selector
   const idx = CHASSIS_ORDER.indexOf(s.chassis);
   txt(c, C.name, 806, 58, 138, 22, { size: 14, weight: 900, italic: true, color: COL.amber });
-  txt(c, C.sub + ' · ' + (st.cols - 2) + '×' + (st.rows - 2), 806, 79, 138, 14, { size: 10, color: COL.cyan, weight: 700 });
+  const LY = chassisLayout(s.chassis, gridStep());
+  txt(c, C.sub, 806, 79, 138, 13, { size: 10, color: COL.cyan, weight: 800 });
+  txt(c, LY.nInt + ' bays · ' + LY.nExt + ' mounts', 870, 98, 74, 22, { size: 9, color: '#C9BFD8', weight: 600, align: 'right' });
   if (uiButton(c, '◀', 806, 98, 26, 22, { size: 11, r: 4 })) hgSwapChassis(-1);
   if (uiButton(c, '▶', 836, 98, 26, 22, { size: 11, r: 4 })) hgSwapChassis(1);
-  txt(c, (idx + 1) + '/4', 866, 98, 40, 22, { size: 11, font: 'mono', color: '#C9BFD8' });
-  txt(c, C.blurb, 744, 132, 198, 30, { size: 10, color: '#D9CFE6', wrap: true, weight: 600 });
-  let y = 166;
-  hgStatRow(c, y, 'TOP SPEED', st.topSpeed.toFixed(1) + ' m/s'); y += 17;
-  hgStatRow(c, y, 'TORQUE', st.torque.toFixed(1)); y += 17;
-  hgStatRow(c, y, 'FUEL', st.fuelMax.toFixed(0), COL.amber); y += 17;
-  hgStatRow(c, y, 'POWER', Math.round(st.draw) + ' / ' + Math.round(st.supply) + ' W', st.draw > st.supply ? COL.red : COL.green); y += 17;
-  hgStatRow(c, y, 'VENTING', Math.round(st.vent * 100) + '%'); y += 17;
-  hgStatRow(c, y, 'CAPACITOR', st.capMax.toFixed(0), COL.cyan); y += 17;
-  hgStatRow(c, y, 'AIR THRUST', st.thrustUnits.toFixed(1)); y += 17;
-  hgStatRow(c, y, 'GLIDE LIFT', '×' + (st.lift / CFG.BASE.lift).toFixed(1)); y += 17;
-  hgStatRow(c, y, 'REPAIR', st.repair.toFixed(1) + ' HP/s', COL.green); y += 17;
+
+  txt(c, C.blurb, 744, 132, 198, 50, { size: 10, color: '#D9CFE6', wrap: true, weight: 600, valign: 'top' });
+  let y = 184;
+  hgStatRow(c, y, 'TOP SPEED', st.topSpeed.toFixed(1) + ' m/s'); y += 16;
+  hgStatRow(c, y, 'TORQUE', st.torque.toFixed(1)); y += 16;
+  hgStatRow(c, y, 'FUEL', st.fuelMax.toFixed(0), COL.amber); y += 16;
+  hgStatRow(c, y, 'POWER', Math.round(st.draw) + ' / ' + Math.round(st.supply) + ' W', st.draw > st.supply ? COL.red : COL.green); y += 16;
+  hgStatRow(c, y, 'VENTING', Math.round(st.vent * 100) + '%'); y += 16;
+  hgStatRow(c, y, 'CAPACITOR', st.capMax.toFixed(0), COL.cyan); y += 16;
+  hgStatRow(c, y, 'AIR THRUST', st.thrustUnits.toFixed(1)); y += 16;
+  hgStatRow(c, y, 'GLIDE LIFT', '×' + (st.lift / CFG.BASE.lift).toFixed(1)); y += 16;
+  hgStatRow(c, y, 'REPAIR', st.repair.toFixed(1) + ' HP/s', COL.green); y += 16;
   hgStatRow(c, y, 'CORE / DRIVE', Math.round(st.coreHp) + ' / ' + Math.round(st.driveHp)); y += 20;
   const an = st.an;
   txt(c, 'SYNERGIES ' + an.syn.length, 744, y, 198, 15, { size: 10, weight: 900, color: COL.cyan }); y += 15;
@@ -260,8 +254,9 @@ function drawHangarStats(c, t) {
 function hgSwapChassis(dir) {
   const s = state.save; hgDropHeld(true);
   let i = CHASSIS_ORDER.indexOf(s.chassis);
-  for (let k = 0; k < 4; k++) {
-    i = (i + dir + 4) % 4; const id = CHASSIS_ORDER[i];
+  const N = CHASSIS_ORDER.length;
+  for (let k = 0; k < N; k++) {
+    i = (i + dir + N) % N; const id = CHASSIS_ORDER[i];
     if (DEV || s.chassisUnlocked[id]) { s.chassis = id; hg.dirty = true; sfx('clunk'); return; }
   }
   hg.msg = 'Locked chassis: ' + CHASSIS_ORDER.filter(function (id) { return !s.chassisUnlocked[id]; }).map(function (id) { return CHASSIS[id].name + ' (' + CHASSIS[id].unlock + ')'; }).join(' · '); hg.msgT = 3.5; sfx('deny');

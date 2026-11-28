@@ -29,6 +29,7 @@ function newRun(opts) {
   juiceReset(); fxClear();
   if (typeof worldInit === 'function') worldInit(r, opts);
   if (typeof gridRunInit === 'function') gridRunInit(r);
+  if (typeof applyBoosts === 'function') applyBoosts(r);
   if (typeof camSnap === 'function') camSnap(r);
   return r;
 }

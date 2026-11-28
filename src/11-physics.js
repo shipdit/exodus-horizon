@@ -55,10 +55,15 @@ function physStep(r, c) {
     if (m.s < -P.reverseMax) m.s = -P.reverseMax;
     m.trim = damp(m.trim, -c.pitch, 8, dt);
 
-    let detached = false;
-    if (jetTap && m.cap >= CFG.CAP.jetCost && m.hpDrive > 0) {
+    let detached = false, jetGo = jetTap, charge = 0;
+    if (st.leap) { // Hydraulic Leap: hold SPACE to crouch and charge, release to spring
+      jetGo = false;
+      if (c.jet && m.cap >= CFG.CAP.jetCost) { m.leapT = Math.min(P.leapMax, (m.leapT || 0) + dt); m.sus = Math.max(m.sus, m.leapT / P.leapMax); }
+      else if (m.leapT > 0) { jetGo = true; charge = m.leapT / P.leapMax; m.leapT = 0; }
+    }
+    if (jetGo && m.cap >= CFG.CAP.jetCost && m.hpDrive > 0) {
       m.cap -= CFG.CAP.jetCost;
-      const J = st.jetImpulse * (st.leap ? 1.25 : 1);
+      const J = st.jetImpulse * (1 + P.leapBoost * charge);
       m.vx = m.s * cs + cs * J * P.jetFwd - sn * J * P.jetNorm; m.vy = m.s * sn + sn * J * P.jetFwd + cs * J * P.jetNorm + J * P.jetUp;
       setAir(m); detached = true; m.jetFx = 0.25;
       sfx('jet'); fxDust(m.x - 1, m.y - st.rideH, 10, 2.5); fxRing(m.x, m.y - st.rideH + 0.1, 0.6, 9, 0.3, COL.cyan);
@@ -69,7 +74,7 @@ function physStep(r, c) {
         const pop = m.trim > 0.3 ? P.popTrim : 0;
         m.vx = m.s * cs - sn * pop; m.vy = m.s * sn + cs * pop; setAir(m); detached = true;
       } else {
-        const nx = m.x + m.s * cs * dt, gy = groundY(nx), pred = m.gy + m.s * sn * dt;
+        const nx = m.x + m.s * cs * dt, gy0 = groundY(nx), gy = (gy0 == null && st.hover) ? m.gy : gy0, pred = m.gy + m.s * sn * dt; // a hover frame skims across chasms
         if (gy == null || gy < pred - 0.3) { m.x = nx; m.vx = m.s * cs; m.vy = m.s * sn; setAir(m); detached = true; }
         else if (gy > pred + 0.6) { m.s = -m.s * 0.2; }
         else { m.x = nx; m.gy = gy; m.y = gy + st.rideH; m.vx = m.s * cs; m.vy = m.s * sn; }
@@ -78,12 +83,12 @@ function physStep(r, c) {
     if (!detached) {
       // spring probes -> body angle
       const hw = st.wheelbase / 2, hf = terrainH(m.x + hw), hr = terrainH(m.x - hw);
-      const target = Math.atan2(hf - hr, st.wheelbase) + m.trim * 0.07;
+      const target = Math.atan2(hf - hr, st.wheelbase) * (st.level || 1) + m.trim * 0.07; // legs, pads and rotors keep the pod more level
       m.ang = damp(m.ang, target, 16, dt);
       if (m.cap < st.capMax) m.cap = Math.min(st.capMax, m.cap + st.capRegen * dt);
       // fuel + heat
       if (thr) {
-        heatRate += mix.heat > 0 ? mix.heat * (m.mix === 2 ? st.nitroHeatMul : 1) * (st.heatMul || 1) : mix.heat;
+        heatRate += mix.heat > 0 ? (m.mix === 1 && st.cryoDiesel ? 0 : mix.heat * (m.mix === 2 ? st.nitroHeatMul : 1) * (st.heatMul || 1)) : mix.heat;
         if (m.overdrive <= 0) m.fuel -= mix.burn * st.burnMul * (m.mix === 0 ? st.ecoMul : m.mix === 2 ? (st.nitroBurn || 1) : 1) * (r.reg ? r.reg.eff : 1) * dt;
         if (m.fuel < 0) m.fuel = 0;
       } else heatRate += CFG.HEAT.coast;
@@ -116,7 +121,7 @@ function physStep(r, c) {
       ax += (-m.vy / v) * L - (m.vx / v) * D; ay += (m.vx / v) * L - (m.vy / v) * D;
     }
     if (r.updraft) ay += r.updraft * (c.pitch < 0 ? 1.6 : 1);
-    if (c.pitch !== 0) m.ang -= c.pitch * P.pitchRate * dt;
+    if (c.pitch !== 0) m.ang -= c.pitch * P.pitchRate * (st.pitchMul || 1) * dt;
     else m.ang = damp(m.ang, va, P.pitchReturn, dt);
     m.ang = va + clamp(angDiff(m.ang, va), -0.55, 0.55);
     m.vx += ax * dt; m.vy += ay * dt;
@@ -196,7 +201,7 @@ function landMech(r, gy) {
   const keepBonus = st.landKeep;
   if (grade === 3) {
     r.stat.chain++; r.stat.perfects++; if (r.stat.chain > r.stat.bestChain) r.stat.bestChain = r.stat.chain;
-    m.s = v * P.perfectBoost; m.cap = Math.min(Math.max(m.cap, st.capMax), m.cap + P.perfectCap);
+    m.s = v * (P.perfectBoost + (st.perfectBoost || 0)); m.cap = Math.min(Math.max(m.cap, st.capMax), m.cap + P.perfectCap);
     const mult = Math.min(CFG.TELE.chainCap, 1 + CFG.TELE.chainStep * r.stat.chain);
     r.stat.telePerfect += CFG.TELE.perfectBase * mult;
     addBlow(r, CFG.BLOWOFF.perPerfect);

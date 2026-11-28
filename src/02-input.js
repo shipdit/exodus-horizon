@@ -59,12 +59,12 @@ function initInput() {
   resizeCanvas();
 }
 function key(c) { return !!input.keys[c]; }
-function hit(c) { return !!input.pressed[c]; }
+function hit(c) { return !input.block && !!input.pressed[c]; }
 function inputEndFrame() {
   input.pressed = {}; input.released = {}; input.anyPressed = false;
   input.mouse.pressed = false; input.mouse.released = false; input.mouse.used = false; input.mouse.rpressed = false; input.mouse.wheel = 0;
 }
-function inBox(x, y, w, h) { const m = input.mouse; return m.x >= x && m.x < x + w && m.y >= y && m.y < y + h; }
+function inBox(x, y, w, h) { const m = input.mouse; return !input.block && m.x >= x && m.x < x + w && m.y >= y && m.y < y + h; }
 // Click consumed once per frame so stacked widgets never double-fire.
 function clicked(x, y, w, h) { const m = input.mouse; if (m.pressed && !m.used && inBox(x, y, w, h)) { m.used = true; return true; } return false; }
 

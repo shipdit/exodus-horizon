@@ -27,6 +27,7 @@ const CFG = {
     popTrim: 1.6,            // m/s of extra pop when trimmed back on a crest
     stickTrim: 1.5,          // detach threshold multiplier when trimmed forward
     jetFwd: 0.45, jetNorm: 0.15, jetUp: 0.5, // jump-jet impulse split: along the slope, along the normal, straight up
+    leapMax: 0.8, leapBoost: 1.4,  // Strider Hydraulic Leap: seconds to full charge, extra impulse at full charge
     pitchRate: 2.6,          // rad/s air pitch
     pitchReturn: 2.2,        // weathervane toward velocity
     minAirLanding: 0.35,     // s of airtime before a landing is graded

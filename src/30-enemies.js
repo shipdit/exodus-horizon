@@ -45,7 +45,7 @@ function entsStep(r, dt) {
           const want = clamp((m.x - e.x) * 1.4, -E.chase * 1.6, E.chase * 1.6);
           e.vx = damp(e.vx, Math.max(2, m.vx * 0.9 + want), 3, dt);
           if (touch) {
-            const ramming = (m.mix === 2 && m.throttling) || st.ramDmg > 20;
+            const ramming = (m.mix === 2 && m.throttling) || st.ramDmg > 20 || st.plowThrough;
             if (ramming && Math.abs(m.s) > 6) { hurtEnemy(r, e, st.ramDmg * (m.mix === 2 ? CFG.MIX[2].ram : 1) * (1 + Math.abs(m.s) * 0.03), 'ram'); if (st.ramDmg <= 20) damageMech(r, E.dmg * C.ramSelf, dx > 0 ? 'front' : 'rear'); r.stat.rams++; }
             else damageMech(r, E.dmg * (r.tierDmg || 1) * (e.elite ? 1.4 : 1), dx > 0 ? 'front' : 'rear');
             e.st = 1; e.tm = e.elite ? 0.9 : 1.5; e.vx = m.vx + (dx > 0 ? 9 : -9); fxSparks(e.x, e.y, 6, 6, COL.amber);
@@ -69,8 +69,8 @@ function entsStep(r, dt) {
         break;
       }
       case 'mine': {
-        if (e.st === 0 && m.grounded && Math.abs(m.x - e.x) < E.trigger) { e.st = 1; e.tm = 0.12; sfx('warn'); }
-        if (e.st === 1 && e.tm <= 0) { e.dead = true; r.stat.minesHit++; enemyBlast(r, e.x, e.y, 2.6, E.dmg * (r.tierDmg || 1) * (e.elite ? 1.5 : 1)); if (e.elite) for (let k = -1; k <= 1; k += 2) { const q = projSpawn(4, e.x, e.y + 0.3, k * 5, 9, E.dmg * 0.6, 3, true); q.g = 14; q.aoe = 2.2; } }
+        if (e.st === 0 && m.grounded && !st.stepOver && Math.abs(m.x - e.x) < E.trigger) { e.st = 1; e.tm = 0.12; sfx('warn'); }
+        if (e.st === 1 && e.tm <= 0) { e.dead = true; r.stat.minesHit++; enemyBlast(r, e.x, e.y, 2.6, E.dmg * (st.mineMul || 1) * (r.tierDmg || 1) * (e.elite ? 1.5 : 1)); if (e.elite) for (let k = -1; k <= 1; k += 2) { const q = projSpawn(4, e.x, e.y + 0.3, k * 5, 9, E.dmg * 0.6, 3, true); q.g = 14; q.aoe = 2.2; } }
         break;
       }
       case 'mortar': {

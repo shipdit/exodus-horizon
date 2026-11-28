@@ -2,52 +2,44 @@
 // stat computation, the per-part HP/damage/repair model, and the baked mech body sprite.
 function U(name) { return (typeof upgFx === 'function') ? upgFx(name) : 0; }
 
-// Grid Expansion: odd levels add a column/row in the chassis' own order; even levels brace the frame (+6% structure).
-const GRID_GROW = { buggy: 'ccrc', crawler: 'ccrc', skiff: 'ccrc', strider: 'crcr' };
-function gridSize(ch, lvl) {
-  const C = CHASSIS[ch]; let cols = C.cols, rows = C.rows; const steps = Math.min(4, Math.ceil((lvl | 0) / 2));
-  for (let i = 0; i < steps; i++) { if (GRID_GROW[ch][i] === 'c') cols = Math.min(C.maxCols, cols + 1); else rows = Math.min(C.maxRows, rows + 1); }
-  if ((lvl | 0) >= 10) { cols = C.maxCols; rows = C.maxRows; }
-  return [cols, rows];
-}
+// Grid Expansion: odd levels open more of the frame (4 steps, per-chassis lvl map); even levels brace it (+6% structure).
 function gridLevel() { return (state.save.upgrades.grid | 0); }
-function corePos(cols, rows) { return [1 + Math.floor((cols - 2) / 2), 1 + Math.floor((rows - 1) / 2)]; }
-function isRing(G, x, y) { return x === 0 || y === 0 || x === G.cols + 1 || y === G.rows + 1; }
-function inGrid(G, x, y) { return x >= 0 && y >= 0 && x <= G.cols + 1 && y <= G.rows + 1; }
+function gridStep() { return Math.min(4, Math.ceil(gridLevel() / 2)); }
+function gridL(G) { return chassisLayout(G.ch, gridStep()); }
+function cellT(L, x, y) { return (y >= 0 && y < L.H && x >= 0 && x < L.W) ? L.t[y][x] : null; }
+function inGrid(G, x, y) { return !!cellT(gridL(G), x, y); }
+function isRing(G, x, y) { const t = cellT(gridL(G), x, y); return !!t && t !== 'i' && t !== 'C'; } // an exterior hardpoint
 
-function gridNew(ch, cols, rows) {
-  const cp = corePos(cols, rows);
-  return { cols: cols, rows: rows, parts: [{ id: 'core', x: cp[0], y: cp[1], rot: 0 }] };
-}
+function gridNew(ch) { const L = chassisLayout(ch, gridStep()); return { v: 2, ch: ch, parts: [{ id: 'core', x: L.core[0], y: L.core[1], rot: 0 }] }; }
 function gridOcc(G, skip) { // [y][x] -> part index or -1
-  const occ = [];
-  for (let y = 0; y <= G.rows + 1; y++) { const row = []; for (let x = 0; x <= G.cols + 1; x++) row.push(-1); occ.push(row); }
+  const L = gridL(G), occ = [];
+  for (let y = 0; y < L.H; y++) { const row = []; for (let x = 0; x < L.W; x++) row.push(-1); occ.push(row); }
   for (let i = 0; i < G.parts.length; i++) {
     if (i === skip) continue;
     const p = G.parts[i];
-    for (const c of partCells(p.id, p.rot)) { const x = p.x + c[0], y = p.y + c[1]; if (inGrid(G, x, y)) occ[y][x] = i; }
+    for (const c of partCells(p.id, p.rot)) { const x = p.x + c[0], y = p.y + c[1]; if (y >= 0 && y < L.H && x >= 0 && x < L.W) occ[y][x] = i; }
   }
   return occ;
 }
 // Returns { ok, reason, cells:[[x,y,bad]] } for placing id at x,y (top-left of its rotated box).
 function gridCheck(G, id, x, y, rot, skip, occ) {
-  const d = PARTS[id], cells = partCells(id, rot); occ = occ || gridOcc(G, skip);
+  const d = PARTS[id], cells = partCells(id, rot), L = gridL(G); occ = occ || gridOcc(G, skip);
   const out = { ok: true, reason: '', cells: [] };
-  let ring = 0; function fail(reason) { if (out.ok) { out.ok = false; out.reason = reason; } }
+  let ext = 0; function fail(reason) { if (out.ok) { out.ok = false; out.reason = reason; } }
   for (const c of cells) {
-    const cx = x + c[0], cy = y + c[1]; let bad = false;
-    if (!inGrid(G, cx, cy)) { bad = true; fail('Outside the frame'); }
+    const cx = x + c[0], cy = y + c[1], t = cellT(L, cx, cy); let bad = false;
+    if (!t) { bad = true; fail((L.locked[cy] && L.locked[cy][cx]) ? 'That bay is not opened yet: buy Grid Expansion' : 'Outside the frame'); }
     else {
-      const rg = isRing(G, cx, cy); if (rg) ring++;
+      const isExt = t !== 'i' && t !== 'C'; if (isExt) ext++;
       if (occ[cy][cx] >= 0) { bad = true; fail('Overlaps ' + PARTS[G.parts[occ[cy][cx]].id].name); }
-      else if (d.slot === 'int' && rg) { bad = true; fail('Interior part: keep it inside the hull'); }
-      else if (d.slot === 'front' && cx !== G.cols + 1) { bad = true; fail('Plows mount on the front column only'); }
-      else if (d.slot === 'rear' && cx !== 0) { bad = true; fail('Thrusters mount on the rear column only'); }
-      else if (d.slot === 'top' && cy !== 0) { bad = true; fail('Fins and wings mount on the top row only'); }
+      else if (d.slot === 'int' && t !== 'i') { bad = true; fail('Interior part: it goes in a bay inside the frame'); }
+      else if (d.slot === 'front' && t !== 'f') { bad = true; fail('Plows mount on the front hardpoints only'); }
+      else if (d.slot === 'rear' && t !== 'r') { bad = true; fail('Thrusters mount on the rear hardpoints only'); }
+      else if (d.slot === 'top' && t !== 't') { bad = true; fail('Fins and wings mount on the top hardpoints only'); }
     }
     out.cells.push([cx, cy, bad]);
   }
-  if (out.ok && d.slot === 'ext' && ring * 2 < cells.length) { fail('Exterior part: at least half must sit on the outer ring'); for (const c of out.cells) if (!isRing(G, c[0], c[1])) c[2] = true; }
+  if (out.ok && d.slot === 'ext' && ext * 2 < cells.length) { fail('Exterior part: at least half must sit on outer hardpoints'); for (const c of out.cells) if (!isRing(G, c[0], c[1])) c[2] = true; }
   return out;
 }
 function gridPlace(G, id, x, y, rot) {
@@ -61,11 +53,11 @@ function gridPartAt(G, x, y) { if (!inGrid(G, x, y)) return -1; return gridOcc(G
 function gridRemove(G, idx) { if (idx <= 0 || idx >= G.parts.length) return null; return G.parts.splice(idx, 1)[0]; }
 // First valid spot, scanning the cells that suit the slot first. Used for the default kit, tests and the balance bot.
 function autoPlace(G, id) {
-  const d = PARTS[id], occ = gridOcc(G), TW = G.cols + 2, TH = G.rows + 2, cp = corePos(G.cols, G.rows);
+  const d = PARTS[id], occ = gridOcc(G), L = gridL(G), TW = L.W, TH = L.H, cp = L.core;
   let best = null, bestScore = 1e9;
   const nrot = (d.shape === '1x1' || d.shape === '2x2') ? 1 : (d.shape === 'L' || d.shape === 'T') ? 4 : 2;
   for (let rot = 0; rot < nrot; rot++) {
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    for (let y = -1; y < TH; y++) for (let x = -1; x < TW; x++) {
       if (!gridCheck(G, id, x, y, rot, -1, occ).ok) continue;
       // score: interior parts hug the core; turrets like the top/front; armour likes the front; others anywhere
       let sc = rot * 0.1;
@@ -77,35 +69,20 @@ function autoPlace(G, id) {
     }
   }
   if (!best) return false;
-  G.parts.push({ id: id, x: best[0], y: best[1], rot: best[2] }); return true;
+  G.parts.push({ id: best ? id : id, x: best[0], y: best[1], rot: best[2] }); return true;
 }
-function gridDefault(ch) {
-  const sz = gridSize(ch, gridLevel()), G = gridNew(ch, sz[0], sz[1]);
-  for (const id of START_KIT) autoPlace(G, id);
-  return G;
-}
-// The saved grid for a chassis, created (with the starting kit) or resized on demand.
+function gridDefault(ch) { const G = gridNew(ch); for (const id of START_KIT) autoPlace(G, id); return G; }
+// The saved grid for a chassis, created with the starting kit on first use.
 function gridGet(ch) {
   const s = state.save; ch = ch || s.chassis;
   let G = s.grids[ch];
-  const sz = gridSize(ch, gridLevel());
-  if (!G || !G.parts || !G.parts.length) { G = s.grids[ch] = gridDefault(ch); return G; }
-  if (G.cols !== sz[0] || G.rows !== sz[1]) {
-    const old = G, dx = sz[0] - old.cols, dy = sz[1] - old.rows, N = gridNew(ch, sz[0], sz[1]), lost = [];
-    for (let i = 1; i < old.parts.length; i++) {
-      const p = old.parts[i]; let x = p.x, y = p.y; const b = partBox(p.id, p.rot);
-      if (x + b[0] - 1 === old.cols + 1) x += dx; if (y + b[1] - 1 === old.rows + 1) y += dy; // keep ring parts on the ring
-      if (gridCheck(N, p.id, x, y, p.rot).ok) N.parts.push({ id: p.id, x: x, y: y, rot: p.rot }); else lost.push(p.id);
-    }
-    for (const id of lost) autoPlace(N, id);
-    G = s.grids[ch] = N;
-  }
+  if (!G || G.v !== 2 || G.ch !== ch || !G.parts || !G.parts.length) G = s.grids[ch] = gridDefault(ch);
   return G;
 }
 
 // ---- analysis: adjacency + synergies + power budget ----
 function gridAnalyze(G) {
-  const occ = gridOcc(G), n = G.parts.length, parts = [], syn = [], warn = [];
+  const occ = gridOcc(G), n = G.parts.length, parts = [], syn = [], warn = [], LL = gridL(G);
   for (let i = 0; i < n; i++) {
     const p = G.parts[i], d = PARTS[p.id];
     parts.push({ i: i, id: p.id, def: d, cat: d.cat, x: p.x, y: p.y, rot: p.rot, cells: partCells(p.id, p.rot).map(function (c) { return [p.x + c[0], p.y + c[1]]; }), adj: [], mk: partMk(p.id), exposed: false, guarded: false, repairAdj: false, capAdj: false, coolAdj: 0, tankAdj: 0 });
@@ -114,7 +91,7 @@ function gridAnalyze(G) {
   for (const P of parts) {
     for (const c of P.cells) for (let k = 0; k < 4; k++) {
       const x = c[0] + DX[k], y = c[1] + DY[k];
-      if (!inGrid(G, x, y)) { continue; }
+      if (!inGrid(G, x, y)) { if (P.cat === 'tank' && !(LL.locked[y] && LL.locked[y][x])) P.exposed = true; continue; } // bare edge of the frame
       const j = occ[y][x];
       if (j >= 0 && j !== P.i && P.adj.indexOf(j) < 0) P.adj.push(j);
       // a tank is exposed when one of its cells touches an empty or unarmoured ring cell
@@ -152,23 +129,25 @@ function gridAnalyze(G) {
 function computeStats(chOverride) {
   const s = state.save, ch = chOverride || s.chassis, C = CHASSIS[ch], M = C.mods, B = CFG.BASE;
   const G = gridGet(ch), A = gridAnalyze(G), st = baseStats(), hpMul = 1 + U('partHp') + 0.06 * Math.floor(gridLevel() / 2);
-  st.chassis = ch; st.cols = G.cols + 2; st.rows = G.rows + 2; st.an = A; st.hpMul = hpMul;
+  const LY = gridL(G);
+  st.chassis = ch; st.cols = LY.W; st.rows = LY.H; st.an = A; st.hpMul = hpMul;
   let engs = [], fuel = B.fuel, vent = 1, cap = CFG.CAP.max, regen = 1, nitro = 0, nheat = 0, eheat = 0, heatAmb = 0, nitroHeatF = 1;
-  let thrust = 0, drain = 0, lift = 0, gnd = 0, repair = 1, weld = 0, magnet = 1, ram = 12, bounce = 1, shield = 0, shieldRegen = 0, tankEng = 0, siphon = 0;
+  let thrust = M.rotor ? 1.1 : 0, drain = 0, lift = 0, gnd = 0, repair = 1, weld = 0, magnet = 1, ram = 12 + (M.ram || 0), bounce = 1, shield = 0, shieldRegen = 0, tankEng = 0, siphon = 0;
   st.weapons = [];
+  const synK = 1 + U('synergy'), alch = (typeof upgLevel === 'function') ? upgLevel('alchemy') : 0;
   for (const P of A.parts) {
     const d = P.def, f = d.fx || {}, k = mkMul(P.mk);
     switch (P.cat) {
       case 'engine': { const half = P.starved ? 0.5 : 1; engs.push({ tq: (1 + (f.tq * k - 1)) * half, sp: (1 + (f.sp * (1 + 0.1 * (P.mk - 1)) - 1)) * half }); nitro += f.nitro || 0; nheat += f.nheat || 0; eheat += f.heat || 0; if (P.tankAdj) tankEng++; break; }
       case 'tank': fuel += f.fuel * k; break;
       case 'reactor': heatAmb += f.heatAmb || 0; break;
-      case 'cooler': vent += f.vent * k * (1 + 0.25 * (P.coolSyn || 0)); if (f.nitroHeat) nitroHeatF *= f.nitroHeat; break;
+      case 'cooler': vent += f.vent * k * (1 + 0.25 * synK * (P.coolSyn || 0)); if (f.nitroHeat) nitroHeatF *= f.nitroHeat; break;
       case 'cap': cap += f.cap * k; regen += f.regen || 0; break;
       case 'repair': repair += (f.repair || 0) * k; weld += (f.weld || 0) * k; break;
-      case 'turret': st.weapons.push({ pi: P.i, w: d.wpn, mk: P.mk, rate: (d.wpn.kind === 'energy' && P.capAdj) ? 1.2 : 1 }); break;
+      case 'turret': st.weapons.push({ pi: P.i, w: d.wpn, mk: P.mk, rate: (d.wpn.kind === 'energy' && P.capAdj) ? 1 + 0.2 * synK : 1 }); break;
       case 'siphon': siphon += k; st.siphonPi = P.i; break;
       case 'plow': ram += f.ram * k; bounce *= f.bounce; break;
-      case 'thruster': thrust += f.thrust * k * (P.capAdj ? 1.2 : 1); drain += f.drain || 0; break;
+      case 'thruster': thrust += f.thrust * k * (P.capAdj ? 1 + 0.2 * synK : 1); drain += f.drain || 0; break;
       case 'fin': lift += f.lift * k; gnd += f.gnd || 0; break;
       case 'shield': shield += f.shield * k; shieldRegen += f.shieldRegen; break;
       case 'magnet': magnet += f.magnet * k; break;
@@ -183,12 +162,15 @@ function computeStats(chOverride) {
   st.capMax = cap; st.capRegen = CFG.CAP.regen * regen;
   st.vent = vent + U('vent'); st.lockoutMul = 1 - U('lockout');
   st.nitroMul = 1 + nitro + U('nitro'); st.nitroHeatMul = (1 + nheat) * nitroHeatF; st.heatMul = 1 + eheat; st.heatAmb = heatAmb;
-  st.nitroBurn = 1 / (1 + 0.25 * Math.min(2, tankEng)); st.ecoMul = 1 - U('eco'); st.burnMul = 1;
+  st.nitroBurn = (1 / (1 + 0.25 * synK * Math.min(2, tankEng))) * (alch >= 3 ? 0.75 : 1); st.ecoMul = 1 - U('eco'); st.burnMul = 1 - U('burn');
+  st.cryoDiesel = alch >= 6; st.bioScrap = alch >= 9 ? 1.5 : 0; st.pitchMul = 1 + U('pitch');
   st.powerF = A.draw > A.supply ? Math.max(0.3, A.supply / A.draw) : 1; st.supply = A.supply; st.draw = A.draw;
   st.thrustUnits = thrust;
   st.thrust = B.thrust * thrust * (1 + U('jet')) * st.powerF; st.thrustLift = thrust > 0 ? B.thrustLift * Math.min(1.5, 0.75 + 0.25 * thrust) : 0;
-  st.thrustDrain = CFG.CAP.thrustDrain * (1 + drain);
-  st.jetImpulse = B.jetImpulse * (1 + U('jet') * 0.6);
+  st.thrustDrain = (M.rotor ? 13 : CFG.CAP.thrustDrain) * (1 + drain);
+  if (M.rotor) st.thrustLift = B.thrustLift * 1.65;
+  st.jetImpulse = B.jetImpulse * (1 + U('jet') * 0.6) * (M.jet || 1);
+  st.level = M.level || 1; st.hover = !!M.hover; st.stepOver = !!M.stepOver; st.mineMul = M.mineMul || 1; st.perfectBoost = M.perfectBoost || 0; st.rotor = !!M.rotor;
   st.lift = B.lift * (M.lift || 1) * (1 + lift) * (1 + U('lift')); st.glideDrag = (M.glideDrag || 1); st.thermal = M.thermal || 1;
   st.driveHp = B.driveHp * (M.driveHp || 1) * (1 + U('driveHp')) * hpMul; st.coreHp = PARTS.core.hp * hpMul;
   st.landKeep = U('landKeep'); st.noLandPenalty = !!M.noLandPenalty; st.leap = !!M.leap; st.plowThrough = !!M.plowThrough;
@@ -197,8 +179,8 @@ function computeStats(chOverride) {
   st.ramDmg = ram * (1 + U('ram')); st.bounce = bounce; st.shieldMax = shield; st.shieldRegen = shieldRegen * st.powerF;
   st.siphon = siphon; st.bandMul = 1 + U('band'); st.launchSpeed = B.launchSpeed * (1 + U('speed') * 0.5);
   st.rupture = 0.12 * (1 - U('rupture'));
-  st.rideH = M.rideH || B.rideH;
-  st.hullW = st.cols * CELL_M; st.hullH = st.rows * CELL_M; st.hullCy = -0.42 * st.rideH + st.hullH / 2; // hull centre above mech.y
+  st.rideH = C.clear; st.wheelbase = Math.max(2.4, LY.W * CELL_M * 0.6);
+  st.hullW = st.cols * CELL_M; st.hullH = st.rows * CELL_M; st.hullCy = st.hullH / 2; // mech.y is the hull bottom; hull centre sits above it
   return st;
 }
 // Compact, comparable summary (tests and the hangar readout).
@@ -316,15 +298,12 @@ function gridFullRepair(r) { // outposts
   r.mech.hpDrive = r.stats.driveHp; r.mech.hpCore = r.parts[0].hp; r.shield = r.stats.shieldMax; recalcRun(r);
 }
 
-// ---- baked body sprite: hull plate + every part, once per run ----
+// ---- baked body sprite: the bare frame + every part, once per run ----
 function bakeBody(st, cellPx) {
-  const G = gridGet(st.chassis), cell = cellPx || 26, TW = G.cols + 2, TH = G.rows + 2, padX = 2.2, padY = 0.6;
-  const w = (TW + padX * 2) * cell, h = (TH + padY * 2) * cell, sc = Math.min(2, view.px || 1);
+  const G = gridGet(st.chassis), L = gridL(G), cell = cellPx || 26, pad = 1;
+  const w = (L.W + pad * 2) * cell, h = (L.H + pad * 2) * cell, sc = Math.min(2, view.px || 1);
   const cv = makeCanvas(w * sc, h * sc), c = cv.getContext('2d'); c.scale(sc, sc);
-  c.save(); c.translate(w / 2, h / 2);
-  drawHullPlate(c, st.chassis, (G.cols + 0.7) * cell, (G.rows + 0.7) * cell, cell);
-  c.restore();
-  const ox = padX * cell, oy = padY * cell;
-  for (const p of G.parts) drawPart(c, p.id, ox + p.x * cell, oy + p.y * cell, cell, p.rot, 0);
+  c.save(); c.translate(pad * cell, pad * cell); drawFrame(c, L, cell, false); c.restore();
+  for (const p of G.parts) drawPart(c, p.id, (pad + p.x) * cell, (pad + p.y) * cell, cell, p.rot, 0);
   return { cv: cv, w: w / cell * CELL_M, h: h / cell * CELL_M };
 }

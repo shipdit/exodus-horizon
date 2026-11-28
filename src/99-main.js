@@ -22,6 +22,7 @@ function frame(now) {
   if ((hit('Escape') || hit('KeyP')) && state.mode === 'run' && !state.ui.overlay) setPaused(!state.paused);
 
   const mode = MODES[state.mode];
+  const modal = !!state.ui.overlay; input.block = modal; // a modal overlay swallows input meant for the screen under it
   if (state.mode === 'run' && !state.paused) {
     buildCtl();
     loop.acc += dt * loop.timeScale;
@@ -36,7 +37,8 @@ function frame(now) {
   const m2 = MODES[state.mode];
   if (m2 && m2.draw) m2.draw(ctx, dt);
   if (state.paused && typeof drawPause === 'function') drawPause(ctx, dt);
-  if (state.ui.overlay && typeof drawOverlay === 'function') drawOverlay(ctx, dt);
+  input.block = false;
+  if (modal && state.ui.overlay && typeof drawOverlay === 'function') drawOverlay(ctx, dt);
   drawToasts(ctx, dt);
   if (state.debug.overlay) drawDebugOverlay(ctx);
   inputEndFrame();
