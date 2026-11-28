@@ -128,7 +128,7 @@ EH.dev.wreck = function () { const r = state.run; if (!r) return; if (r.parts) h
 
 // ---- balance bot: greedy buying by utility per cost, and a from-scratch loadout builder ----
 const BOT_W = { engine: 1.3, tanks: 1.3, susp: 1.0, aero: 0.6, cooling: 0.35, kinetic: 0.6, armor: 0.6, grid: 0.5, reactor: 0.3, rnd: 0.25, alchemy: 0.8, energy: 0.2 };
-const BOT_BP = { engine: 4, tank: 3, thruster: 1.6, fin: 1.4, turret: 1.8, armor: 0.8, cap: 1.0, cooler: 0.9, reactor: 0.8, plow: 1.0, magnet: 0.7, repair: 1.3, shield: 1.3, siphon: 1 };
+const BOT_BP = { engine: 2.5, tank: 3, thruster: 1.2, fin: 1.0, turret: 1.0, armor: 0.5, cap: 0.7, cooler: 0.6, reactor: 0.5, plow: 0.7, magnet: 0.5, repair: 1.0, shield: 1.0, siphon: 0.6 };
 const BOT_EQ = { scrap: 1, crude: 1.2, telemetry: 0.8, volt: 6, slag: 8 };
 function botCostEq(cost) { let v = 0; for (const k in cost) v += cost[k] * BOT_EQ[k]; return Math.max(1, v); }
 function botBest(cat, score) { let best = null, bs = -1; for (const id of PART_IDS) { const d = PARTS[id]; if (d.cat !== cat || !partOwned(id)) continue; const v = score(d, id) * mkMul(partMk(id)); if (v > bs) { bs = v; best = id; } } return best; }
@@ -160,7 +160,7 @@ function botShop() {
     let best = null, bv = 0;
     for (const u of UPG) { const L = upgLevel(u.id); if (L >= 10) continue; const cost = upgCost(u); if (!canAfford(cost)) continue; const v = BOT_W[u.id] * (upgCurve(L + 1) - upgCurve(L)) * 10 / botCostEq(cost); if (v > bv) { bv = v; best = { up: u.id }; } }
     const st = state.save.market.stock;
-    for (let i = 0; i < st.length; i++) { const it = st[i]; if (it.sold) continue; const cost = itemCost(it); if (!canAfford(cost)) continue; const v = (it.type === 'bp' ? (BOT_BP[PARTS[it.id].cat] || 1) * (PARTS[it.id].unlock === 'start' ? (PARTS[it.id].cat === 'tank' ? 1 : 0.4) : 1) : it.type === 'mk' ? 1.0 : it.type === 'boost' ? 0.1 : 0.01) / botCostEq(cost); if (v > bv) { bv = v; best = { mk: i }; } }
+    for (let i = 0; i < st.length; i++) { const it = st[i]; if (it.sold) continue; const cost = itemCost(it); if (!canAfford(cost)) continue; const v = (it.type === 'bp' ? (BOT_BP[PARTS[it.id].cat] || 1) * (PARTS[it.id].unlock === 'start' ? (PARTS[it.id].cat === 'tank' ? 1 : 0.4) : 1) : it.type === 'mk' ? 0.6 : it.type === 'boost' ? 0.04 : 0.002) / botCostEq(cost); if (v > bv) { bv = v; best = { mk: i }; } }
     if (!best) break;
     if (best.up) { upgBuy(best.up); log.push('up:' + best.up); } else { const it = st[best.mk]; marketBuy(best.mk); log.push(it.type + ':' + it.id); }
   }

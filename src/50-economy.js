@@ -22,10 +22,10 @@ function resIcon(c, kind, x, y, s) { // distinct shapes so colour is never the o
 // ---- upgrade lines: cost(L) = base * 1.55^L, effect(L) = max * (1 - 0.82^L) / (1 - 0.82^10) ----
 const UPG = [
   { id: 'grid', name: 'Grid Expansion', desc: 'Adds a column or row to the frame. Even levels brace it.', cost: { scrap: 110 }, fx: {} },
-  { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 95 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
+  { id: 'susp', name: 'Suspension & Locomotion', desc: 'Torque, speed kept on landing, Drive HP.', cost: { scrap: 92 }, fx: { torque: 0.7, landKeep: 0.25, driveHp: 1.0 } },
   { id: 'aero', name: 'Aero-Fins & Jump-Jets', desc: 'Lift-to-drag, pitch response, jet impulse.', cost: { scrap: 55, telemetry: 65 }, fx: { lift: 1.4, pitch: 0.6, jet: 0.5 } },
-  { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 55, scrap: 60 }, fx: { fuel: 95, rupture: 0.8 } },
-  { id: 'engine', name: 'Engine & Carburetor', desc: 'Top speed, Eco and Nitro efficiency, launch sweet-spot width.', cost: { crude: 55, telemetry: 95 }, fx: { speed: 0.85, eco: 0.35, nitro: 0.4, band: 1.0 } },
+  { id: 'tanks', name: 'Fuel Tanks & Plumbing', desc: 'Tank capacity, rupture resistance.', cost: { crude: 54, scrap: 58 }, fx: { fuel: 95, rupture: 0.8 } },
+  { id: 'engine', name: 'Engine & Carburetor', desc: 'Top speed, Eco and Nitro efficiency, launch sweet-spot width.', cost: { crude: 54, telemetry: 92 }, fx: { speed: 0.85, eco: 0.35, nitro: 0.4, band: 1.0 } },
   { id: 'alchemy', name: 'Fuel Alchemy', desc: 'Leaner burn. Unlocks Nitro-Slurry (L3), Cryo-Diesel (L6), Bio-Scrap Converter (L9).', cost: { crude: 60, slag: 3 }, fx: { burn: 0.22 } },
   { id: 'reactor', name: 'Reactor & Power Grid', desc: 'Wattage cap, synergy multiplier.', cost: { volt: 4 }, fx: { watts: 90, synergy: 0.6 } },
   { id: 'cooling', name: 'Cooling Vents', desc: 'Passive venting, purge speed, shorter overheat lockout.', cost: { scrap: 45, volt: 1 }, fx: { vent: 0.9, lockout: 0.6 } },

@@ -22,8 +22,8 @@ const PARTS = {
   isotope_heart: { name: 'Isotope Heart', cat: 'engine', slot: 'int', shape: '2x2', hp: 80, w: 0, unlock: 'boss3', desc: '+60% power. Needs 2 adjacent coolers.', fx: { tq: 1.6, sp: 1.3, needCool: 2 } },
 
   jerry_can: { name: 'Jerry Can', cat: 'tank', slot: 'int', shape: '1x1', hp: 25, w: 0, unlock: 'start', desc: '+15 fuel.', fx: { fuel: 15 } },
-  drum_tank: { name: 'Drum Tank', cat: 'tank', slot: 'int', shape: '1x2', hp: 40, w: 0, unlock: 'market', desc: '+35 fuel.', fx: { fuel: 35 } },
-  saddle_tank: { name: 'Saddle Tank', cat: 'tank', slot: 'int', shape: 'L', hp: 50, w: 0, unlock: 'market', desc: '+55 fuel.', fx: { fuel: 55 } },
+  drum_tank: { name: 'Drum Tank', cat: 'tank', slot: 'int', shape: '1x2', hp: 40, w: 0, unlock: 'market', desc: '+30 fuel.', fx: { fuel: 30 } },
+  saddle_tank: { name: 'Saddle Tank', cat: 'tank', slot: 'int', shape: 'L', hp: 50, w: 0, unlock: 'market', desc: '+46 fuel.', fx: { fuel: 46 } },
   armored_cell: { name: 'Armored Cell', cat: 'tank', slot: 'int', shape: '2x2', hp: 110, w: 0, unlock: 'market2', desc: '+60 fuel. Never ruptures.', fx: { fuel: 60, noRupture: true } },
   bladder_tank: { name: 'Bladder Tank', cat: 'tank', slot: 'int', shape: 'T', hp: 45, w: 0, unlock: 'market3', desc: '+90 fuel. Ruptures at 25% HP.', fx: { fuel: 90, ruptureAt: 0.25 } },
 

@@ -10,7 +10,7 @@ function partPrice(id) {
   if (u === 'volt') return { volt: 3 + n * 2, scrap: 25 };
   if (u === 'market2') return { scrap: 80 + n * 15, slag: 2 + n };
   if (u === 'market3') return { scrap: 140 + n * 20, slag: 5 + n * 2, volt: 4 };
-  if (u === 'market') return (d.cat === 'engine' || d.cat === 'tank') ? { scrap: 22 + n * 9, crude: 8 + n * 6 } : { scrap: 30 + n * 14, telemetry: d.cat === 'turret' ? 15 : 0 };
+  if (u === 'market') return (d.cat === 'engine' || d.cat === 'tank') ? { scrap: 40 + n * 14, crude: 16 + n * 10 } : { scrap: 30 + n * 14, telemetry: d.cat === 'turret' ? 15 : 0 };
   if (u === 'start') return { scrap: 34 + n * 14, telemetry: 10 }; // the blueprint turns a starting-kit part into unlimited copies
   return { scrap: 30 + n * 12, telemetry: 12 }; // milestone / boss parts (Mk pricing only)
 }

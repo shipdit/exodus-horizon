@@ -123,7 +123,7 @@ CFG.ENEMY = {
   spire: { name: 'Storm Spire', hp: 90, r: 1.3, cost: 5, dmg: 16, cd: 5, tele: 0.9, band: 3.2, scrap: 6, volt: 2, slag: 1 },
 };
 CFG.SPAWN = { startX: 170, chunk: 100, budget: [3.2, 5, 6.5, 8, 9], growth: 0.12, actHp: [1, 1.6, 2.4, 3.4, 4.5], actDmg: [1, 1.4, 1.9, 2.5, 3.2], maxAlive: [12, 14, 16, 20, 20], ahead: 110 };
-CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [14, 30, 44, 58, 72], crude: 4, preBoss: 150 }; // flat fuel units per act
+CFG.OUTPOST = { every: 700, width: 16, dockSpeed: 2, dockTime: 1.5, refuel: [13, 30, 44, 58, 72], fade: 0.8, crude: 4, preBoss: 150 }; // flat fuel units per act
 CFG.SIPHON = { range: 16, rate: 6, fuelShare: 0.15, capPerSec: 14 };
 CFG.PICKUP = { radius: 5, life: 16, max: 80, debris: 2, barrel: 3, voltFrom: 1500 };
 CFG.COMBAT = { comboTime: 2.5, ramSelf: 0.3, contactR: 1.5, eliteHp: 1.8 };

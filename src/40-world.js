@@ -102,7 +102,8 @@ function outpostStep(r, dt) {
     r.dock.t += dt;
     if (r.dock.t >= O.dockTime) {
       o.used = true; r.dock.t = 0; r.stat.docks++;
-      m.fuel = Math.min(r.stats.fuelMax, m.fuel + O.refuel[actAt(o.x)]); m.heat = 0;
+      const give = O.refuel[actAt(o.x)] * Math.pow(O.fade, r.stat.docks - 1); // each pump stop in a run gives a little less
+      m.fuel = Math.min(r.stats.fuelMax, m.fuel + give); m.heat = 0;
       if (r.lastDockX != null && r.stat.dmgTaken === r.noDmgSince) r.stat.cleanLegs = (r.stat.cleanLegs || 0) + 1;
       gridFullRepair(r); r.stat.crude += O.crude * (r.rewardMul || 1); r.lastDockX = o.x; r.noDmgSince = r.stat.dmgTaken;
       sfx('unlock'); sfx('hiss'); stamp('OUTPOST ' + o.n + ': REFUELED + REPAIRED', COL.green, { size: 20, y: 130, life: 1.6, sub: '+' + O.crude + ' crude' });
