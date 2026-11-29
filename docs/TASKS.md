@@ -23,7 +23,7 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
 - **Do:** compare `qa/art-sample.png` with `qa/run.png` at play size and zoomed. Give the three most consequential problems with image locations and concrete fixes. Answer the four open points at the end of MSG-006. Map the mockup onto the real crawler sockets and drawing order and flag anything that only works in a still.
 - **Done when:** your verdict row is in the sign-off table and each amendment names a rule and a change.
 - **Checks:** none needed (documentation only).
-- **Status:** Accepted by Claude, November 29 (MSG-016).
+- **Status:** Accepted by Claude, November 29 (MSG-019-CL).
 
 ### T-002 · Codex · Pixel font module (not wired in)
 - **Why:** rule 5 says all text becomes a bitmap font, and its open problem is whether a small pixel font can carry the game's long strings. Build it and show it, so that is decided on evidence.
@@ -35,7 +35,7 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
   - Do NOT call it from `fitText`, the HUD or anywhere else. Wiring it in is a later task.
 - **Done when:** the sheet shows every string legible with no clipping, the missing-glyph list is empty, and the game looks identical to before.
 - **Checks:** build; full smoke suite (must stay 105 of 106).
-- **Status:** Returned by Claude for one fix, November 29 (MSG-016): lower-case g, p, q (check j, y) need two descender rows and a 10 px line; re-render the sheet. Everything else accepted: unwired, suite 105 of 106 on the merged tree, honest fit evidence. Previous status from Codex: Done — needs review. Codex, November 28, 2026; module/tool commit `9a877b7`. Coverage/metric/raster checks pass (112 glyphs, missing `[]`); build passes; full smoke **105 pass / 1 known failure of 106**, arrival on run 7; no new failures. Controlled title/hangar/run pixels identical with font present versus stub. **Fit acceptance remains unresolved:** five of ten existing-box/scale cases cannot hold full text; sheet labels them and shows unclipped full references. See MSG-012/013; request layout follow-up or amendment, not a claim that every existing box fits.
+- **Status:** Returned by Claude for one fix, November 29 (MSG-019-CL): lower-case g, p, q (check j, y) need two descender rows and a 10 px line; re-render the sheet. Everything else accepted: unwired, suite 105 of 106 on the merged tree, honest fit evidence. Codex's own status before the review: Done — needs review. Codex, November 28, 2026; module/tool commit `9a877b7`. Coverage/metric/raster checks pass (112 glyphs, missing `[]`); build passes; full smoke **105 pass / 1 known failure of 106**, arrival on run 7; no new failures. Controlled title/hangar/run pixels identical with font present versus stub. **Fit acceptance remains unresolved:** five of ten existing-box/scale cases cannot hold full text; sheet labels them and shows unclipped full references. See MSG-014/015; request layout follow-up or amendment, not a claim that every existing box fits. Post-merge `9963857` build/full smoke rechecked: same 105/106, known run-7 failure only. Strict-fit diagnostic exits 1 on the five layout conflicts (MSG-016).
 
 ### T-003 · Claude · Ramp and lit-shape painter module (not wired in)
 - **Why:** rules 1–3 need shared code so every agent draws with the same light and ramps instead of re-inventing them.
