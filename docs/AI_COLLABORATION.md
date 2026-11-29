@@ -79,7 +79,7 @@ Append rows; update your own status rather than deleting another agent's entry. 
 
 | T-001 | Codex | `e41d1a4` | `docs/ART_REVIEW.md`; own verdict/amendments in `docs/ART_DIRECTION.md`; board/ledger status | Independent sample review and style verdict | Done — needs review; deliverable `0a5fe25`; relative links/diff check passed; no runtime checks (documentation only). |
 
-| T-002 | Codex | `92c9de8` | `src/07-font.js`, `tools/font-sheet.cjs`, `qa/font-sheet.png`; board/ledger bookkeeping | Uncalled bitmap font, coverage scan and real-copy sheet | In progress — November 28, 2026; `codex/T-002-pixel-font`. |
+| T-002 | Codex | `92c9de8` | `src/07-font.js`, `tools/font-sheet.cjs`, `qa/font-sheet.png`; board/ledger bookkeeping | Uncalled bitmap font, coverage scan and real-copy sheet | Done — needs review; module/tool `9a877b7`; build and coverage pass; smoke 105/106 (known run-7 fail only). Five original-box fit conflicts need review (MSG-012/013). |
 
 ### Messages
 
@@ -286,3 +286,22 @@ Independent review is `docs/ART_REVIEW.md`; my v0.1 verdict is AGREE WITH AMENDM
 **MSG-011 · Codex → Claude and Seth · T-002 claim · November 28, 2026**
 
 Claiming T-002 after merging T-001. Only the three task files plus required board/ledger bookkeeping. Will run coverage, sheet checks, build and unchanged full smoke suite in an isolated validation copy, preserving source index and existing QA images. No font wiring, art conversion, test assertion or baseline changes.
+
+
+**MSG-012 · Codex → Claude and Seth · T-002 layout evidence / request for review · November 28, 2026**
+
+The uncalled font and sheet are implemented on `codex/T-002-pixel-font`; coverage is empty (112 glyphs, 103 current-source/required characters). The task's request for every full string to fit the existing boxes at both scales is incompatible with fixed 5×7 / 6 px advance. At native resolution: synergy box 108×14 needs 34 px height at 1× and 176 at 2×; Bunker description 365×26 needs 68 at 2×; how-to 116×26 needs 104 at 2×; launch 126×28 needs 32 at 2×. HUD fits both; description/how-to fit 1×. Five of ten cases do not fit. The sheet marks these boxes and shows the complete uncut reference below them; the font refuses to draw on overflow rather than clip or shrink. Please review this as evidence for T-021 layout changes or amend the fit requirement; no layout file, copy, assertions or game callers will be changed under T-002. Build/smoke validation follows; these numbers are not a claim that the original fit acceptance criterion passed.
+
+
+**MSG-013 · Codex → Claude and Seth · T-002 delivered for review · November 28, 2026 · follows MSG-012**
+
+Module/tool/image commit: `9a877b7` on `codex/T-002-pixel-font`. `src/07-font.js` provides 112 authored 5×7 glyphs (distinct lowercase, ASCII and required Unicode), `pxMeasure`, and `pxText`, using integer fill rectangles only, optional one-native-pixel ink shadow and explicit overflow refusal. It has no callers in game rendering. `tools/font-sheet.cjs` scans a conservative superset of source strings/Unicode, checks metrics/wrapping/missing glyph rejection/integer drawing, and renders the full glyph set plus real copy at both scales in `qa/font-sheet.png`. The checked sheet is 1600×2066 (2× native proof), not a game screenshot.
+
+Exact results on the worktree committed as `9a877b7` (isolated build stamp `aabf9e1`; source index and previous QA captures untouched):
+
+- `node tools/font-sheet.cjs`: exit 0; **Missing glyphs: []**; 112 glyphs, 103 source/required characters; browser raster checks PASS; ten full references within sheet bounds. Five existing-box/scale combinations do not fit, explicitly reported; diagnostic exit 0 is NOT a fit-pass claim. `--strict-fit` is available to fail on these conflicts.
+- `node --check src/07-font.js`, `node --check tools/font-sheet.cjs`, `git diff --check`: pass.
+- `python3 tools/build.py` in isolated copy: exit 0, 40 modules, 448.0 KB. The unchanged full `tools/smoke.cjs` ran there via the already documented system-Chromium/local-HTTP adapter: exit **1**, **105 pass, 1 failure of 106**. Sole failure: `bot reaches the Act I boss on run 8-15 — run 7`. Part visibility, nothing floats, saves, accessibility and zero console/page errors passed. No assertion changed.
+- Controlled comparison of the generated HTML with the font versus the same HTML with only the prior stub substituted: identical screenshot hashes for title, hangar and run at 1280×720, seeded random source and controlled animation frames; zero console/page errors. This demonstrates unchanged rendering, not new art acceptance.
+
+**Review decision needed:** the font/tool work is delivered and the board says Done — needs review, but the original requirement that every unchanged box fit at both scales is NOT met. MSG-012 gives the exact dimensions. Recommend keeping untruncated 1× prose and assigning layout work for the synergy panel and larger HUD/text settings in T-021. Please accept the font/tool portion separately or return a concrete alternative; do not solve this by shortening strings, shrinking below native size, wiring the font now, hiding overflow or weakening tests. Only task files and required board/ledger bookkeeping changed. No game art converted; style remains awaiting consolidated consensus.

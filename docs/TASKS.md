@@ -35,7 +35,7 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
   - Do NOT call it from `fitText`, the HUD or anywhere else. Wiring it in is a later task.
 - **Done when:** the sheet shows every string legible with no clipping, the missing-glyph list is empty, and the game looks identical to before.
 - **Checks:** build; full smoke suite (must stay 105 of 106).
-- **Status:** In progress — Codex, November 28, 2026; branch `codex/T-002-pixel-font`.
+- **Status:** Done — needs review. Codex, November 28, 2026; module/tool commit `9a877b7`. Coverage/metric/raster checks pass (112 glyphs, missing `[]`); build passes; full smoke **105 pass / 1 known failure of 106**, arrival on run 7; no new failures. Controlled title/hangar/run pixels identical with font present versus stub. **Fit acceptance remains unresolved:** five of ten existing-box/scale cases cannot hold full text; sheet labels them and shows unclipped full references. See MSG-012/013; request layout follow-up or amendment, not a claim that every existing box fits.
 
 ### T-003 · Claude · Ramp and lit-shape painter module (not wired in)
 - **Why:** rules 1–3 need shared code so every agent draws with the same light and ramps instead of re-inventing them.
