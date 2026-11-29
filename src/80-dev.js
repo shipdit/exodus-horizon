@@ -211,7 +211,7 @@ EH.dev.floatSprites = function () {
   return { n: n, bad: out };
 };
 // Compose a rig in a given pose (the same call the run and hangar use) so the scan can cover poses a short run may not hit.
-EH.dev.pose = function (ch, o) { o = o || {}; const s = state.save; s.chassis = ch; const body = bakeBody(computeStats()); const sl = o.slope || 0; mechCompose(ch, body, { t: o.t || 0, rot: o.rot || 0, spin: o.spin || 0, ang: o.ang || 0, air: !!o.air, footY: (RIGS[ch].legs && !o.air) ? function (dxm) { return (RIGS[ch].ground - RIGS[ch].oy) / AM - dxm * sl; } : null }, null); return true; };
+EH.dev.pose = function (ch, o) { o = o || {}; const s = state.save; s.chassis = ch; const body = bakeBody(computeStats()); const sl = o.slope || 0; mechCompose(ch, body, { t: o.t || 0, rot: o.rot || 0, spin: o.spin || 0, ang: o.ang || 0, air: !!o.air, sus: o.sus | 0, footY: (RIGS[ch].legs && !o.air) ? function (dxm) { return (RIGS[ch].ground - RIGS[ch].oy) / AM - dxm * sl; } : null }, null); return true; };
 EH.dev.cockpits = function () { return { ids: COCKPIT_IDS.slice(), shapes: COCKPIT_IDS.map(function (id) { return PARTS[id].shape; }), cells: COCKPIT_IDS.map(function (id) { return SHAPES[PARTS[id].shape].length; }) }; };
 EH.dev.statsRaw = function () { const st = computeStats(); return { tq: +st.torque.toFixed(3), sp: +st.topSpeed.toFixed(3), core: st.coreHp, drive: +st.driveHp.toFixed(1), tele: st.teleMul, mag: st.magnet, armor: st.coreArmor, w: st.weapons.length, sup: st.supply, rep: +st.repair.toFixed(2), lift: +st.lift.toFixed(3), drag: st.glideDrag }; };
 EH.dev.unlockAll = function () {

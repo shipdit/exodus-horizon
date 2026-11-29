@@ -420,6 +420,7 @@ gate('p8 nothing floats: every rig, pose, loadout and sprite is one connected pi
         for (const ang of [0.2, 0.45, -0.2, -0.45]) { poses.push({ t: 0.3, rot: 1, spin: 2, ang }); poses.push({ t: 0.8, rot: 2.3, spin: 4, ang, air: true }); }
         for (const slope of [0.35, -0.35, 0.6, -0.6]) poses.push({ t: 0.5, rot: 1.7, slope, ang: Math.atan(slope) });
         poses.push({ t: 1.1, rot: 0.2, air: true });
+        for (const sus of [3, 2, -3]) { poses.push({ t: 0.6, rot: 1.3, sus }); poses.push({ t: 0.9, rot: 2.1, sus, ang: 0.3 }); } // sprung rigs: settled on the springs, and wheels drooped
         for (const po of poses) { E.dev.pose(ch, po); n++; const s = E.dev.floatScan(false); if (s.loose.length) { bad.push(ch + '/' + ld + '/finish' + fin + ' ' + JSON.stringify(po) + ' ' + JSON.stringify(s.loose[0])); break; } }
       }
     }

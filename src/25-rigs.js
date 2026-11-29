@@ -50,19 +50,37 @@ function pxCowl(c, x, y, nb, P) {
 }
 function slotRow(out, x0, y, gx0, gy, n, k, lv) { for (let i = 0; i < n; i++) out.push({ x: x0 + i * BK, y: y, gx: gx0 + i, gy: gy, k: typeof k === 'string' ? k : k[i], lv: lv == null ? 0 : (typeof lv === 'number' ? lv : lv[i]) }); }
 
+// Buggy suspension points (px): hx hub, px swing-arm pivot bracket on the frame rail, sx shock tower on the rail.
+const BUGGY_SUS = [{ hx: 30, px: 56, sx: 39 }, { hx: 134, px: 108, sx: 125 }];
 // ---- the six rigs. w,h = canvas; ox,oy = pivot (hull-bottom centre); ground = y of the ground line.
 // slots: {x,y (px), gx,gy (grid), k kind, lv Grid Expansion step that adds it}. base() is baked once; behind()/front() animate. ----
 const RIGS = {
   buggy: {
-    w: 170, h: 80, ox: 84, oy: 48, ground: 76,
+    w: 170, h: 80, ox: 84, oy: 48, ground: 76, susp: true, // susp: the body rides on sprung wheels (see mechCompose)
     slots: (function () { const s = []; slotRow(s, 50, 6, 2, 0, 3, 't', [0, 0, 3]); slotRow(s, 38, 18, 1, 1, 5, 'i'); slotRow(s, 38, 30, 1, 2, 5, 'i'); slotRow(s, 26, 18, 0, 1, 1, 'r'); slotRow(s, 26, 30, 0, 2, 1, 'r'); slotRow(s, 98, 18, 6, 1, 3, 'c'); slotRow(s, 98, 30, 6, 2, 3, 'c'); slotRow(s, 134, 18, 9, 1, 1, 'f'); slotRow(s, 134, 30, 9, 2, 1, 'f'); return s; })(),
     base: function (c, P) {
-      rigPiece(c, function (x) { pline(x, 42, 44, 30, 58, K.i3, 3); pline(x, 22, 42, 30, 58, K.i2, 2); pline(x, 122, 44, 134, 58, K.i3, 3); pline(x, 146, 42, 134, 58, K.i2, 2); }, null);
+      rigPiece(c, function (x) { for (const q of BUGGY_SUS) { ppoly(x, [q.px - 5, 46, q.px + 5, 46, q.px + 3, 53, q.px - 3, 53], K.i2); pr(x, q.sx - 3, 46, 7, 4, K.i2); } },   // frame brackets: swing-arm pivots and shock towers
+        function (x) { for (const q of BUGGY_SUS) { pr(x, q.px - 1, 49, 3, 3, K.soot); pd(x, q.px, 50, K.b3); pd(x, q.px - 3, 47, K.i5); pd(x, q.px + 3, 47, K.i5); pd(x, q.sx, 48, K.b2); } });
       rigPiece(c, function (x) { ppoly(x, [14, 40, 22, 40, 26, 44, 150, 44, 154, 40, 160, 40, 160, 48, 14, 48], K.i3); ppoly(x, [96, 16, 136, 16, 136, 44, 96, 44], P.sh); pr(x, 132, 16, 16, 28, K.i2); pr(x, 148, 14, 4, 34, K.i4); pr(x, 146, 22, 6, 3, K.i4); pr(x, 146, 36, 6, 3, K.i4); },
         function (x) { for (let i = 0; i < 10; i++) pd(x, 20 + i * 14, 46, K.b2); pr(x, 97, 17, 38, 1, P.main); pr(x, 157, 41, 2, 2, K.am); });
       rigPiece(c, function (x) { pline(x, 95, 42, 90, 5, K.i4, 3); pline(x, 90, 5, 46, 5, K.i4, 3); pline(x, 46, 5, 24, 42, K.i4, 3); }, function (x) { pd(x, 90, 4, K.b3); pd(x, 46, 4, K.b3); });
     },
-    front: function (c, a) { wheelAt(c, 30, 60, 16, a.rot); wheelAt(c, 134, 60, 16, a.rot); },
+    // Each wheel hangs from a swing arm pivoted on a frame bracket, with a coil-over from the frame to the arm.
+    // body = how far the body has settled on the springs (px); droop = how far the wheels hang when airborne.
+    front: function (c, a) {
+      const sus = a.sus | 0, body = sus > 0 ? sus : 0, droop = sus < 0 ? -sus : 0;
+      for (const q of BUGGY_SUS) {
+        const hx = q.hx, hy = 61 + droop, px = q.px, py = 50 + body, sx = q.sx, sy = 48 + body, ax = Math.round(hx + (px - hx) * 0.42), ay = Math.round(hy + (py - hy) * 0.42);
+        wheelAt(c, hx, hy, 15, a.rot);
+        pline(c, px, py, hx, hy, K.soot, 5); pline(c, px, py, hx, hy, K.i4, 3); pline(c, px, py - 1, hx, hy - 1, K.i6, 1);          // swing arm
+        pline(c, sx, sy, ax, ay, K.soot, 3); pline(c, sx, sy, ax, ay, K.i6, 1);                                                    // damper rod
+        const n = Math.max(2, Math.round(Math.hypot(ax - sx, ay - sy) / 2) - 1);                                                    // spring: coils close up as it compresses
+        for (let i = 1; i <= n; i++) { const t = i / (n + 1), x = Math.round(sx + (ax - sx) * t), y = Math.round(sy + (ay - sy) * t); pr(c, x - 4, y, 9, 1, K.soot); pr(c, x - 3, y, 7, 1, i % 2 ? K.r4 : K.r2); pd(c, x - 3, y, K.b4); pd(c, x + 3, y, K.r0); }
+        pr(c, sx - 4, sy - 1, 9, 2, K.soot); pr(c, sx - 3, sy - 1, 7, 1, K.i5); pr(c, ax - 4, ay, 9, 2, K.soot); pr(c, ax - 3, ay, 7, 1, K.i5); // spring seats
+        pr(c, px - 2, py - 2, 5, 5, K.soot); pr(c, px - 1, py - 1, 3, 3, K.i5); pd(c, px, py, K.b3);                                // pivot bolt
+        pdisc(c, hx, hy, 5, K.soot); pdisc(c, hx, hy, 4, K.i4); pdisc(c, hx, hy, 2, K.i6); pd(c, hx, hy, K.b3); pd(c, hx - 1, hy - 1, K.wh); // hub carrier and axle nut
+      }
+    },
   },
   crawler: {
     w: 168, h: 88, ox: 82, oy: 58, ground: 84,
@@ -198,13 +216,15 @@ function pxWalkerLegs(c, R, X0, Y0, G, a, far) {
     pr(c, FX - 10, FY - 4, 22, 5, K.soot); pr(c, FX - 6, FY - 7, 13, 4, K.soot); pr(c, FX - 9, FY - 3, 20, 3, far ? K.i1 : K.i3); pr(c, FX - 5, FY - 6, 11, 3, far ? K.i2 : K.i4); pr(c, FX - 9, FY - 1, 20, 1, K.dk);
   }
 }
-// a = { t, rot (wheel/leg phase), spin (rotor), ang (tilt), air, footY(dxMetres) }. Returns MECH.cv with the pivot at OX,OY.
+// a = { t, rot (wheel/leg phase), spin (rotor), ang (tilt), air, footY(dxMetres), sus }. Returns MECH.cv with the pivot at OX,OY.
+// sus (sprung rigs only): >0 = px the body has settled onto its springs, <0 = px the wheels droop in the air.
 function mechCompose(ch, body, a, live) {
   mechCanvases(); const R = RIGS[ch], bc = MECH.bc, mc = MECH.c, OX = MECH.OX, OY = MECH.OY, X0 = OX - R.ox, Y0 = OY - R.oy;
   bc.setTransform(1, 0, 0, 1, 0, 0); bc.clearRect(0, 0, MECH.W, MECH.H); bc.translate(X0, Y0);
+  const by = R.susp && a.sus > 0 ? (a.sus | 0) : 0;
   if (R.behind) R.behind(bc, a);
-  if (body) bc.drawImage(body.cv, 0, 0);
-  if (live) live(bc);
+  if (body) bc.drawImage(body.cv, 0, by);
+  if (live) { bc.translate(0, by); live(bc); bc.translate(0, -by); }
   if (R.front) R.front(bc, a);
   bc.setTransform(1, 0, 0, 1, 0, 0);
   mc.setTransform(1, 0, 0, 1, 0, 0); mc.clearRect(0, 0, MECH.W, MECH.H); mc.imageSmoothingEnabled = false;
@@ -213,18 +233,21 @@ function mechCompose(ch, body, a, live) {
   if (a.ang) { mc.save(); mc.translate(OX, OY); mc.rotate(-a.ang); mc.drawImage(MECH.body, -OX, -OY); mc.restore(); } else mc.drawImage(MECH.body, 0, 0);
   return MECH.cv;
 }
-const _ma = { t: 0, rot: 0, spin: 0, ang: 0, air: false, footY: null };
+const _ma = { t: 0, rot: 0, spin: 0, ang: 0, air: false, footY: null, sus: 0 };
 function drawMech(c, r, sx, sy, z) { // sx,sy = logical screen position of the pivot (hull-bottom centre); z = logical px per metre
   const m = r.mech, st = r.stats, ch = st.chassis;
   m.sus = damp(m.sus, 0, 9, 1 / 60);
-  const sq = motionOK() ? Math.round(m.sus * 2) : 0, air = !m.grounded; state.debug.sq = sq;
+  const air = !m.grounded, sprung = !!RIGS[ch].susp;
+  m.droop = damp(m.droop || 0, air ? 3 : 0, 14, 1 / 60);
+  const sq = motionOK() ? (sprung ? Math.min(3, Math.round(m.sus * 3)) : Math.round(m.sus * 2)) : 0; state.debug.sq = sq;
+  _ma.sus = sprung && motionOK() ? (sq > 0 ? sq : -Math.round(m.droop)) : 0; // sprung rigs: the body settles on the wheels instead of the whole rig sinking
   m.rotorA = (m.rotorA || 0) + (ch === 'gyro' ? (m.thrusting ? 0.9 : air ? 0.6 : 0.35) : 0);
   _ma.t = state.t; _ma.rot = m.wheelRot; _ma.spin = m.rotorA; _ma.ang = Math.round(m.ang * 24) / 24; _ma.air = air;
   _ma.footY = (RIGS[ch].legs && !air) ? function (dxm) { return m.y - terrainH(m.x + dxm); } : null;
   const cv = mechCompose(ch, r.body, _ma, function (bc) { mechLivePx(bc, r); });
   if (m.hurtT > 0) m.hurtT -= 1 / 60;
   const k = z / 24;
-  art(c, function (cc) { cc.drawImage(cv, Math.round(A(sx) - MECH.OX * k), Math.round(A(sy) + sq - MECH.OY * k), Math.round(MECH.W * k), Math.round(MECH.H * k)); });
+  art(c, function (cc) { cc.drawImage(cv, Math.round(A(sx) - MECH.OX * k), Math.round(A(sy) + (sprung ? 0 : sq) - MECH.OY * k), Math.round(MECH.W * k), Math.round(MECH.H * k)); });
 }
 // Live pixels on the body (rig canvas coords): turret barrels, wrecked/damaged blocks, hit flashes, shield arc.
 function mechLivePx(c, r) {
@@ -251,7 +274,7 @@ function mechLivePx(c, r) {
 }
 // Static preview at an integer scale k. x,y = art px of the pivot (hull-bottom centre).
 function drawMechPreview(c, ch, x, y, k, body, t) {
-  _ma.t = t; _ma.rot = t * 2; _ma.spin = t * 9; _ma.ang = 0; _ma.air = false; _ma.footY = null;
+  _ma.t = t; _ma.rot = t * 2; _ma.spin = t * 9; _ma.ang = 0; _ma.air = false; _ma.footY = null; _ma.sus = 0;
   const cv = mechCompose(ch, body, _ma, null);
   c.drawImage(cv, x - MECH.OX * k, y - MECH.OY * k, MECH.W * k, MECH.H * k);
 }
@@ -264,12 +287,13 @@ function drawTitleMech(c, t) {
 // Test hook: animated-locomotion pixels that land inside any socket of a rig (must be 0: parts are never hidden).
 function locoOverlap(ch) {
   const R = RIGS[ch]; let bad = 0;
-  for (let k = 0; k < 6; k++) {
-    _ma.t = k * 0.37; _ma.rot = k * 0.9; _ma.spin = k * 1.1; _ma.ang = 0; _ma.air = false; _ma.footY = null;
+  for (const sus of (R.susp ? [0, 3, -3] : [0])) for (let k = 0; k < 6; k++) {
+    _ma.t = k * 0.37; _ma.rot = k * 0.9; _ma.spin = k * 1.1; _ma.ang = 0; _ma.air = false; _ma.footY = null; _ma.sus = sus;
     mechCompose(ch, null, _ma, null);
-    const d = MECH.c.getImageData(MECH.OX - R.ox, MECH.OY - R.oy, R.w, R.h).data;
-    for (const s of R.slots) for (let j = 1; j < BK - 1; j++) for (let i = 1; i < BK - 1; i++) if (d[((s.y + j) * R.w + s.x + i) * 4 + 3] > 0) bad++;
+    const d = MECH.c.getImageData(MECH.OX - R.ox, MECH.OY - R.oy, R.w, R.h + 4).data, by = sus > 0 ? sus : 0; // sockets ride down with the body
+    for (const s of R.slots) for (let j = 1; j < BK - 1; j++) for (let i = 1; i < BK - 1; i++) if (d[((s.y + by + j) * R.w + s.x + i) * 4 + 3] > 0) bad++;
   }
+  _ma.sus = 0;
   return bad;
 }
 // QA sheet: every rig bare and with its current build, on a strip of pixel desert, at x3.
@@ -283,7 +307,7 @@ function rigSheet() {
     pr(s, 0, gy, W / Kx, 10, K.s3); pr(s, 0, gy, W / Kx, 1, K.soot); pr(s, 0, gy + 1, W / Kx, 2, K.s5); pr(s, 0, gy + 6, W / Kx, 4, K.s1);
     for (let col = 0; col < 2; col++) {
       state.save.chassis = id; const G = gridGet(id), body = rigBake(id, col ? G.parts : [], 4);
-      _ma.t = 0.21 + col * 0.13; _ma.rot = 0.4 + col; _ma.spin = 0.3 + col * 0.4; _ma.ang = 0; _ma.air = false; _ma.footY = null;
+      _ma.t = 0.21 + col * 0.13; _ma.rot = 0.4 + col; _ma.spin = 0.3 + col * 0.4; _ma.ang = 0; _ma.air = false; _ma.footY = null; _ma.sus = 0;
       const m = mechCompose(id, body, _ma, null);
       s.drawImage(m, 115 + col * 230 - MECH.OX, gy - (R.ground - R.oy) - MECH.OY);
     }

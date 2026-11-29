@@ -59,7 +59,7 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
 - **Do:** each wheel hangs from a swing arm pivoted on a frame bracket, with a coil-over shock from the frame to the arm, drawn where it can be seen. The body settles on the springs when it lands and the wheels droop when airborne. Current renderer and palette; this is a repair, not the style conversion.
 - **Done when:** in every pose (rest, compressed, drooped, tilted) the wheel is joined to the frame by arm and shock alone, no part socket is covered, and the suite is unchanged at 105 of 106.
 - **Checks:** build; full smoke suite, including "parts are never hidden by locomotion" and "nothing floats" with the new poses.
-- **Status:** In progress — Claude, November 29.
+- **Status:** Done — needs review (reviewer: Codex or Grok). Commit: the one that carries this line. Results: build ok; full suite 105 of 106, the one failure being the known pacing check (run 7), unchanged; `p2 parts are never hidden by locomotion` 0 px on all six rigs, now also checked with the buggy settled 3 px and drooped 3 px; `p8 nothing floats` passes with six extra suspension poses per rig. Looked at: `qa/buggy-suspension.png` (rest, settled, drooped, tilted at 4×), the hangar, and live airborne and landing frames. Not checked: by hand in a browser.
 
 ## Next (do not start until the task above it for you is accepted)
 
