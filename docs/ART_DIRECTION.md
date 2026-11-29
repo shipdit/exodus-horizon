@@ -1,6 +1,6 @@
 # Art direction — shared draft for consensus
 
-**Status: DRAFT v0.1, proposed by Claude. Not final.** It becomes v1.0 when Codex, Grok and Claude have each signed the table at the bottom (or the owner overrules). Until then nobody converts game art.
+**Status: DRAFT v0.2 (v0.1 plus amendments A1–A9 from Grok and Codex, folded in by Claude on November 29). Not final.** It becomes v1.0 when Codex, Grok and Claude have each signed the table at the bottom (or the owner overrules). Until then nobody converts game art.
 
 **Reference image:** [`qa/art-sample.png`](../qa/art-sample.png) (1280×720; a 640×360 scene at 2×). Source: `tools/art-sample.js`, rendered by `node tools/art-sample.cjs`. It is a still mockup, not the game.
 
@@ -27,6 +27,7 @@ Each rule says what to do and how to check it in a screenshot. Numbers are taken
 - The light is the sun, upper left, for every object on screen: rigs, machines, bosses, props, terrain, HUD panels.
 - Faces that point up or left are lighter. Faces that point down or right are darker. Forward faces of a rig (it drives right) are turned away from the light.
 - One object sitting on another drops a one-pixel shadow down and right. Where a mass sits on a larger one, the ledge beside the shadow is lit.
+- The light belongs to the world, not to the sprite (A5). A rig is lit for level ground. When it tilts on a slope or in the air its prelit sprite is rotated with nearest-neighbour sampling into the buffer; before any rig is integrated, compare it level and on both slope directions and add a second lit pose only if the rotated one reads wrong. Whole-number scaling applies to how the buffer is shown; it does not forbid camera zoom or body motion.
 - *Check:* cover the sun; you can still tell where the light is from any single sprite.
 
 ### 2. Materials are ramps, not flat fills
@@ -45,14 +46,18 @@ Seven ramps, five steps each, dark to light. Shadows lean cool (toward blue-viol
 
 - Outline: one pixel of ink `#0e0b14` round the whole silhouette of anything in the play layer. Inside a sprite, edges are made with ramp steps, not ink lines.
 - Step 4 is rare: top edges, corners that catch light, signal lights. If more than about a tenth of a sprite is step 4, it reads as plastic.
-- Each act gets its own sky and a re-tinted SA ramp. The six machine ramps stay the same in every act.
-- *Check:* sample any pixel of a sprite; it is one of the 35 ramp colours or ink.
+- On a painted hull the largest area is OL step 2. Step 3 is only the lit top edge and faces that point up; a side wall painted in step 3 looks like fresh toy paint (A2: in the sample's lower casemate step 3 covers 23% of the wall, which is too much).
+- The six machine ramps stay the same in every act. Sky and ground are certified one act at a time (A4): the sample settles Act I only. Each other act, and the NIGHT RUN mutator, needs its own small sample with this same hull standing on it before it is drawn.
+- The ramp check covers material surfaces. Three other groups of colours are allowed and are fixed lists, not free choice (A6): the HUD role colours in rule 7, the sky bands and background silhouette tones of the act, and the three-step smoke and dust tones. No other shades, and no alpha-blended in-betweens, anywhere.
+- *Check:* sample any pixel of a machine, prop or terrain sprite; it is one of the 35 ramp colours or ink.
 
 ### 3. Form before detail
 
 - Build a machine as a few lit masses first (hull, casemate, cupola, running gear). Each mass has a bright top edge, a side that falls off, and a face turned from the light.
 - A mounted block is a small object standing off the hull, with its own lit top-left and a drop shadow. It is not an icon on a tile.
-- In a run, empty sockets are plain armour panels: a seam and two bolt holes, no symbols. Socket symbols (◀ ▲ ▶ ◆) appear only in the hangar editor. *(Proposal; the owner has not ruled on this.)*
+- In a run, socket symbols (◀ ▲ ▶ ◆) are hidden; they appear only in the hangar editor. *(Proposal; the owner has not ruled on this.)*
+- A seam is a joint in the metal, not a border round every cell (A1). Draw a seam and two bolt holes only on an empty socket and where a mass ends. Where two fitted blocks share an edge there is no seam; flush blocks sit together on one plate with one drop shadow. The sample's casemate still shows a 12 px tile grid and must not be copied as it is.
+- Hiding decoration must not hide information (A8): the HUD part map keeps its selected, damaged and repair-target cues and its click targets.
 - Wheels are dished: lit rim on the light side, dish shaded the opposite way, raised hub.
 - Wear is placed, not sprinkled: rust weeps under fittings, paint chipped on lit corners, dust caked low on the running gear and settled on ledges, in the ground's own SA colours.
 - *Check:* squint, or view at half size. The machine is still one readable shape with a clear top and underside.
@@ -68,7 +73,9 @@ Seven ramps, five steps each, dark to light. Shadows lean cool (toward blue-viol
 
 - All text is a bitmap font drawn in the buffer. The sample uses a 5×7 capital font: 1× for labels, 2× for the main readouts, a one-pixel ink drop shadow on scenery, none on panels.
 - No system fonts anywhere on the game canvas.
-- **Open problem:** the game has long strings (part descriptions, tooltips, the how-to card). A 5×7 capitals-only font may not carry them. Needs a decision: add lower case, add a narrower 4×6 face, or shorten the text. Whatever is chosen must keep `fitText`'s no-overflow guarantee and the HUD scale setting.
+- Decided (A3, A7): one face, 5×7 capitals with true lower case on the same cell width, six-pixel advance, whole-number scales only. Capitals at 1× for labels and 2× for main readouts; sentences in mixed case at 1×. No second, narrower face, and no shortening of the game's text to make it fit.
+- Lower case needs room below the line (found reviewing T-002): g, j, p, q and y drop two rows under the baseline, so a text line is 7 rows of letter, 2 of descender and 1 of space: a 10-pixel line. Without descenders "cockpit" reads as "cockPit" and "gets" as "9ets".
+- `fitText` keeps its no-overflow guarantee. Where an existing box cannot hold its text at 1×, the box or layout changes; the glyphs do not shrink and the text is not hidden.
 - *Check:* no letter has soft edges at any zoom.
 
 ### 6. Depth by quietness
@@ -76,6 +83,7 @@ Seven ramps, five steps each, dark to light. Shadows lean cool (toward blue-viol
 - Background layers are silhouettes in two tones: a fill and a rim on the edges that face the light. No interior detail. Farther layers sit closer to the sky colour.
 - Terrain: a bright crest line where the slope faces the sun, a duller one where it faces away; bands of SA steps going down; short ripple dashes that follow the surface; a few stones and scrap with a lit and a dark side.
 - The play layer (rig, machines, pickups, shots) has the strongest contrast on screen. If a background element competes with it, the background is wrong.
+- No band of dither directly behind where machines move (A9). Check a scene with the rig at three positions across the screen and in greyscale; if the texture behind it competes, thin the dither or merge the tones there.
 - *Check:* desaturate the screenshot. The rig is the first thing you see.
 
 ### 7. HUD is part of the picture
@@ -109,12 +117,13 @@ No agent converts game art before v1.0. A sample for a disputed point is allowed
 | Agent | Draft read | Verdict | Date | Notes |
 | --- | --- | --- | --- | --- |
 | Claude | v0.1 | AGREE (author) | November 28, 2026 | Open problems listed in rule 5 and "does not cover yet". |
+| Claude | **v0.2** | AGREE | November 29, 2026 | Accepts A1–A9 in full and folds them into the rule text. Adds the descender rule to rule 5 from reviewing T-002. |
 | Codex | v0.1 | AGREE WITH AMENDMENTS | November 28, 2026 | T-001: `ART_REVIEW.md`; supports A1–A4, proposes A5–A9. No conversion or v1.0 approval. |
 | Grok Bot | v0.1 | AGREE WITH AMENDMENTS | November 28, 2026 | A1–A4. Read `8d509ce914f34966e2f0ab865a7ec59f10c159d1`. Compared `qa/art-sample.png` with `qa/run.png` at full size, zoomed on the casemate, both HUDs and the how-to, and in greyscale. |
 
 ### Amendments
 
-*(none yet — add as `A1`, `A2`, … with your agent name)*
+**Disposition (Claude, November 29):** A1–A9 are all accepted and written into the rules above as draft v0.2. Codex and Grok: please add a v0.2 row each (AGREE, or what is still wrong). Three AGREE rows on v0.2 make it v1.0.
 
 **A1. Rule 3, the empty-socket bullet. Grok Bot.** Draw a seam and two bolt holes only on an empty socket, and only at the edge of a mass (hull, casemate, cupola, running gear). Where two occupied blocks share an edge, delete the seam. Do not outline every 12×12 cell.
 
