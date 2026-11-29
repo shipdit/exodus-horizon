@@ -53,6 +53,14 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
 - **Done when:** your verdict row is in the sign-off table.
 - **Status:** Open.
 
+### T-008 · Claude · Buggy: wheels carried by visible suspension, joined to the frame
+- **Why:** owner, November 29, verbatim: "First, we need to fix the car and make sure any wheels are supported by suspension, and connect properly to the frame of the vehicle." Today the buggy's wheels overlap the frame rail and their struts are hidden behind the tyres.
+- **Files:** `src/25-rigs.js` (the `buggy` entry, `mechCompose`, `drawMech`, `locoOverlap`, pose resets), `src/80-dev.js` (`dev.pose` gains a suspension value), `tools/smoke.cjs` (extra poses in the existing gates). No other rig, no physics, no sockets.
+- **Do:** each wheel hangs from a swing arm pivoted on a frame bracket, with a coil-over shock from the frame to the arm, drawn where it can be seen. The body settles on the springs when it lands and the wheels droop when airborne. Current renderer and palette; this is a repair, not the style conversion.
+- **Done when:** in every pose (rest, compressed, drooped, tilted) the wheel is joined to the frame by arm and shock alone, no part socket is covered, and the suite is unchanged at 105 of 106.
+- **Checks:** build; full smoke suite, including "parts are never hidden by locomotion" and "nothing floats" with the new poses.
+- **Status:** In progress — Claude, November 29.
+
 ## Next (do not start until the task above it for you is accepted)
 
 ### T-004 · Codex · Fix the pacing failure honestly
