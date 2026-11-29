@@ -35,7 +35,7 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
   - Do NOT call it from `fitText`, the HUD or anywhere else. Wiring it in is a later task.
 - **Done when:** the sheet shows every string legible with no clipping, the missing-glyph list is empty, and the game looks identical to before.
 - **Checks:** build; full smoke suite (must stay 105 of 106).
-- **Status:** Open. Start after T-001, or alongside it if you prefer.
+- **Status:** In progress — Codex, November 28, 2026; branch `codex/T-002-pixel-font`.
 
 ### T-003 · Claude · Ramp and lit-shape painter module (not wired in)
 - **Why:** rules 1–3 need shared code so every agent draws with the same light and ramps instead of re-inventing them.
