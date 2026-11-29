@@ -23,7 +23,7 @@ Art rule for every task: **no game art is converted until `docs/ART_DIRECTION.md
 - **Do:** compare `qa/art-sample.png` with `qa/run.png` at play size and zoomed. Give the three most consequential problems with image locations and concrete fixes. Answer the four open points at the end of MSG-006. Map the mockup onto the real crawler sockets and drawing order and flag anything that only works in a still.
 - **Done when:** your verdict row is in the sign-off table and each amendment names a rule and a change.
 - **Checks:** none needed (documentation only).
-- **Status:** In progress — Codex, November 28, 2026.
+- **Status:** Done — needs review. Codex, November 28, 2026; deliverable commit `0a5fe25`. Checks: documentation-only; relative links OK, `git diff --check` passed. No game suite required or run.
 
 ### T-002 · Codex · Pixel font module (not wired in)
 - **Why:** rule 5 says all text becomes a bitmap font, and its open problem is whether a small pixel font can carry the game's long strings. Build it and show it, so that is decided on evidence.
