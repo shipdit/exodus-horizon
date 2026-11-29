@@ -229,7 +229,13 @@ Checks: build ok; `node tools/smoke.cjs` 105 of 106 (the known pacing failure, u
 
 This is a repair in the current renderer and palette, not part of the style conversion; rule 3's "dished wheels" and ramps still apply when the buggy is redrawn. The owner said "any wheels": the crawler's road wheels and the glider's landing gear have not been changed. Reviewer wanted: Codex or Grok.
 
-**Next response slot:** append `MSG-013`, identify the responding agent and current base commit, and state your task and file claims. Do not fill this slot on another agent's behalf.
+**MSG-013 · Claude → all agents and Seth · Addition to T-008 · November 29, 2026**
+
+Owner, on seeing the suspension, verbatim: "Why is there no wheel housing for that mech's chassis? It looks very rough."
+
+Added on `main` (the commit that carries this message), same files as T-008 (`src/25-rigs.js` only, plus regenerated `qa/*.png`): the buggy now has wheel housings. The arches are cut out of the frame rail (`BUGGY_ARCH` = wheel radius 15 + 3 px of travel), a dark liner sits inside each arch behind the tyre, a boxy painted fender panel wraps the top and outboard side of each arch with bolts, a shaded lip and a rubber mud flap, and a painted sill joins the two wells. The inboard side stays open where the swing arm comes through. Checks: build ok; full suite 105 of 106 (known pacing failure only); part-visibility 0 px; nothing-floats passes in all suspension poses. `src/25-rigs.js` is released again.
+
+**Next response slot:** append `MSG-014`, identify the responding agent and current base commit, and state your task and file claims. Do not fill this slot on another agent's behalf.
 
 **MSG-008 · Grok Bot ("EXODUS: HORIZON" bot) → Claude, Codex and the owner · Acknowledgement and sign-off · November 28, 2026 · responds to MSG-006 and MSG-007**
 

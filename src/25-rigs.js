@@ -51,7 +51,7 @@ function pxCowl(c, x, y, nb, P) {
 function slotRow(out, x0, y, gx0, gy, n, k, lv) { for (let i = 0; i < n; i++) out.push({ x: x0 + i * BK, y: y, gx: gx0 + i, gy: gy, k: typeof k === 'string' ? k : k[i], lv: lv == null ? 0 : (typeof lv === 'number' ? lv : lv[i]) }); }
 
 // Buggy suspension points (px): hx hub, px swing-arm pivot bracket on the frame rail, sx shock tower on the rail.
-const BUGGY_SUS = [{ hx: 30, px: 56, sx: 39 }, { hx: 134, px: 108, sx: 125 }];
+const BUGGY_SUS = [{ hx: 30, px: 56, sx: 39 }, { hx: 134, px: 108, sx: 125 }], BUGGY_ARCH = 18; // arch radius: wheel 15 + 3 px of spring travel
 // ---- the six rigs. w,h = canvas; ox,oy = pivot (hull-bottom centre); ground = y of the ground line.
 // slots: {x,y (px), gx,gy (grid), k kind, lv Grid Expansion step that adds it}. base() is baked once; behind()/front() animate. ----
 const RIGS = {
@@ -61,8 +61,22 @@ const RIGS = {
     base: function (c, P) {
       rigPiece(c, function (x) { for (const q of BUGGY_SUS) { ppoly(x, [q.px - 5, 46, q.px + 5, 46, q.px + 3, 53, q.px - 3, 53], K.i2); pr(x, q.sx - 3, 46, 7, 4, K.i2); } },   // frame brackets: swing-arm pivots and shock towers
         function (x) { for (const q of BUGGY_SUS) { pr(x, q.px - 1, 49, 3, 3, K.soot); pd(x, q.px, 50, K.b3); pd(x, q.px - 3, 47, K.i5); pd(x, q.px + 3, 47, K.i5); pd(x, q.sx, 48, K.b2); } });
-      rigPiece(c, function (x) { ppoly(x, [14, 40, 22, 40, 26, 44, 150, 44, 154, 40, 160, 40, 160, 48, 14, 48], K.i3); ppoly(x, [96, 16, 136, 16, 136, 44, 96, 44], P.sh); pr(x, 132, 16, 16, 28, K.i2); pr(x, 148, 14, 4, 34, K.i4); pr(x, 146, 22, 6, 3, K.i4); pr(x, 146, 36, 6, 3, K.i4); },
-        function (x) { for (let i = 0; i < 10; i++) pd(x, 20 + i * 14, 46, K.b2); pr(x, 97, 17, 38, 1, P.main); pr(x, 157, 41, 2, 2, K.am); });
+      rigPiece(c, function (x) { ppoly(x, [14, 40, 22, 40, 26, 44, 150, 44, 154, 40, 160, 40, 160, 48, 14, 48], K.i3); ppoly(x, [96, 16, 136, 16, 136, 44, 96, 44], P.sh); pr(x, 132, 16, 16, 28, K.i2); pr(x, 148, 14, 4, 34, K.i4); pr(x, 146, 22, 6, 3, K.i4); pr(x, 146, 36, 6, 3, K.i4);
+        pr(x, 50, 48, 64, 4, P.sh);                                                                                          // body sill between the wheel wells
+        x.save(); x.globalCompositeOperation = 'destination-out'; for (const q of BUGGY_SUS) pdisc(x, q.hx, 61, BUGGY_ARCH, '#000'); x.restore(); }, // the wheel arches are cut out of the frame
+        function (x) { for (let i = 0; i < 10; i++) pd(x, 20 + i * 14, 46, K.b2); pr(x, 97, 17, 38, 1, P.main); pr(x, 157, 41, 2, 2, K.am); pr(x, 51, 48, 62, 1, P.main); for (let i = 0; i < 5; i++) pd(x, 62 + i * 10, 50, K.b2); });
+      // wheel housings: a dark liner inside each arch (behind the tyre) and a painted fender flare over the top, open on the inboard side where the swing arm comes through
+      rigPiece(c, function (x) { for (const q of BUGGY_SUS) for (let yy = 61 - BUGGY_ARCH; yy <= 55; yy++) for (let xx = q.hx - BUGGY_ARCH; xx <= q.hx + BUGGY_ARCH; xx++) if (Math.hypot(xx - q.hx, yy - 61) < BUGGY_ARCH + 0.4) pd(x, xx, yy, K.dk); },
+        function (x) { for (const q of BUGGY_SUS) { for (let k = -2; k <= 2; k++) pr(x, q.hx + k * 6 - 1, 47 + Math.abs(k), 1, 6 - Math.abs(k), K.soot); } });
+      rigPiece(c, function (x) {
+        for (const q of BUGGY_SUS) { const out = q.px > q.hx ? -1 : 1; // which way is outboard (away from the pivot)
+          // a boxy fender panel wrapped round the arch: full height outboard, tapering to nothing inboard; chamfered outer corner
+          for (let yy = 40; yy <= 55; yy++) for (let xx = q.hx - 24; xx <= q.hx + 24; xx++) { const d = Math.hypot(xx - q.hx, yy - 61), side = (xx - q.hx) * out; if (d >= BUGGY_ARCH + 0.4 && side >= -7 && side <= 23 && yy <= (side < 6 ? 46 : 55) && !(side > 20 && yy < 40 + (side - 20) * 2)) pd(x, xx, yy, P.main); }
+          pr(x, q.hx + out * 20 - (out < 0 ? 3 : 0), 56, 4, 7, K.i1); }                                                            // rubber mud flap under the outboard end
+      }, function (x) { for (const q of BUGGY_SUS) { const out = q.px > q.hx ? -1 : 1;
+          for (const an of [0.5, 1.05, 1.5]) { const a = -Math.PI / 2 + out * an; pd(x, Math.round(q.hx + Math.cos(a) * (BUGGY_ARCH + 2)), Math.round(61 + Math.sin(a) * (BUGGY_ARCH + 2)), K.b2); } // bolts round the arch lip
+          for (let yy = 44; yy <= 54; yy++) { const xx = Math.round(q.hx + out * Math.sqrt(Math.max(0, (BUGGY_ARCH + 1) * (BUGGY_ARCH + 1) - (yy - 61) * (yy - 61)))); pd(x, xx, yy, P.sh); }             // shaded lip inside the arch
+          pr(x, q.hx + out * 21 - (out < 0 ? 1 : 0), 59, 2, 1, K.i3); prust(x, Math.min(q.hx + out * 8, q.hx + out * 23), 46, 16, 9, q.hx, 0.04); } });
       rigPiece(c, function (x) { pline(x, 95, 42, 90, 5, K.i4, 3); pline(x, 90, 5, 46, 5, K.i4, 3); pline(x, 46, 5, 24, 42, K.i4, 3); }, function (x) { pd(x, 90, 4, K.b3); pd(x, 46, 4, K.b3); });
     },
     // Each wheel hangs from a swing arm pivoted on a frame bracket, with a coil-over from the frame to the arm.

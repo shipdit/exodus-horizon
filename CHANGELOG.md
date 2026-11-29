@@ -3,6 +3,7 @@
 ## Unreleased — Buggy suspension
 - The Dune Buggy's wheels now hang from swing arms pivoted on frame brackets, with coil-over shocks from the frame to each arm, drawn where they can be seen.
 - The body settles on its springs when it lands and the wheels droop when airborne (off under REDUCE MOTION).
+- The buggy has wheel housings: arches cut into the frame, a dark liner behind each tyre, painted fender panels with mud flaps, and a body sill between the wells.
 
 ## 0.9.0 (follow-up) — Cockpits you choose and place
 - Every rig has a cockpit bay: a 3×2 block of ◆ sockets at the front of the hull.
